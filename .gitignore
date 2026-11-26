@@ -1,9 +1,10 @@
 /.idea/
-/FunkoApi.Tests/bin/
-/FunkoApi.Tests/obj/
-/FunkoApi.Tests/TestResults/
-/FunkoApi.Tests/coverage.runsettings
-/FunkoApi.Tests/coveragereport/
+
+# Archivos generados de todos los proyectos .NET
+[Bb]in/
+[Oo]bj/
+TestResults/
+coveragereport/
 coverage.runsettings
 
 # OpenCode: configuracion, agentes y archivos locales

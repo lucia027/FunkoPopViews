@@ -24,9 +24,6 @@ http:
       - name: proveedorId
         type: text
         value: "{{funkoProveedorId}}"
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

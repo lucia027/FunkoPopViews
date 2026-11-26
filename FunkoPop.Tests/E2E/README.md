@@ -1,9 +1,14 @@
 # Pruebas E2E con Bruno
 
+> **Estado actual: acceso público.** Ejecuta `1 - PREPARACION`, seguido de las
+> carpetas de CRUD y SignalR HTTP. Todas las peticiones van sin credenciales.
+> Los inventarios, logins, denegaciones y resultados que siguen son históricos.
+> Consulta [la revisión del cambio](../../../Doc/Acceso-Publico.md).
+
 Coleccion: `Bruno/FunkoApi - Tests E2E`. Se mantiene el formato YAML original;
 no se han convertido ni renombrado archivos a `.bru`.
 
-Carpetas activas: `1 - AUTHENTICATION`, `2 - CATEGORIAS`,
+Carpetas activas: `1 - PREPARACION`, `2 - CATEGORIAS`,
 `3 - PROVEEDORES`, `4 - FUNKOS` y `5 - SIGNALR HTTP`, en ese orden.
 Ejecucion automatica con Docker e informes: [AUTOMATIZACION.md](AUTOMATIZACION.md).
 Revision de cobertura de email y limites de Bruno:

@@ -46,7 +46,6 @@ public class GraphQlSchemaTests
         environment.SetupGet(e => e.EnvironmentName).Returns(Environments.Development);
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddAuthorization();
         services.AddSingleton(_repositoryMock.Object);
         services.AddDbContextFactory<AppDbContext>(o => o.UseInMemoryDatabase(database));
         services.AddGraphQlConfig(environment.Object);

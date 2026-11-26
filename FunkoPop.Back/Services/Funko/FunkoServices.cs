@@ -337,7 +337,7 @@ public class FunkoServices(
     }
     
     /// <summary>
-    /// Comunica la creación de un funko a los administradores conectados mediante el evento FunkoCreado.
+    /// Comunica la creación de un funko a todos los clientes conectados mediante el evento FunkoCreado.
     /// </summary>
     /// <remarks>
     /// Se invoca después de guardar la entidad. Si falla el aviso, registra el error
@@ -355,7 +355,7 @@ public class FunkoServices(
             };
 
             await hubContext.Clients
-                .Group("admins")
+                .All
                 .SendAsync("FunkoCreado", notificacion);
             
         } catch (Exception ex) {

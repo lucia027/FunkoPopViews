@@ -1,29 +1,11 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.SignalR;
 
 namespace FunkoApi.Back.Hub;
 
 /// <summary>
-/// Canal de SignalR al que pueden conectarse los administradores de la API.
-/// Organiza sus conexiones en grupos y permite el intercambio de mensajes.
+/// Canal público de SignalR para las notificaciones de la API y el intercambio de mensajes.
 /// </summary>
-[Authorize(Roles = "ADMIN")]
 public class FunkoHub : Microsoft.AspNetCore.SignalR.Hub {
-    
-    /// <summary>
-    /// Incorpora la conexión al grupo del usuario y, si tiene el rol ADMIN, al grupo admins.
-    /// </summary>
-    /// <returns>Una tarea que finaliza al asignar los grupos y completar la conexión.</returns>
-    public override async Task OnConnectedAsync() {
-        var userId = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier);
-        var isAdmin = Context.User?.IsInRole("ADMIN") ?? false;
-
-        if (userId is not null) await Groups.AddToGroupAsync(Context.ConnectionId, $"user-{userId}");
-        if (isAdmin) await Groups.AddToGroupAsync(Context.ConnectionId, "admins");
-        
-        await base.OnConnectedAsync();
-    }
     
     /// <summary>
     /// Delega la desconexión en SignalR, que retira automáticamente la conexión de sus grupos.

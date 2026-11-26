@@ -10,9 +10,6 @@ http:
     - name: name
       value: Categoria Inexistente E2E
       type: query
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

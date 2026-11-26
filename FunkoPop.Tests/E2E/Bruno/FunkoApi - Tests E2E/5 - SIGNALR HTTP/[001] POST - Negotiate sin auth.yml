@@ -11,8 +11,16 @@ runtime:
   scripts:
     - type: after-response
       code: |-
-        test("SignalR sin token - Status 401", function () {
-            expect(res.getStatus()).to.equal(401);
+        // Assert: la petición HTTP anterior es Act; no requiere credenciales en Arrange.
+        test("SignalR público - Status 200", function () {
+            expect(res.getStatus()).to.equal(200);
+        });
+        test("SignalR - Devuelve datos de negociación", function () {
+            const data = res.getBody();
+            expect(data.negotiateVersion).to.equal(1);
+            expect(data.connectionId).to.be.a("string").and.not.empty;
+            expect(data.connectionToken).to.be.a("string").and.not.empty;
+            expect(data.availableTransports).to.be.an("array").and.not.empty;
         });
 
 settings:

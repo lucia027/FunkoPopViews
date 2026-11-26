@@ -12,6 +12,8 @@ public class StorageInitializationExtensionsTests
 {
     [TestCase(false, false, false)]
     [TestCase(true, false, false)]
+    [TestCase(false, true, false)]
+    [TestCase(false, false, true)]
     [TestCase(true, true, true)]
     public async Task InitializeStorage_CreaCarpetasLimpiaYCopiaSemillas(bool existe, bool sinWebRoot, bool conSemillas)
     {
@@ -47,6 +49,7 @@ public class StorageInitializationExtensionsTests
 
             // Assert
             Directory.Exists(Path.Combine(uploads, "funkos")).Should().BeTrue();
+            File.Exists(Path.Combine(uploads, "funkos", ".gitkeep")).Should().BeTrue();
             File.Exists(Path.Combine(uploads, "archivo.txt")).Should().BeFalse();
             Directory.Exists(Path.Combine(uploads, "subcarpeta")).Should().BeFalse();
             if (conSemillas)
@@ -54,7 +57,8 @@ public class StorageInitializationExtensionsTests
                 File.ReadAllText(Path.Combine(uploads, "funkos", "default.png")).Should().Be("semilla");
                 File.ReadAllText(Path.Combine(uploads, "funkos", "anidada", "otra.png")).Should().Be("otra semilla");
             }
-            else Directory.GetFiles(uploads, "*", SearchOption.AllDirectories).Should().BeEmpty();
+            else Directory.GetFiles(uploads, "*", SearchOption.AllDirectories)
+                .Should().OnlyContain(archivo => Path.GetFileName(archivo) == ".gitkeep");
         }
         finally
         {
@@ -79,12 +83,12 @@ public class StorageInitializationExtensionsTests
             var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = raiz });
             await using var app = builder.Build();
             app.Environment.WebRootPath = raiz;
-            Action accion = () => app.InitializeStorage(configuracion);
 
             // Act
-            accion.Should().NotThrow();
+            Action accion = () => app.InitializeStorage(configuracion);
 
             // Assert
+            accion.Should().NotThrow();
             File.ReadAllText(uploads).Should().Be("no soy una carpeta");
         }
         finally

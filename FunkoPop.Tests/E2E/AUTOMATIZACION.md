@@ -1,5 +1,9 @@
 # Ejecutar automaticamente la coleccion de Bruno
 
+> **Informe histórico:** las referencias a login, tokens, roles y respuestas
+> 401/403 están obsoletas. La colección actual utiliza `1 - PREPARACION` y todas
+> las operaciones son públicas. Consulta [README.md](README.md).
+
 ## Preparacion unica
 
 La API de pruebas debe estar ya arrancada en `http://localhost:5000`.

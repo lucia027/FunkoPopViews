@@ -12,9 +12,6 @@ http:
       - name: otroCampo
         type: text
         value: sin-archivo
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

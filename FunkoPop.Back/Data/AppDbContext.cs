@@ -1,7 +1,5 @@
 using FunkoApi.Back.Generators;
 using FunkoApi.Back.Models;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Bson;
 
@@ -11,7 +9,7 @@ namespace FunkoApi.Back.Data;
 /// Contexto de base de datos de Entity Framework Core.
 /// Gestiona las entidades de Funkos, categorías y proveedores.
 /// </summary>
-public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<AppUser, IdentityRole<long>, long>(options) {
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options) {
     /// <summary>Conjunto de funkos almacenados en la base de datos relacional.</summary>
     public DbSet<Funko> Funkos => Set<Funko>();
     /// <summary>Conjunto de categorías asociables a los funkos.</summary>

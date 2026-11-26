@@ -28,9 +28,6 @@ http:
         type: file
         value:
           - ../../../../SeedImages/funkos/DefaultImage.jpg
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

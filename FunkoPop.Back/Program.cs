@@ -39,9 +39,6 @@ try {
     builder.Services.Configure<SmtpSettings>(
         builder.Configuration.GetSection("Email"));
     
-    // ── IDENTITY + JWT ─────────────────────────────────────────────────────
-    builder.Services.AddIdentityConfiguration(builder.Configuration, builder.Environment);
-
     // ── SERVICIOS ─────────────────────────────────────────────────────────────
     builder.Services.AddControllers(options =>
     {
@@ -96,12 +93,9 @@ try {
     app.UseSerilogRequestLogging();
 
     app.UseGlobalExceptionHandler();
-    // Aplicar la política antes de comprobar autenticación y permisos.
+    // Aplicar la política de orígenes del cliente.
     app.UseCors("ClienteSignalR");
     
-    app.UseAuthentication();
-    app.UseAuthorization();
-
     app.UseRateLimiter();
 
     app.MapGraphQlEndpoints();
@@ -112,7 +106,7 @@ try {
     }
 
     app.MapControllers();
-    // Publicar el hub; su atributo Authorize limita la conexión al rol ADMIN.
+    // Publicar el hub sin exigir inicio de sesión.
     app.MapHub<FunkoHub>("/hubs/funkos");
     
     app.InitializeStorage(app.Configuration);
@@ -120,7 +114,7 @@ try {
     {
         
         FileProvider = new PhysicalFileProvider(
-            System.IO.Path.Combine(builder.Environment.ContentRootPath, "uploads")),
+            System.IO.Path.Combine(app.Environment.WebRootPath ?? app.Environment.ContentRootPath, "uploads")),
         RequestPath = "/uploads" 
     });
     await app.InitializeDatabaseAsync();

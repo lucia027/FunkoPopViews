@@ -1,7 +1,5 @@
-using System.Security.Claims;
 using FluentAssertions;
 using FunkoApi.Back.Hub;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Moq;
 using NUnit.Framework;
@@ -45,81 +43,10 @@ public class FunkoHubTests {
     }
 
     [Test]
-    public void FunkoHub_TieneAuthorizeAttribute_Clase()
+    public async Task OnConnectedAsync_SinInicioDeSesion_NoSeAñadeAGruposDeRoles()
     {
         // Arrange
-        var tipo = typeof(FunkoHub);
-
-        // Act
-        var atributos = tipo.GetCustomAttributes(typeof(AuthorizeAttribute), true);
-
-        // Assert
-        atributos.Should().ContainSingle();
-        ((AuthorizeAttribute)atributos[0]).Roles.Should().Be("ADMIN");
-    }
-
-    [Test]
-    public async Task OnConnectedAsync_AdminUser_SeAñadeAGruposUserYAdmin()
-    {
-        // Arrange
-        var usuario = new ClaimsPrincipal(new ClaimsIdentity(new[]
-        {
-            new Claim(ClaimTypes.NameIdentifier, "1"),
-            new Claim(ClaimTypes.Role, "ADMIN")
-        }, "TestAuthType"));
-        _contextMock.Setup(c => c.User).Returns(usuario);
-
-        // Act
-        await _hub.OnConnectedAsync();
-
-        // Assert
-        _groupManagerMock.Verify(g => g.AddToGroupAsync("test-connection-id", "user-1",
-            It.IsAny<CancellationToken>()), Times.Once);
-        _groupManagerMock.Verify(g => g.AddToGroupAsync("test-connection-id", "admins",
-            It.IsAny<CancellationToken>()), Times.Once);
-        _groupManagerMock.VerifyNoOtherCalls();
-    }
-
-    [Test]
-    public async Task OnConnectedAsync_RegularUser_SeAñadeSoloAGrupoUser()
-    {
-        // Arrange
-        var usuario = new ClaimsPrincipal(new ClaimsIdentity(new[]
-        {
-            new Claim(ClaimTypes.NameIdentifier, "2"),
-            new Claim(ClaimTypes.Role, "USER")
-        }, "TestAuthType"));
-        _contextMock.Setup(c => c.User).Returns(usuario);
-
-        // Act
-        await _hub.OnConnectedAsync();
-
-        // Assert
-        _groupManagerMock.Verify(g => g.AddToGroupAsync("test-connection-id", "user-2",
-            It.IsAny<CancellationToken>()), Times.Once);
-        _groupManagerMock.Verify(g => g.AddToGroupAsync(It.IsAny<string>(), "admins",
-            It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Test]
-    public async Task OnConnectedAsync_UserSinId_NoSeAñadeAGrupo()
-    {
-        // Arrange
-        _contextMock.Setup(c => c.User).Returns(new ClaimsPrincipal(new ClaimsIdentity()));
-
-        // Act
-        await _hub.OnConnectedAsync();
-
-        // Assert
-        _groupManagerMock.Verify(g => g.AddToGroupAsync(It.IsAny<string>(), It.IsAny<string>(),
-            It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Test]
-    public async Task OnConnectedAsync_UserNulo_NoSeAñadeAGrupo()
-    {
-        // Arrange
-        _contextMock.Setup(c => c.User).Returns((ClaimsPrincipal?)null);
+        // La conexión no necesita identidad ni roles.
 
         // Act
         await _hub.OnConnectedAsync();

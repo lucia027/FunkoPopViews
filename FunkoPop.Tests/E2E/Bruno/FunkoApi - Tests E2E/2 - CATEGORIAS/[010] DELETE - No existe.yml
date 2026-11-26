@@ -6,9 +6,6 @@ info:
 http:
   method: DELETE
   url: "{{baseUrl}}/api/categorias/999999"
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

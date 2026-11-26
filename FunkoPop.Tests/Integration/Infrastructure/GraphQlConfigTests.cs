@@ -29,7 +29,6 @@ public class GraphQlConfigTests
         repositoryMock.Setup(r => r.GetById(1)).ThrowsAsync(error);
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddAuthorization();
         services.AddSingleton(repositoryMock.Object);
 
         // Act
@@ -54,7 +53,6 @@ public class GraphQlConfigTests
         environment.SetupGet(e => e.EnvironmentName).Returns(Environments.Production);
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddAuthorization();
         services.AddGraphQlConfig(environment.Object);
         await using var provider = services.BuildServiceProvider();
         var executor = await provider.GetRequiredService<IRequestExecutorProvider>().GetExecutorAsync();

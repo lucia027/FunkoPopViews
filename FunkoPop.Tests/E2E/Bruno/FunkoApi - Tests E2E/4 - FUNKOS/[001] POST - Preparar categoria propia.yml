@@ -10,9 +10,6 @@ http:
     type: json
     data: |-
       { "nombre": "{{funkoCategoriaNombre}}" }
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

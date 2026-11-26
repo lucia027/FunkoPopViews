@@ -6,9 +6,6 @@ info:
 http:
   method: DELETE
   url: "{{baseUrl}}/api/funkos/{{funkoId}}"
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

@@ -1,5 +1,8 @@
 # Pruebas del servicio de email
 
+> **Informe histórico:** los recuentos y cobertura siguientes corresponden a
+> aquella revisión. La colección actual ya no utiliza login, tokens ni roles.
+
 ## Revision realizada
 
 Se ha ejecutado la suite C# completa con cobertura: **449 pruebas correctas,

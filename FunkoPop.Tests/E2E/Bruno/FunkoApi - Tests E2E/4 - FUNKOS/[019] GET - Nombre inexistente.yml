@@ -6,9 +6,6 @@ info:
 http:
   method: GET
   url: "{{baseUrl}}/api/funkos/nombre/{{funkoNombre}} No Existe"
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

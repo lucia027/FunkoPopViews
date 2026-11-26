@@ -45,30 +45,30 @@ public static class StorageInitializationExtensions {
 
         var sourceSeedPath = Path.Combine(app.Environment.ContentRootPath, "SeedImages");
         
-        if (Directory.Exists(sourceSeedPath)) {
-            var storageSettings = configuration
-                .GetSection(StorageSettings.SectionName)
-                .Get<StorageSettings>() ?? new StorageSettings();
-            
-            foreach (var (key, domainFolderName) in storageSettings.Folders) {
-                var targetDirectory = Path.Combine(storagePath, domainFolderName);
-                Directory.CreateDirectory(targetDirectory);
-                
-                // Opcional: crear un .gitkeep en las subcarpetas
-                var subGitKeep = Path.Combine(targetDirectory, ".gitkeep");
-                if (!File.Exists(subGitKeep)) {
-                    File.WriteAllText(subGitKeep, string.Empty);
-                }
+        var storageSettings = configuration
+            .GetSection(StorageSettings.SectionName)
+            .Get<StorageSettings>() ?? new StorageSettings();
 
-                Log.Information("Carpeta creada/configurada -> {Nombre}: {Path}", key, targetDirectory);
-                
-                var seedDirectory = Path.Combine(sourceSeedPath, domainFolderName);
-                if (Directory.Exists(seedDirectory)) {
-                    CopyDirectoryContents(seedDirectory, targetDirectory);
-                    Log.Information("Archivos iniciales copiados para {Nombre} desde {Source}", key, seedDirectory);
-                }
+        // Las carpetas de destino se necesitan aunque no haya imágenes iniciales.
+        foreach (var (key, domainFolderName) in storageSettings.Folders) {
+            var targetDirectory = Path.Combine(storagePath, domainFolderName);
+            Directory.CreateDirectory(targetDirectory);
+            
+            var subGitKeep = Path.Combine(targetDirectory, ".gitkeep");
+            if (!File.Exists(subGitKeep)) {
+                File.WriteAllText(subGitKeep, string.Empty);
             }
-        } else {
+
+            Log.Information("Carpeta creada/configurada -> {Nombre}: {Path}", key, targetDirectory);
+
+            var seedDirectory = Path.Combine(sourceSeedPath, domainFolderName);
+            if (Directory.Exists(seedDirectory)) {
+                CopyDirectoryContents(seedDirectory, targetDirectory);
+                Log.Information("Archivos iniciales copiados para {Nombre} desde {Source}", key, seedDirectory);
+            }
+        }
+
+        if (!Directory.Exists(sourceSeedPath)) {
             Log.Warning("La carpeta SeedImages no existe en el contenedor, se omite el sembrado inicial.");
         }
         

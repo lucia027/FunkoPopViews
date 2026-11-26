@@ -12,9 +12,6 @@ http:
       {
         "nombre": "{{categoriaNombre}}"
       }
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

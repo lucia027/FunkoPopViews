@@ -30,7 +30,6 @@ public static class GraphQlConfig
 
         var builder = services
             .AddGraphQLServer()
-            .AddAuthorization()
             .AddQueryType<FunkoQuery>()
             .AddType<FunkoType>()
             .AddType<CategoriaType>()

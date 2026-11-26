@@ -12,9 +12,6 @@ http:
       {
         "nombre": ""
       }
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

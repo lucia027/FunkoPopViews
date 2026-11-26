@@ -13,9 +13,6 @@ http:
     - name: pageSize
       value: "101"
       type: query
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

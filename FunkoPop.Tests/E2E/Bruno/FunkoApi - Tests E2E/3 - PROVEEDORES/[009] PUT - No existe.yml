@@ -10,9 +10,6 @@ http:
     type: json
     data: |-
       { "nombre": "Proveedor Inexistente E2E" }
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

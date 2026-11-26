@@ -76,7 +76,6 @@
       - DB_PROVIDER=postgres
       - Api__Nombre=Funko EF Core API (Docker)
       - Api__Mensaje=Desplegado en contenedor
-      - Jwt__Key=${Jwt__Key}
       # Dentro de Docker se usan el DNS y los puertos de los servicios,
       # no los hosts/puertos del .env para ejecutar la API en Windows.
       - Postgres__Host=postgres

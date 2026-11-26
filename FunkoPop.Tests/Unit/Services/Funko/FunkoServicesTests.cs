@@ -54,7 +54,7 @@ public class FunkoServicesTests
         _hubClientsMock = new Mock<IHubClients>();
         _adminClientsMock = new Mock<IClientProxy>();
         _hubContextMock.Setup(h => h.Clients).Returns(_hubClientsMock.Object);
-        _hubClientsMock.Setup(c => c.Group("admins")).Returns(_adminClientsMock.Object);
+        _hubClientsMock.Setup(c => c.All).Returns(_adminClientsMock.Object);
         _adminClientsMock.Setup(c => c.SendCoreAsync(It.IsAny<string>(), It.IsAny<object?[]>(),
             It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         _storageMock.Setup(s => s.IsEmpty(It.IsAny<IFormFile?>())).Returns((IFormFile? f) => f is null || f.Length == 0);
@@ -111,7 +111,7 @@ public class FunkoServicesTests
         _proveedorMock.Verify(r => r.ExistsById(ProveedorId), fallo is "duplicado" or "categoria" ? Times.Never() : Times.Once());
         _repositoryMock.Verify(r => r.Create(It.IsAny<Back.Models.Funko>()), Times.Never);
         _storageMock.Verify(s => s.SaveFileAsync(It.IsAny<IFormFile>(), It.IsAny<string>()), Times.Never);
-        _hubClientsMock.Verify(c => c.Group(It.IsAny<string>()), Times.Never);
+        _hubClientsMock.VerifyGet(c => c.All, Times.Never);
     }
 
     [TestCase(false, false)]
@@ -156,7 +156,7 @@ public class FunkoServicesTests
         _storageMock.Verify(s => s.IsEmpty(archivo), Times.Once);
         _storageMock.Verify(s => s.SaveFileAsync(It.IsAny<IFormFile>(), "funkos"), conImagen ? Times.Once() : Times.Never());
         _storageMock.Verify(s => s.DeleteFileAsync("nueva.png"), conImagen && fallaRepositorio ? Times.Once() : Times.Never());
-        _hubClientsMock.Verify(c => c.Group("admins"), fallaRepositorio ? Times.Never() : Times.Once());
+        _hubClientsMock.VerifyGet(c => c.All, fallaRepositorio ? Times.Never() : Times.Once());
         _adminClientsMock.Verify(c => c.SendCoreAsync("FunkoCreado", It.IsAny<object?[]>(),
             It.IsAny<CancellationToken>()), fallaRepositorio ? Times.Never() : Times.Once());
         _emailQueue.Count.Should().Be(fallaRepositorio ? 0 : 1);
@@ -207,7 +207,7 @@ public class FunkoServicesTests
         resultado.Value.Id.Should().Be(1);
         _emailQueue.Count.Should().Be(1);
         _repositoryMock.Verify(r => r.Create(It.IsAny<Back.Models.Funko>()), Times.Once);
-        _hubClientsMock.Verify(c => c.Group("admins"), Times.Once);
+        _hubClientsMock.VerifyGet(c => c.All, Times.Once);
         _adminClientsMock.Verify(c => c.SendCoreAsync("FunkoCreado", It.IsAny<object?[]>(),
             It.IsAny<CancellationToken>()), Times.Once);
         _storageMock.Verify(s => s.DeleteFileAsync(It.IsAny<string>()), Times.Never);

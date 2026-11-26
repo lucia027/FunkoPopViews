@@ -23,7 +23,7 @@ public class SwaggerDocumentationTests {
         builder.Services.AddControllers(options => {
             options.RespectBrowserAcceptHeader = true;
             options.ReturnHttpNotAcceptable = true;
-        }).AddApplicationPart(typeof(AuthController).Assembly);
+        }).AddApplicationPart(typeof(FunkosController).Assembly);
         builder.Services.AddSwaggerConfiguration();
         _app = builder.Build();
         _app.MapControllers();
@@ -36,7 +36,7 @@ public class SwaggerDocumentationTests {
     }
 
     [Test]
-    public void Documento_ControladoresCompletos_Contiene24OperacionesDocumentadas() {
+    public void Documento_ControladoresCompletos_Contiene21OperacionesDocumentadas() {
         // Arrange
         var operations = _document.Paths.Values.SelectMany(p => p.Operations!.Values).ToList();
 
@@ -44,7 +44,7 @@ public class SwaggerDocumentationTests {
         var ids = operations.Select(o => o.OperationId).ToList();
 
         // Assert
-        operations.Should().HaveCount(24);
+        operations.Should().HaveCount(21);
         ids.Should().OnlyHaveUniqueItems();
         operations.Should().OnlyContain(o => !string.IsNullOrWhiteSpace(o.Summary));
         operations.Should().OnlyContain(o => o.Responses!.ContainsKey("500"));
@@ -52,37 +52,22 @@ public class SwaggerDocumentationTests {
         operations.Should().OnlyContain(o => o.Responses!.ContainsKey("406"));
     }
 
-    [TestCase("/api/Auth/login", "Auth_Login")]
-    [TestCase("/api/Auth/signup", "Auth_Signup")]
-    public void Autenticacion_Publica_NoExigeJwt(string path, string operationId) {
-        // Arrange
-        var operation = _document.Paths[path].Operations!.Values.Single();
-
-        // Act
-        var security = operation.Security;
-
-        // Assert
-        operation.OperationId.Should().Be(operationId);
-        security.Should().NotBeNull().And.BeEmpty();
-        operation.Responses.Should().NotContainKey("403");
-        operation.RequestBody!.Content.Should().ContainKey("application/json");
-    }
-
     [Test]
-    public void OperacionesProtegidas_ConRoles_Documentan401Y403() {
+    public void Operaciones_Publicas_NoExigenTokensNiRoles() {
         // Arrange
-        var operations = _document.Paths.Values.SelectMany(p => p.Operations!.Values)
-            .Where(o => !o.OperationId!.StartsWith("Auth_")).ToList();
+        var operations = _document.Paths.Values.SelectMany(p => p.Operations!.Values).ToList();
 
         // Act
         var descriptions = operations.Select(o => o.Description).ToList();
 
         // Assert
         operations.Should().HaveCount(21);
-        operations.Should().OnlyContain(o => o.Responses!.ContainsKey("401") && o.Responses.ContainsKey("403"));
-        descriptions.Should().OnlyContain(d => d!.Contains("ADMIN"));
-        _document.Components!.SecuritySchemes.Should().ContainKey("Bearer");
-        _document.Security.Should().NotBeEmpty();
+        operations.Should().OnlyContain(o => o.Security != null && o.Security.Count == 0);
+        operations.Should().OnlyContain(o => !o.Responses!.ContainsKey("403"));
+        descriptions.Should().OnlyContain(d => d == null || !d.Contains("Requiere JWT"));
+        _document.Components!.SecuritySchemes.Should().BeNullOrEmpty();
+        _document.Security.Should().BeNullOrEmpty();
+        _document.Paths.Keys.Should().NotContain(p => p.StartsWith("/api/Auth"));
     }
 
     [TestCase("/api/Funkos", "Funkos_Create", "201")]
@@ -136,7 +121,7 @@ public class SwaggerDocumentationTests {
     [Test]
     public void Errores_DeValidacionYDominio_NoSeDocumentanComoElMismoFormato() {
         // Arrange
-        var operation = _document.Paths["/api/Auth/signup"].Operations!.Values.Single();
+        var operation = _document.Paths["/api/Categorias"].Operations!.Values.Single(o => o.OperationId == "Categorias_Create");
 
         // Act
         var badRequest = operation.Responses!["400"];
@@ -151,41 +136,12 @@ public class SwaggerDocumentationTests {
         schemas.Should().NotContain("MessageErrorResponse");
         _document.Components!.Schemas.Should().ContainKey("MessageErrorResponse");
         _document.Components.Schemas.Should().ContainKey("ExceptionErrorResponse");
-        operation.Responses.Should().ContainKey("422");
+        operation.Responses.Should().ContainKey("409");
     }
 
-    [Test]
-    public void Login_Error401_ConservaErrorDeDominioYDocumentaExcepcion() {
-        // Arrange
-        var operation = _document.Paths["/api/Auth/login"].Operations!.Values.Single();
-
-        // Act
-        var schemas = operation.Responses!["401"].Content!["application/json"].Schema!.AnyOf!
-            .Cast<OpenApiSchemaReference>().Select(s => s.Reference.Id).ToList();
-
-        // Assert
-        schemas.Should().BeEquivalentTo("MessageErrorResponse", "ExceptionErrorResponse");
-    }
-
-    [Test]
-    public void Signup_Error401_DocumentaSoloExcepcionSinExigirJwt() {
-        // Arrange
-        var operation = _document.Paths["/api/Auth/signup"].Operations!.Values.Single();
-
-        // Act
-        var schema = operation.Responses!["401"].Content!["application/json"].Schema!;
-
-        // Assert
-        schema.Should().BeOfType<OpenApiSchemaReference>();
-        ((OpenApiSchemaReference)schema).Reference.Id.Should().Be("ExceptionErrorResponse");
-        operation.Security.Should().BeEmpty();
-    }
-
-    [TestCase("AuthResponseDto", "token,email,role,expiresAt")]
-    [TestCase("UserDto", "id,email,nombre,apellidos,role")]
     [TestCase("CategoriaDto", "id,nombre,isDeleted,createdAt,updatedAt")]
     [TestCase("ProveedorDto", "id,nombre,isDeleted,createdAt,updatedAt")]
-    [TestCase("FunkoDto", "id,nombre,precio,stock,imagen,categoria,isDeleted,createdAt,updatedAt")]
+    [TestCase("FunkoDto", "id,nombre,precio,stock,imagen,categoria,proveedor,isDeleted,createdAt,updatedAt")]
     public void ModelosDeSalida_ContratoActual_ConservaCamposSinExponerDatosInternos(string modelo, string campos) {
         // Arrange
         var schema = _document.Components!.Schemas![modelo];
@@ -198,26 +154,8 @@ public class SwaggerDocumentationTests {
         propiedades.Should().NotContain("password").And.NotContain("passwordHash");
     }
 
-    [Test]
-    public void GetMe_ExigeJwtSinRol_NoAnuncia403PorRoles() {
-        // Arrange
-        var operation = _document.Paths["/api/Auth/me"].Operations!.Values.Single();
-
-        // Act
-        var responses = operation.Responses!;
-
-        // Assert
-        operation.Description.Should().Contain("Requiere un JWT válido; no exige un rol concreto.");
-        responses.Should().ContainKey("401").And.ContainKey("404");
-        responses.Should().NotContainKey("403");
-        responses["401"].Content!["application/json"].Schema.Should().BeOfType<OpenApiSchemaReference>()
-            .Which.Reference.Id.Should().Be("ExceptionErrorResponse");
-    }
-
     [TestCase("/api/Categorias", "Categorias_Create")]
     [TestCase("/api/Proveedores", "Proveedores_Create")]
-    [TestCase("/api/Auth/login", "Auth_Login")]
-    [TestCase("/api/Auth/signup", "Auth_Signup")]
     public void EntradaJson_Documenta415ConProblemDetails(string path, string id) {
         // Arrange
         var operation = _document.Paths[path].Operations!.Values.Single(o => o.OperationId == id);
@@ -328,13 +266,10 @@ public class SwaggerDocumentationTests {
         }
 
         // Assert
-        rutas.Should().HaveCount(24);
+        rutas.Should().HaveCount(21);
         rutas.Should().OnlyHaveUniqueItems();
     }
 
-    [TestCase("/api/Auth/login", "Auth_Login", "200")]
-    [TestCase("/api/Auth/signup", "Auth_Signup", "200")]
-    [TestCase("/api/Auth/me", "Auth_Me", "200")]
     [TestCase("/api/Categorias", "Categorias_GetAll", "200")]
     [TestCase("/api/Categorias/paged", "Categorias_GetPaged", "200")]
     [TestCase("/api/Categorias/{id}", "Categorias_GetById", "200")]
@@ -369,8 +304,6 @@ public class SwaggerDocumentationTests {
         response.Content!["application/json"].Schema.Should().NotBeNull();
     }
 
-    [TestCase("/api/Auth/login", "Auth_Login", "email,password")]
-    [TestCase("/api/Auth/signup", "Auth_Signup", "email,password,nombre,apellidos")]
     [TestCase("/api/Categorias", "Categorias_Create", "nombre")]
     [TestCase("/api/Categorias/{id}", "Categorias_Update", "nombre")]
     [TestCase("/api/Proveedores", "Proveedores_Create", "nombre")]
@@ -388,28 +321,6 @@ public class SwaggerDocumentationTests {
         schema.Properties.Values.Should().OnlyContain(p => p.Type == JsonSchemaType.String);
         schema.Required.Should().BeEquivalentTo(campos.Split(','));
         operation.RequestBody.Required.Should().BeTrue();
-    }
-
-    [TestCase("LoginDto")]
-    [TestCase("SignupDto")]
-    public void Autenticacion_RecordsPosicionales_DocumentaLasRestriccionesEfectivas(string modelo) {
-        // Arrange
-        var schema = _document.Components!.Schemas![modelo];
-
-        // Act
-        var email = schema.Properties!["email"];
-        var password = schema.Properties["password"];
-
-        // Assert
-        email.Format.Should().Be("email");
-        password.MinLength.Should().Be(8);
-        password.MaxLength.Should().Be(100);
-        password.Format.Should().Be("password");
-        password.WriteOnly.Should().BeTrue();
-        if (modelo == "SignupDto") {
-            schema.Properties["nombre"].MaxLength.Should().Be(50);
-            schema.Properties["apellidos"].MaxLength.Should().Be(100);
-        }
     }
 
     [TestCase("/api/Funkos", "Funkos_Create")]

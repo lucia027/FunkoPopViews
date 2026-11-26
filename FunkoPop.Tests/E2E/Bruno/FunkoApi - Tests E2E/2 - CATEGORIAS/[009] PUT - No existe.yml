@@ -12,9 +12,6 @@ http:
       {
         "nombre": "Categoria Inexistente E2E"
       }
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

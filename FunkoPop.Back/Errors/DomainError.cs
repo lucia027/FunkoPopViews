@@ -66,36 +66,6 @@ public sealed record BusinessRuleError(string Message) : DomainError(Message)
 }
 
 /// <summary>
-///     No autenticado (HTTP 401).
-/// </summary>
-public sealed record UnauthorizedError(string Message) : DomainError(Message) {
-    /// <summary>Crea error para credenciales incorrectas.</summary>
-    /// <returns>UnauthorizedError con mensaje estándar.</returns>
-    public static UnauthorizedError InvalidCredentials() {
-        return new UnauthorizedError("Credenciales inválidas");
-    }
-
-    /// <summary>Crea error para token expirado.</summary>
-    /// <returns>UnauthorizedError para token expirado.</returns>
-    public static UnauthorizedError TokenExpired() {
-        return new UnauthorizedError("Token expirado o inválido");
-    }
-}
-
-/// <summary>
-/// Sin permisos (HTTP 403).
-/// </summary>
-public sealed record ForbiddenError(string Message) : DomainError(Message) {
-    /// <summary>Crea error cuando no es propietario del recurso.</summary>
-    /// <param name="resourceType">Tipo de recurso.</param>
-    /// <param name="resourceId">ID del recurso.</param>
-    /// <returns>ForbiddenError personalizado.</returns>
-    public static ForbiddenError NotOwner(string resourceType, string resourceId) {
-        return new ForbiddenError($"No tienes permisos para acceder a este {resourceType} (ID: {resourceId})");
-    }
-}
-
-/// <summary>
 /// Conflicto de recursos (HTTP 409).
 /// </summary>
 public sealed record ConflictError(string Message) : DomainError(Message) {

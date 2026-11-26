@@ -1,6 +1,5 @@
 using FunkoApi.Back.Data;
 using FunkoApi.Back.Data.Seed.Efc;
-using FunkoApi.Back.Data.Seed.Identity;
 using FunkoApi.Back.Data.Seed.Mongo;
 using MongoDB.Driver;
 using Serilog;
@@ -13,7 +12,7 @@ namespace FunkoApi.Back.Infrastructure;
 public static class DatabaseInitializationExtensions {
     /// <summary>
     /// Elimina la base de datos de MongoDB y recrea la de PostgreSQL antes de sembrar
-    /// proveedores, categorías, funkos y usuarios con sus roles.
+    /// proveedores, categorías y funkos en Development.
     /// </summary>
     /// <param name="app">Aplicación de la que se resuelven los contextos y seeders.</param>
     /// <returns>Una tarea que finaliza cuando termina la inicialización.</returns>
@@ -54,12 +53,9 @@ public static class DatabaseInitializationExtensions {
         }
         else
         {
-            Log.Information("⏭️ Entorno de producción detectado - Saltando seeders (excepto identity). Los datos deben existir previamente.");
+            Log.Information("⏭️ Entorno de producción detectado - Saltando seeders. Los datos deben existir previamente.");
         }
         
-        // ── Identity Seeder (después de recrear BD) ──────────────────────────
-        await IdentitySeeder.SeedAsync(scope.ServiceProvider);
-        Log.Information("[Identity] Sembrado de datos realizado");
         
     }
 }

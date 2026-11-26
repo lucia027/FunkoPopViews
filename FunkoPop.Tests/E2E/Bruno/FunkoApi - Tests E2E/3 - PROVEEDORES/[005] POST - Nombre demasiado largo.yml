@@ -10,9 +10,6 @@ http:
     type: json
     data: |-
       { "nombre": "12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890" }
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

@@ -8,7 +8,6 @@ using FunkoApi.Back.Extensions;
 using FunkoApi.Back.Helpers;
 using FunkoApi.Back.Services.Funko;
 using FunkoApi.Back.Storage;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
 using Serilog;
@@ -43,7 +42,6 @@ public class FunkosController(IFunkoService service, IStorageService storage) : 
     /// Tras guardar se avisa por SignalR y se encola un correo al destinatario configurado en el servicio,
     /// no al usuario autenticado. El 201 no garantiza la entrega del correo.
     /// </remarks>
-    [Authorize(Roles = "ADMIN")]
     [HttpPost]
     [SwaggerOperation(OperationId = "Funkos_Create")]
     [SwaggerResponse(201, "Funko creado con categoría anidada, fechas, imagen y cabecera Location. No incluye proveedor en la salida.", typeof(FunkoDto))]
@@ -78,7 +76,6 @@ public class FunkosController(IFunkoService service, IStorageService storage) : 
     /// </summary>
     /// <param name="id">Identificador numérico del Funko a eliminar.</param>
     /// <returns>Respuesta HTTP 200 (OK) con el resultado booleano de la operación, o un error si no se encuentra.</returns>
-    [Authorize(Roles = "ADMIN")]
     [HttpDelete("{id:long}")]
     [SwaggerOperation(OperationId = "Funkos_Delete")]
     [SwaggerResponse(200, "Resultado booleano del borrado lógico; se encola un email si es true.", typeof(bool))]
@@ -107,7 +104,6 @@ public class FunkosController(IFunkoService service, IStorageService storage) : 
     /// El DTO se crea dentro de la acción: sus rangos de precio, stock y longitud no se validan automáticamente.
     /// El id de esta acción es Int32 aunque la ruta tiene restricción long. No se encola email al actualizar.
     /// </remarks>
-    [Authorize(Roles = "ADMIN")]
     [HttpPut("{id:long}")]
     [SwaggerOperation(OperationId = "Funkos_Update")]
     [SwaggerResponse(200, "Funko actualizado con categoría anidada.", typeof(FunkoDto))]
@@ -142,7 +138,6 @@ public class FunkosController(IFunkoService service, IStorageService storage) : 
     /// Obtiene el listado completo de todos los Funkos disponibles en el sistema.
     /// </summary>
     /// <returns>Respuesta HTTP 200 (OK) con la colección de Funkos.</returns>
-    [Authorize(Roles = "ADMIN,USER")]
     [HttpGet]
     [SwaggerOperation(OperationId = "Funkos_GetAll")]
     [SwaggerResponse(200, "Lista sin paginar, ordenada por nombre. Excluye eliminados lógicamente.", typeof(IEnumerable<FunkoDto>))]
@@ -155,7 +150,6 @@ public class FunkosController(IFunkoService service, IStorageService storage) : 
     /// </summary>
     /// <param name="id">Identificador numérico del Funko.</param>
     /// <returns>Respuesta HTTP 200 (OK) con el Funko encontrado, o un error 404 si no existe.</returns>
-    [Authorize(Roles = "ADMIN")]
     [HttpGet("{id:long}")]
     [SwaggerOperation(OperationId = "Funkos_GetById")]
     [SwaggerResponse(200, "Funko encontrado, con categoría anidada; el repositorio excluye eliminados.", typeof(FunkoDto))]
@@ -177,7 +171,6 @@ public class FunkosController(IFunkoService service, IStorageService storage) : 
     /// La búsqueda usa /api/Funkos/nombre/{nombre}, separada de la consulta por id y de la paginación.
     /// Permite buscar nombres numéricos o el nombre paged sin confundirlos con otras operaciones.
     /// </remarks>
-    [Authorize(Roles = "ADMIN")]
     [HttpGet("nombre/{nombre}")]
     [SwaggerOperation(OperationId = "Funkos_GetByNombre")]
     [SwaggerResponse(200, "Funko cuyo nombre coincide exactamente.", typeof(FunkoDto))]
@@ -202,7 +195,6 @@ public class FunkosController(IFunkoService service, IStorageService storage) : 
     /// al convertir el identificador vacío; con otro repositorio puede devolver 400 por proveedor inexistente.
     /// No se garantiza una actualización correcta; no se modifica este comportamiento desde la documentación.
     /// </remarks>
-    [Authorize(Roles = "ADMIN")]
     [HttpPatch("{id:long}/imagen")]
     [SwaggerOperation(OperationId = "Funkos_UpdateImagen")]
     [SwaggerResponse(200, "Funko actualizado únicamente si el flujo completo llega a completarse; véase la advertencia.", typeof(FunkoDto))]
@@ -237,7 +229,6 @@ public class FunkosController(IFunkoService service, IStorageService storage) : 
     /// Una tarea que representa la operación asíncrona, devolviendo un <see cref="ActionResult{T}"/> 
     /// que contiene la respuesta estructurada <see cref="PagedResponse{FunkoDto}"/> con los elementos y metadatos.
     /// </returns>
-    [Authorize(Roles = "ADMIN,USER")]
     [HttpGet("paged")]
     [SwaggerOperation(OperationId = "Funkos_GetPaged")]
     [SwaggerResponse(200, "Objeto data/pagination de Funkos activos, con cabecera Link cuando procede.", typeof(PagedResponse<FunkoDto>))]

@@ -7,12 +7,12 @@ services:
     volumes:
       # Solo la coleccion y sus imagenes; no se monta el .env de la API.
       - "./Bruno/FunkoApi - Tests E2E:/workspace/FunkoPop.Tests/E2E/Bruno/FunkoApi - Tests E2E:ro"
-      - ../../SeedImages:/workspace/SeedImages:ro
+      - ../../FunkoPop.Back/SeedImages:/workspace/SeedImages:ro
       - ./reports:/reports
       - ./environments/cli.local.json:/run/bruno/environment.json:ro
     command:
       - run
-      - "1 - AUTHENTICATION"
+      - "1 - PREPARACION"
       - "2 - CATEGORIAS"
       - "3 - PROVEEDORES"
       - "4 - FUNKOS"
@@ -29,7 +29,7 @@ services:
       - /reports/junit-report.xml
       - --reporter-html
       - /reports/report.html
-      # Los informes no deben guardar contrasenas de login ni JWT.
+      # No incluir cabeceras ni cuerpos de las peticiones en los informes.
       - --reporter-skip-all-headers
       - --reporter-skip-body
     extra_hosts:

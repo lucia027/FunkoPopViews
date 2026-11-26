@@ -7,7 +7,6 @@ using Swashbuckle.AspNetCore.Annotations;
 using FunkoApi.Back.Dtos.Proveedor;
 using FunkoApi.Back.Extensions;
 using FunkoApi.Back.Services.Proveedor;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FunkoApi.Back.Controllers;
@@ -25,7 +24,6 @@ public class ProveedoresController(IProveedorService service) : ControllerBase {
     /// </summary>
     /// <param name="dto">DTO con los datos necesarios para crear el Proveedor.</param>
     /// <returns>Respuesta HTTP con el Proveedor creado o el error correspondiente.</returns>
-    [Authorize(Roles = "ADMIN")]
     [HttpPost]
     [SwaggerOperation(OperationId = "Proveedores_Create")]
     [SwaggerResponse(201, "Proveedor creado con ObjectId textual y cabecera Location. No se comprueba nombre duplicado.", typeof(ProveedorDto))]
@@ -45,7 +43,6 @@ public class ProveedoresController(IProveedorService service) : ControllerBase {
     /// <param name="id">ObjectId del proveedor: cadena de 24 dígitos hexadecimales.</param>
     /// <remarks>Un ObjectId mal formado puede lanzar FormatException y producir 500 en lugar de 400.</remarks>
     /// <returns>Respuesta HTTP con el resultado de la eliminación o el error correspondiente.</returns>
-    [Authorize(Roles = "ADMIN")]
     [HttpDelete("{id}")]
     [SwaggerOperation(OperationId = "Proveedores_Delete")]
     [SwaggerResponse(200, "Resultado booleano del borrado lógico. Puede ser false si no se modifica ningún documento.", typeof(bool))]
@@ -65,7 +62,6 @@ public class ProveedoresController(IProveedorService service) : ControllerBase {
     /// <param name="id">ObjectId del proveedor: cadena de 24 dígitos hexadecimales.</param>
     /// <remarks>Un ObjectId mal formado puede producir 500. No se comprueba nombre duplicado.</remarks>
     /// <returns>Respuesta HTTP con el Proveedor actualizado o el error correspondiente.</returns>
-    [Authorize(Roles = "ADMIN")]
     [HttpPut("{id}")]
     [SwaggerOperation(OperationId = "Proveedores_Update")]
     [SwaggerResponse(200, "Proveedor actualizado.", typeof(ProveedorDto))]
@@ -82,7 +78,6 @@ public class ProveedoresController(IProveedorService service) : ControllerBase {
     /// Obtiene todos los Proveedores disponibles.
     /// </summary>
     /// <returns>Respuesta HTTP con la colección de Proveedores.</returns>
-    [Authorize(Roles = "ADMIN")]
     [HttpGet]
     [SwaggerOperation(OperationId = "Proveedores_GetAll")]
     [SwaggerResponse(200, "Lista sin paginar, ordenada por nombre; excluye los eliminados lógicamente.", typeof(IEnumerable<ProveedorDto>))]
@@ -94,7 +89,6 @@ public class ProveedoresController(IProveedorService service) : ControllerBase {
     /// <param name="page">Número de página, por defecto 1.</param>
     /// <param name="pageSize">Tamaño de página, por defecto 10 y ajustado entre 1 y 100.</param>
     /// <returns>Datos, metadatos y cabecera Link cuando procede.</returns>
-    [Authorize(Roles = "ADMIN")]
     [HttpGet("paged")]
     [SwaggerOperation(OperationId = "Proveedores_GetPaged")]
     [SwaggerResponse(200, "Objeto data/pagination de proveedores activos.", typeof(PagedResponse<ProveedorDto>))]
@@ -122,7 +116,6 @@ public class ProveedoresController(IProveedorService service) : ControllerBase {
     /// <param name="id">ObjectId del proveedor: cadena de 24 dígitos hexadecimales.</param>
     /// <remarks>Un ObjectId mal formado puede producir 500. La consulta excluye eliminados lógicamente.</remarks>
     /// <returns>Respuesta HTTP con el Proveedor encontrado o el error correspondiente.</returns>
-    [Authorize(Roles = "ADMIN")]
     [HttpGet("{id}")]
     [SwaggerOperation(OperationId = "Proveedores_GetById")]
     [SwaggerResponse(200, "Proveedor encontrado, con estado y fechas.", typeof(ProveedorDto))]

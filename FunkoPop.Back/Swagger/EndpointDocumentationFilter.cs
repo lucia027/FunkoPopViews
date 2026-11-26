@@ -1,7 +1,4 @@
-using System.Reflection;
-using FunkoApi.Back.Dto.Auth;
 using FunkoApi.Back.Dto.Documentation;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
@@ -9,29 +6,13 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 namespace FunkoApi.Back.Swagger;
 
 /// <summary>
-/// Adapta la documentación a los errores reales del middleware y a los permisos de los controladores.
+/// Adapta la documentación a los errores reales del middleware y al acceso público.
 /// Solo modifica OpenAPI, no las respuestas de la aplicación.
 /// </summary>
 public class EndpointDocumentationFilter : IOperationFilter {
     public void Apply(OpenApiOperation operation, OperationFilterContext context) {
         DocumentJsonInput();
-        var permissions = context.MethodInfo.GetCustomAttributes<AuthorizeAttribute>()
-            .Concat(context.MethodInfo.DeclaringType!.GetCustomAttributes<AuthorizeAttribute>()).ToList();
-
-        if (permissions.Count == 0) {
-            // Login y signup son públicos aunque el documento tenga un requisito JWT global.
-            operation.Security = [];
-        } else {
-            var roles = string.Join(", ", permissions.Select(p => p.Roles).Where(r => !string.IsNullOrEmpty(r)));
-            operation.Description += string.IsNullOrEmpty(roles)
-                ? "\n\nRequiere un JWT válido; no exige un rol concreto."
-                : $"\n\nRequiere JWT y alguno de estos roles: {roles}.";
-            operation.Responses!["401"] = new OpenApiResponse {
-                Description = "JWT ausente, inválido o expirado (normalmente sin cuerpo)."
-            };
-            if (!string.IsNullOrEmpty(roles))
-                operation.Responses["403"] = new OpenApiResponse { Description = "JWT válido, pero sin un rol autorizado. Sin cuerpo." };
-        }
+        operation.Security = [];
 
         // Excepciones transversales: solo llegan aquí si no las transforma previamente un servicio.
         AddException("400", "ArgumentException no tratada; también puede haber errores de binding o validación automática.");
@@ -82,28 +63,8 @@ public class EndpointDocumentationFilter : IOperationFilter {
             if (operation.RequestBody?.Content is null ||
                 !operation.RequestBody.Content.TryGetValue("application/json", out var content)) return;
 
-            // Los seis cuerpos JSON de los controladores actuales son obligatorios.
+            // Los cuerpos JSON de categorías y proveedores son obligatorios.
             ((OpenApiRequestBody)operation.RequestBody).Required = true;
-            if (content.Schema is not OpenApiSchemaReference reference ||
-                (reference.Reference.Id != nameof(LoginDto) && reference.Reference.Id != nameof(SignupDto))) return;
-
-            // En estos records los atributos de validación están en los parámetros
-            // del constructor. Swagger no los está trasladando a las propiedades.
-            // Reproducir aquí las restricciones efectivas sin cambiar el binding.
-            var schema = (OpenApiSchema)context.SchemaRepository.Schemas[reference.Reference.Id];
-            schema.Required = new HashSet<string>(schema.Properties!.Keys);
-            foreach (var property in schema.Properties.Values)
-                ((OpenApiSchema)property).Type = JsonSchemaType.String;
-            ((OpenApiSchema)schema.Properties["email"]).Format = "email";
-            var password = (OpenApiSchema)schema.Properties["password"];
-            password.MinLength = 8;
-            password.MaxLength = 100;
-            password.Format = "password";
-            password.WriteOnly = true;
-            if (reference.Reference.Id == nameof(SignupDto)) {
-                ((OpenApiSchema)schema.Properties["nombre"]).MaxLength = 50;
-                ((OpenApiSchema)schema.Properties["apellidos"]).MaxLength = 100;
-            }
         }
 
         void AddException(string code, string description) {

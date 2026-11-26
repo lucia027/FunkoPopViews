@@ -1,0 +1,35 @@
+info:
+  name: "[001] GET - Preparar recorrido público"
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/categorias"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // Arrange: datos nuevos para el recorrido, sin login ni tokens.
+        ["categoriaId", "categoriaEnUsoId", "proveedorId", "funkoCategoriaId",
+         "funkoProveedorId", "funkoId", "funkoSinImagenId"].forEach(function (key) {
+          bru.setVar(key, null);
+        });
+        const timestamp = Date.now();
+        bru.setVar("categoriaNombre", `Categoria E2E ${timestamp}`);
+        bru.setVar("categoriaNombreActualizada", `Categoria E2E Actualizada ${timestamp}`);
+        bru.setVar("proveedorNombre", `Proveedor E2E ${timestamp}`);
+        bru.setVar("proveedorNombreActualizado", `Proveedor E2E Actualizado ${timestamp}`);
+        bru.setVar("funkoCategoriaNombre", `Categoria Funkos E2E ${timestamp}`);
+        bru.setVar("funkoProveedorNombre", `Proveedor Funkos E2E ${timestamp}`);
+        bru.setVar("funkoNombre", `Funko E2E ${timestamp}`);
+        bru.setVar("funkoNombreActualizado", `Funko E2E Actualizado ${timestamp}`);
+        bru.setVar("funkoSinImagenNombre", `Funko Sin Imagen E2E ${timestamp}`);
+    - type: after-response
+      code: |-
+        // Act: GET HTTP declarado arriba. Assert:
+        test("API accesible sin credenciales", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody()).to.be.an("array");
+        });

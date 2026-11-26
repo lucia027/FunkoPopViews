@@ -1,5 +1,9 @@
 # Proveedores y Funkos: pruebas E2E
 
+> **Informe histórico:** se han eliminado Identity, tokens y roles. Las tablas
+> de denegaciones 401/403 y los logins de este informe ya no son aplicables.
+> Consulta el [estado actual de la colección](README.md).
+
 ## Estado y uso
 
 Se han escrito 23 peticiones en `3 - PROVEEDORES` y 50 en `4 - FUNKOS`.

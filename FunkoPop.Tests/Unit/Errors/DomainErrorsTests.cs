@@ -53,19 +53,16 @@ public class DomainErrorsTests
         [Test]
         public void ErroresEspecializados_Factories_ConstruyenMensajes()
         {
+            // Arrange
+            // Factories puras, sin dependencias.
+
             // Act
             var validation = BadRequestError.ValidationError.WithFieldErrors(
                 new Dictionary<string, string[]> { ["Nombre"] = ["Es obligatorio"] });
-            var unauthorized = UnauthorizedError.InvalidCredentials();
-            var expired = UnauthorizedError.TokenExpired();
-            var forbidden = ForbiddenError.NotOwner("Funko", "4");
             var conflict = ConflictError.Duplicate("Funko", "Iron Man");
 
             // Assert
             validation.ValidationErrors.Should().ContainKey("Nombre");
-            unauthorized.Message.Should().Be("Credenciales inválidas");
-            expired.Message.Should().Be("Token expirado o inválido");
-            forbidden.Message.Should().Contain("Funko (ID: 4)");
             conflict.Message.Should().Contain("Iron Man");
         }
 

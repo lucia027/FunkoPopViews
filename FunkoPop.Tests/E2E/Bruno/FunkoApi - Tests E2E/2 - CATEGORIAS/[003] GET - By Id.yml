@@ -6,9 +6,6 @@ info:
 http:
   method: GET
   url: "{{baseUrl}}/api/categorias/{{categoriaId}}"
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

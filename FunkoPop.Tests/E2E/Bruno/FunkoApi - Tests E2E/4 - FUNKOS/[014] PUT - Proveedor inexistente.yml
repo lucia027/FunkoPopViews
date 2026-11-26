@@ -24,9 +24,6 @@ http:
       - name: proveedorId
         type: text
         value: fffffffffffffffffffffffe
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

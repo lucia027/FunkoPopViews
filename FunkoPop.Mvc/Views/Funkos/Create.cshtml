@@ -1,0 +1,73 @@
+<!-- Maqueta sin formulario de envío, validaciones ni previsualización dinámica. -->
+<div class="breadcrumb"><a href="~/Funkos">Catálogo</a><span aria-hidden="true">/</span><span>Nuevo Funko</span></div>
+<div class="page-intro">
+    <span class="eyebrow">UN HUEQUITO PARA ALGUIEN ESPECIAL</span>
+    <h1>Un nuevo amigo para tu colección.</h1>
+    <p>Rellena sus datos y dale la bienvenida a tu pequeño rincón.</p>
+</div>
+<div class="split">
+    <div class="panel form-panel">
+        <h2>Los detalles de tu Funko</h2>
+        <p class="panel-description">Los campos con un asterisco son obligatorios.</p>
+        <div class="form-grid">
+            <div class="field full">
+                <label for="name">Nombre <span class="required">*</span></label>
+                <input id="name" name="Nombre" placeholder="Por ejemplo: Cinnamoroll · Nube" />
+            </div>
+            <div class="field">
+                <label for="category">Categoría <span class="required">*</span></label>
+                <select id="category" name="Categoria">
+                    <option value="">Selecciona una categoría</option>
+                    <option value="1">Clásicos</option>
+                    <option value="2">Dulces momentos</option>
+                    <option value="3">Ediciones especiales</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="supplier">Proveedor <span class="required">*</span></label>
+                <select id="supplier" name="Proveedor">
+                    <option value="">Selecciona un proveedor</option>
+                    <option value="000000000000000000000001">Coleccionables Nube (ejemplo)</option>
+                    <option value="000000000000000000000002">Coleccionables Pudding (ejemplo)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="price">Precio (€) <span class="required">*</span></label>
+                <input id="price" name="Precio" type="text" inputmode="decimal" placeholder="16,95" />
+                <small>Entre 0,01 € y 999.999,99 €.</small>
+            </div>
+            <div class="field">
+                <label for="stock">Stock <span class="required">*</span></label>
+                <input id="stock" name="Stock" type="text" inputmode="numeric" placeholder="1" />
+                <small>Al crear, debe haber al menos 1 unidad.</small>
+            </div>
+        </div>
+        <hr class="form-divider" />
+        <h2>Foto del Funko</h2>
+        <p class="panel-description">La imagen es opcional. Si no eliges una foto, se utilizará la imagen por defecto.</p>
+        <div class="file-field">
+            <label for="image">Archivo de imagen (opcional)</label>
+            <input type="file" id="image" name="Imagen" />
+            <!-- Texto del diseño, no configura ni sustituye las reglas del backend. -->
+            <small>JPG, PNG o WebP · Hasta 4 MB en este boceto.</small>
+            <span>Sin foto seleccionada</span>
+        </div>
+        <div style="display:flex;gap:18px;margin-top:10px"><button type="button" class="text-button">Quitar selección</button></div>
+        <div class="form-actions">
+            <a class="button secondary" href="~/Funkos">Cancelar</a>
+            <button class="button primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>Crear Funko</button>
+        </div>
+    </div>
+    <aside>
+        <div class="panel preview-panel">
+            <span class="eyebrow">ASÍ SE VERÁ TU PEQUEÑO TESORO</span>
+            <div><div class="figure default" role="img" aria-label="Imagen por defecto de FunkoPop"><img class="default-asset" src="~/imagenes/funko-sin-foto.png" alt="" /></div></div>
+            <h3>Tu nuevo Funko</h3>
+            <p>Su categoría</p>
+            <p>Su proveedor</p>
+            <div class="preview-price">0,00 €</div>
+            <div style="margin-top:16px"><span class="badge blue">Funko Pop!</span></div>
+        </div>
+        <p class="tip">Los nombres y los identificadores de categorías y proveedores son ejemplos del boceto. La previsualización es estática; no cambia mientras escribes.</p>
+    </aside>
+</div>

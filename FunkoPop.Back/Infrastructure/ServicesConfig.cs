@@ -1,7 +1,5 @@
 using FunkoApi.Back.Cache;
 using FunkoApi.Back.Data;
-using FunkoApi.Back.Services.Auth;
-using FunkoApi.Back.Services.Auth.Common;
 using FunkoApi.Back.Services.Categoria;
 using FunkoApi.Back.Services.Funko;
 using FunkoApi.Back.Services.Funko.Transactions;
@@ -24,7 +22,6 @@ public static class ServicesConfig {
     public static IServiceCollection AddServices(this IServiceCollection services) {
         Log.Information("Registrando servicios...");
 
-        services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IFunkoService, FunkoServices>();
         services.AddScoped<ICategoriaService, CategoriaService>();
         services.AddScoped<IProveedorService, ProveedorService>();

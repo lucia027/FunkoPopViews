@@ -40,7 +40,7 @@ public class FunkosControllerTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new CategoriaDto("categoria01", "Marvel", false, fecha, fecha);
-        var funko = new FunkoDto(1, "Iron Man", 15m, 10, "imagen.png", categoria, false, fecha, fecha);
+        var funko = new FunkoDto(1, "Iron Man", 15m, 10, "imagen.png", categoria, "000000000000000000000001", false, fecha, fecha);
         var funkos = conDatos ? new[] { funko } : Array.Empty<FunkoDto>();
         _serviceMock.Setup(s => s.GetAll()).ReturnsAsync(funkos);
 
@@ -61,7 +61,7 @@ public class FunkosControllerTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new CategoriaDto("categoria01", "Marvel", false, fecha, fecha);
-        var funko = new FunkoDto(1, "Iron Man", 15m, 10, "imagen.png", categoria, false, fecha, fecha);
+        var funko = new FunkoDto(1, "Iron Man", 15m, 10, "imagen.png", categoria, "000000000000000000000001", false, fecha, fecha);
         var respuesta = existe ? Result.Success<FunkoDto, DomainError>(funko)
             : Result.Failure<FunkoDto, DomainError>(new NotFoundError("No existe"));
         _serviceMock.Setup(s => s.GetById(1)).ReturnsAsync(respuesta);
@@ -87,7 +87,7 @@ public class FunkosControllerTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new CategoriaDto("categoria01", "Marvel", false, fecha, fecha);
-        var funko = new FunkoDto(1, "Iron Man", 15m, 10, "imagen.png", categoria, false, fecha, fecha);
+        var funko = new FunkoDto(1, "Iron Man", 15m, 10, "imagen.png", categoria, "000000000000000000000001", false, fecha, fecha);
         IFormFile? archivo = conImagen ? new Mock<IFormFile>().Object : null;
         const string proveedorId = "000000000000000000000001";
         _serviceMock.Setup(s => s.Create(It.IsAny<CreateFunkoDto>())).ReturnsAsync(exito
@@ -171,7 +171,7 @@ public class FunkosControllerTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new CategoriaDto("categoria01", "Marvel", false, fecha, fecha);
-        var funko = new FunkoDto(1, "Iron Man", 15m, 10, "imagen.png", categoria, false, fecha, fecha);
+        var funko = new FunkoDto(1, "Iron Man", 15m, 10, "imagen.png", categoria, "000000000000000000000001", false, fecha, fecha);
         var archivo = new Mock<IFormFile>().Object;
         const string proveedorId = "000000000000000000000001";
         _serviceMock.Setup(s => s.Update(It.IsAny<UpdateFunkoDto>(), 1)).ReturnsAsync(exito
@@ -214,7 +214,7 @@ public class FunkosControllerTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new CategoriaDto("categoria01", "Marvel", false, fecha, fecha);
-        var funko = new FunkoDto(1, "Iron Man", 15m, 10, anterior, categoria, false, fecha, fecha);
+        var funko = new FunkoDto(1, "Iron Man", 15m, 10, anterior, categoria, "000000000000000000000001", false, fecha, fecha);
         var actualizado = funko with { Imagen = "nueva.png" };
         var archivo = new Mock<IFormFile>().Object;
         _serviceMock.Setup(s => s.GetById(1)).ReturnsAsync(existe ? Result.Success<FunkoDto, DomainError>(funko)
@@ -243,7 +243,7 @@ public class FunkosControllerTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new CategoriaDto("categoria01", "Marvel", false, fecha, fecha);
-        var funko = new FunkoDto(1, "Iron Man", 15m, 1, "", categoria, false, fecha, fecha);
+        var funko = new FunkoDto(1, "Iron Man", 15m, 1, "", categoria, "000000000000000000000001", false, fecha, fecha);
         var archivo = new Mock<IFormFile>().Object;
         var error = StorageError.TipoContenidoNoPermitido();
         _serviceMock.Setup(s => s.GetById(1)).ReturnsAsync(Result.Success<FunkoDto, DomainError>(funko));
@@ -268,7 +268,7 @@ public class FunkosControllerTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new CategoriaDto("categoria01", "Marvel", false, fecha, fecha);
-        var funko = new FunkoDto(2, "Iron Man", 15m, 1, "imagen.png", categoria, false, fecha, fecha);
+        var funko = new FunkoDto(2, "Iron Man", 15m, 1, "imagen.png", categoria, "000000000000000000000001", false, fecha, fecha);
         _controller.Request.Scheme = "https";
         _controller.Request.Host = new HostString("localhost");
         _controller.Request.Path = "/api/funkos/paged";

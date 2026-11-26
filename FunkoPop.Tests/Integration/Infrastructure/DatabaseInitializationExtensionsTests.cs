@@ -8,7 +8,6 @@ using FunkoApi.Back.Models;
 using FunkoApi.Back.Repositories.Proveedor;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
@@ -63,7 +62,6 @@ public class DatabaseInitializationExtensionsTests
         mongoDatabaseMock.Setup(d => d.DatabaseNamespace).Returns(new DatabaseNamespace("initialization_test"));
         builder.Services.AddSingleton(mongoDatabaseMock.Object);
         builder.Services.AddSingleton(contexto);
-        builder.Services.AddIdentity<AppUser, IdentityRole<long>>().AddEntityFrameworkStores<AppDbContext>();
         builder.Services.AddSingleton<IOptions<StorageSettings>>(Options.Create(new StorageSettings
         {
             UploadPath = "uploads", DefaultImage = "default.png",
@@ -84,7 +82,6 @@ public class DatabaseInitializationExtensionsTests
         repositorioMock.Verify(r => r.GetAll(), Times.Exactly(2));
         repositorioMock.Verify(r => r.Create(It.IsAny<Proveedor>()), Times.Never);
         mongoClientMock.Verify(c => c.DropDatabaseAsync("initialization_test", default), Times.Once);
-        (await contexto.Users.CountAsync()).Should().Be(2);
     }
 }
 
@@ -95,7 +92,7 @@ public class DatabaseInitializationWithoutSeedingTests
     [TestCase("Staging")]
     public async Task InitializeDatabaseAsync_FueraDeDevelopment_ConservaDatosYNoEjecutaSeedersDestructivos(string entorno)
     {
-        // Arrange: esta rama solo usa Identity; no ejecuta SQL ni transacciones.
+        // Arrange: fuera de Development no se ejecutan consultas ni seeders.
         await using var contexto = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         await contexto.Database.EnsureCreatedAsync();
@@ -111,7 +108,6 @@ public class DatabaseInitializationWithoutSeedingTests
         builder.Services.AddSingleton(contexto);
         builder.Services.AddSingleton(mongoDatabaseMock.Object);
         builder.Services.AddSingleton(repositorioMock.Object);
-        builder.Services.AddIdentity<AppUser, IdentityRole<long>>().AddEntityFrameworkStores<AppDbContext>();
         await using var app = builder.Build();
 
         // Act
@@ -120,7 +116,6 @@ public class DatabaseInitializationWithoutSeedingTests
         // Assert
         (await contexto.Categorias.Select(c => c.Nombre).ToListAsync()).Should().Equal("Conservar");
         (await contexto.Funkos.CountAsync()).Should().Be(0);
-        (await contexto.Users.CountAsync()).Should().Be(2);
         repositorioMock.Verify(r => r.GetAll(), Times.Never);
         repositorioMock.Verify(r => r.Create(It.IsAny<Proveedor>()), Times.Never);
         mongoClientMock.Verify(c => c.DropDatabaseAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);

@@ -12,9 +12,6 @@ http:
       {
         "nombre": "Marvel"
       }
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

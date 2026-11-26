@@ -28,9 +28,6 @@ http:
         type: file
         value:
           - assets/archivo-no-imagen.txt
-  auth:
-    type: bearer
-    token: "{{adminToken}}"
 
 runtime:
   scripts:

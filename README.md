@@ -1,5 +1,14 @@
 # FunkoApi.Back 🛍️
 
+> **Estado actual — acceso público:** se han eliminado Identity, JWT, login, registro,
+> usuarios y roles. Todas las operaciones REST y el hub SignalR son accesibles sin
+> credenciales; las notificaciones `FunkoCreado` se envían a todos los clientes.
+> Las validaciones de datos/archivos, CORS y rate limiting se mantienen.
+> Los nombres actuales de los proyectos son `FunkoPop.Back`, `FunkoPop.Mvc`,
+> `FunkoPop.RazorPages`, `FunkoPop.Shared` y `FunkoPop.Tests`.
+> Los comandos y rutas antiguos `FunkoApi.Back` / `FunkoApi.Tests` que aparecen
+> más abajo deben ejecutarse con esos nombres actuales.
+
 [![.NET](https://img.shields.io/badge/.NET-10-blue)](https://dotnet.microsoft.com/)
 [![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-10-blue)](https://dotnet.microsoft.com/en-us/apps/aspnet)
 [![C#](https://img.shields.io/badge/C%23-14-blue)](https://docs.microsoft.com/en-us/dotnet/csharp/)
@@ -10,7 +19,7 @@
 
 **API REST didáctica de catálogo de Funkos** desarrollada con **.NET 10, ASP.NET Core 10 y C# 14** como parte del módulo *Entorno Servidor* (2DAW, Tema 2).
 
-Implementa una API RESTful completa sobre HTTP con **autenticación JWT, autorización por roles, almacenamiento de ficheros, servicios de negocio, repositorios genéricos, dos bases de datos (PostgreSQL + MongoDB) y caché distribuida Redis**. Incluye pruebas unitarias, de integración con Testcontainers y E2E con Bruno.
+Implementa una API RESTful pública sobre HTTP con **almacenamiento de ficheros, servicios de negocio, repositorios genéricos, dos bases de datos (PostgreSQL + MongoDB) y caché distribuida Redis**. Incluye pruebas unitarias, de integración con Testcontainers y E2E con Bruno.
 
 ---
 
@@ -18,11 +27,11 @@ Implementa una API RESTful completa sobre HTTP con **autenticación JWT, autoriz
 
 El proyecto implementa un catálogo de productos coleccionables (Funkos) mediante una **API REST sobre HTTP**. Estas son sus funcionalidades actuales; la lista no sustituye al enunciado ni a los criterios de evaluación de la práctica:
 
-- **Autenticación y autorización**: login/registro con ASP.NET Core Identity + JWT, roles `ADMIN` y `USER`, protección por acción con `[Authorize(Roles = "...")]`.
+- **Acceso público**: consultar, crear, modificar y borrar no requiere iniciar sesión.
 - **Almacenamiento de ficheros**: subida de imágenes de Funkos con validación de extensión, tipo MIME y tamaño, y nombres únicos.
-- **Lógica de negocio en servicios**: los controladores son delgados; la orquestación vive en `FunkoServices`, `CategoriaService`, `ProveedorService`, `AuthService` y `FunkoTransactionsService`.
+- **Lógica de negocio en servicios**: los controladores son delgados; la orquestación vive en `FunkoServices`, `CategoriaService`, `ProveedorService` y `FunkoTransactionsService`.
 - **Acceso a datos con repositorios**: contrato genérico `ICrud<T, TKey>` y repositorios específicos por agregado.
-- **Dos bases de datos**: PostgreSQL (EF Core) para Funkos, Categorías e Identity; MongoDB (driver nativo) para Proveedores.
+- **Dos bases de datos**: PostgreSQL (EF Core) para Funkos y Categorías; MongoDB (driver nativo) para Proveedores.
 - **Caché distribuida**: Redis con expiración absoluta y deslizante, más bloqueo distribuido contra *cache stampede*.
 - **Manejo de errores tipado**: patrón `Result` con `DomainError` y traducción centralizada a códigos HTTP.
 - **Transacciones y archivos**: el servicio transaccional de Funkos implementa actualización y borrado físico con operaciones sobre la base de datos y las imágenes. El sistema de archivos no forma parte de la transacción de PostgreSQL; no se garantiza una reversión conjunta de ambos recursos.
@@ -40,7 +49,7 @@ El proyecto implementa un catálogo de productos coleccionables (Funkos) mediant
 | 3 | [🏃‍♂️ Inicio rápido y cambio de entorno](#inicio-rapido) |
 | 4 | [⚙️ Configuración de la aplicación](#configuracion) |
 | 5 | [🏗️ Arquitectura y patrones](#arquitectura) |
-| 6 | [🔐 Seguridad (JWT y roles)](#seguridad) |
+| 6 | [Acceso público y validaciones](#seguridad) |
 | 7 | [📡 Endpoints](#endpoints) |
 | 8 | [🗄️ Modelo de datos y semilla](#modelo-datos) |
 | 9 | [🔄 Ciclo de arranque](#arranque) |
@@ -49,7 +58,7 @@ El proyecto implementa un catálogo de productos coleccionables (Funkos) mediant
 | 12 | [📢 Probar SignalR con Live Server](#signalr) |
 | 13 | [🔎 Consultas GraphQL para copiar y pegar](#graphql) |
 | 14 | [🐳 Despliegue con Docker](#docker) |
-| 15 | [👥 Usuarios de prueba](#usuarios-prueba) |
+| 15 | [Acceso sin usuarios](#usuarios-prueba) |
 | 16 | [📄 Licencia](#licencia) |
 
 ---
@@ -58,8 +67,7 @@ El proyecto implementa un catálogo de productos coleccionables (Funkos) mediant
 ## ✨ Características
 
 - 🏪 **CRUD completo**: Funkos, Categorías y Proveedores.
-- 🔐 **Autenticación JWT**: login y registro con `UserManager`, contraseñas hasheadas por Identity y token simétrico `HMAC-SHA256`.
-- 🔒 **Autorización por roles**: `[Authorize]` y `[Authorize(Roles = "ADMIN,USER")]` a nivel de acción.
+- **Acceso anónimo**: no hay tokens ni restricciones por roles.
 - 🖼️ **Almacenamiento de archivos**: `IStorageService` con `FileSystemStorageService`, validación de seguridad y nombres únicos.
 - ⚡ **Caché Redis**: `ICacheService` con `RedisCacheService` y `GetOrSetAsync` (lectura → bloqueo distribuido → fábrica → escritura).
 - 🗄️ **Multi-base de datos**: PostgreSQL (EF Core 10 + Npgsql) + MongoDB (driver nativo `MongoDB.Driver`).
@@ -67,12 +75,12 @@ El proyecto implementa un catálogo de productos coleccionables (Funkos) mediant
 - 📐 **DTOs en REST**: `Create*Dto`, `Update*Dto` y DTOs de lectura. GraphQL define sus propios tipos y resolvers.
 - 🗺️ **Mapeadores explícitos**: extensiones `ToDto()` / `ToModel()` en `Mappers/`.
 - 🆔 **Identificadores personalizados**: generador de IDs estilo YouTube (11 caracteres) para `Categoria`.
-- ⚙️ **Configuración tipada**: `ApiConfig`, `JwtSettings`, `StorageSettings`, `CacheOptions` con `IOptions<T>`.
+- ⚙️ **Configuración tipada**: `ApiConfig`, `StorageSettings`, `CacheOptions` con `IOptions<T>`.
 - 🔗 **Factory de cadenas de conexión**: `ConnectionStringGenerator` dispone de métodos para PostgreSQL, MongoDB y Redis. El registro actual de PostgreSQL construye la cadena directamente en `DatabaseConfig`.
 - 📄 **Paginación**: `PagedResponse<T>` con `PageMetadata` y cabecera `Link`.
 - 🧪 **Tests**: unitarios, integración con contenedores reales y E2E con Bruno.
 - 🐳 **Docker**: `compose.yaml` con PostgreSQL, MongoDB, Redis y la API, con `healthcheck` y volúmenes nombrados.
-- 📢 **SignalR**: hub `/hubs/funkos` exclusivo para `ADMIN`, con notificaciones `FunkoCreado` y cliente JavaScript de prueba.
+- 📢 **SignalR**: hub público `/hubs/funkos`, con notificaciones `FunkoCreado` para todos los clientes.
 - 🔎 **GraphQL**: servidor Hot Chocolate con consultas, tipos, resolvers y DataLoader.
 - ✉️ **Email en segundo plano**: cola y worker, con simulación en memoria en desarrollo por defecto o SMTP con MailKit mediante `Email:UseSmtp`.
 - 🚦 **Rate limiting**: límite por IP y ámbito; 200 solicitudes/minuto para POST de Funkos y 1000/minuto para el resto. Devuelve `429` y `Retry-After` al superar el límite.
@@ -91,8 +99,6 @@ El proyecto implementa un catálogo de productos coleccionables (Funkos) mediant
 | Base de datos documentos | MongoDB.Driver (nativo) | `3.12.0` |
 | Integración EF + Mongo | MongoDB.EntityFrameworkCore | `10.0.4` |
 | Caché distribuida | Microsoft.Extensions.Caching.StackExchangeRedis | `10.0.14` |
-| Autenticación | Identity + JwtBearer | `10.0.14` |
-| Tokens | Microsoft.IdentityModel.Tokens | `8.23.0` |
 | Patrón Result | CSharpFunctionalExtensions | `3.7.0` |
 | Documentación API | Swashbuckle.AspNetCore | `10.3.1` |
 | Serialización | System.Text.Json | Incluido en .NET 10 |
@@ -123,7 +129,7 @@ FunkoApi.Tests/   → pruebas (NUnit)
 
 ### Preparar la configuración
 
-Antes de arrancar, prepara el **`.env` de la raíz** siguiendo la [sección de variables de entorno](#variables-env). Si ya existe y funciona, consérvalo: **no lo sobrescribas**. Para una instalación nueva, copia `.env.example` a `.env` y rellena `Postgres__Password`, `MongoDb__Password` y `Jwt__Key` (al menos 32 caracteres). La plantilla deja esos secretos vacíos y el correo en modo simulado; no está lista para arrancar sin completar la configuración.
+Antes de arrancar, prepara el **`.env` de la raíz** siguiendo la [sección de variables de entorno](#variables-env). Si ya existe y funciona, consérvalo: **no lo sobrescribas**. Configura tus conexiones PostgreSQL y MongoDB y revisa el modo de correo. No se necesita ninguna clave JWT; si queda una variable antigua en tu `.env`, la aplicación ya no la utiliza. No copies ni publiques credenciales reales de correo.
 
 ### Opción A: API local y bases de datos en Docker
 
@@ -184,7 +190,7 @@ El `.env` local contiene los datos de conexión y secretos. Para respetar esta s
 | Ejecución local | PostgreSQL y MongoDB | Inicialización | Herramientas |
 |---|---|---|---|
 | Development | `funkos_dev` | Elimina y recrea los datos; ejecuta los seeders | Swagger y exploración de GraphQL |
-| Production | `funkoapi` | Requiere tablas existentes; ejecuta el seeder de Identity | Sin Swagger; introspección de GraphQL desactivada |
+| Production | `funkoapi` | Requiere tablas existentes; no ejecuta seeders | Sin Swagger; introspección de GraphQL desactivada |
 
 > ⚠️ **En ambos entornos se intenta vaciar `uploads` en cada arranque.** Este comportamiento pertenece al código actual, no al comando utilizado. No ejecutes la inicialización con imágenes que quieras conservar.
 
@@ -201,7 +207,7 @@ Al arrancar en Development, la API imprime en consola el nombre, el entorno y la
 ========================================
 ```
 
-> **Importante:** configura `Jwt__Key` con una clave propia de al menos 32 caracteres. La clave de relleno del JSON no es una configuración válida para utilizar la autenticación.
+> La aplicación no requiere login ni tokens para utilizar las operaciones.
 
 Swagger está disponible en `/swagger` **solo** en entorno de desarrollo.
 
@@ -280,7 +286,6 @@ La configuración se distribuye en tres ficheros:
 | `MongoDb` | `Host`, `Port`, `Database`, `User`, `Password` | Conexión a MongoDB |
 | `Redis` | `Host`, `Port`, `RedisInstanceName`, `Password` | Conexión y prefijo de claves de Redis |
 | `Storage` | `UploadPath`, `MaxFileSize`, `AllowedExtensions`, `AllowedContentTypes`, `DefaultImage`, `Folders` | Reglas de subida de imágenes |
-| `Jwt` | `Key`, `Issuer`, `Audience`, `ExpireMinutes` | Firma y validación del token (`ExpirationMinutes`, 30 por defecto) |
 | `Cors` | `AllowedOrigins` | Orígenes permitidos para el cliente del navegador y SignalR |
 | `Email` | `Host`, `Port`, `Username`, `Password`, `From`, `DisplayName`, `Security`, `UseSmtp` | Configuración SMTP; `UseSmtp` permite activar o desactivar el envío real |
 | `Logging` / `Serilog` | `LogLevel`, `MinimumLevel`, `WriteTo` | Niveles de log y *sinks* |
@@ -290,7 +295,6 @@ La configuración se distribuye en tres ficheros:
 Cualquier clave se puede sobrescribir con variables de entorno usando `__` (doble guion bajo) en lugar de `:`:
 
 ```bash
-Jwt__Key=...
 Postgres__Host=localhost
 Postgres__Port=5432
 MongoDb__Host=localhost
@@ -302,11 +306,9 @@ Redis__Host=localhost
 | Clase | Sección | Se consume con |
 |-------|---------|----------------|
 | `ApiConfig` | `Api` | `IOptions<ApiConfig>` en `Program.cs` |
-| `JwtSettings` | `Jwt` | `IOptions<JwtSettings>` en `IdentityConfig` |
 | `StorageSettings` | `Storage` | `IOptions<StorageSettings>` en `StorageConfig` y `EfcSeeder` |
 | `CacheOptions` | `Cache` | `IOptions<CacheOptions>` en `RedisCacheService` y los servicios de negocio |
 
-> **Expiración JWT:** actualmente `appsettings.json` declara `Jwt:ExpireMinutes`, pero `JwtSettings` y `AuthService` usan `ExpirationMinutes`. Para cambiar la duración efectiva utiliza `Jwt__ExpirationMinutes`; si no se configura, se mantienen los 30 minutos por defecto.
 
 ---
 
@@ -322,7 +324,7 @@ Application (Services, DTOs, Mappers)
     ↓ depende de
 Domain (Models, Errors, Result)
     ↑ implementado por
-Infrastructure (EF Core, MongoDB, Redis, Storage, Identity, Config)
+Infrastructure (EF Core, MongoDB, Redis, Storage, Config)
 ```
 
 ### Principios aplicados
@@ -334,7 +336,7 @@ Infrastructure (EF Core, MongoDB, Redis, Storage, Identity, Config)
 | **OCP / ISP** | `ICrud<T, TKey>` define el contrato mínimo; cada repositorio añade solo lo que necesita (`GetByName`, `ExistsById`, `ExistAnyFunkoProveedor`…). |
 | **ROP** | `Result<T, DomainError>` como tipo de retorno en servicios, con traducción centralizada a HTTP en `DomainErrorExtensions.ToHttpResult<T>()`. |
 | **Repository** | `ICrud<T, TKey>` + `ICategoriaRepository`, `IFunkoRepository`, `IProveedorRepository`. |
-| **Service Layer** | `ICrudService<TValue, TKey, TCreate, TUpdate>`, `IFunkoService`, `ICategoriaService`, `IProveedorService`, `IAuthService`. |
+| **Service Layer** | `ICrudService<TValue, TKey, TCreate, TUpdate>`, `IFunkoService`, `ICategoriaService`, `IProveedorService`. |
 | **DTOs separados** | `Create*Dto`, `Update*Dto` y de lectura. En POST/PUT de Funkos se construyen dentro de la acción: sus Data Annotations no se validan automáticamente. |
 | **Mapeo explícito** | Extensiones estáticas en `Mappers/` (`ToDto`, `ToModel`), sin AutoMapper. |
 | **Composition Root** | Todo el registro de DI vive en `Infrastructure/*Config.cs` y se encadena en `Program.cs`. |
@@ -353,12 +355,11 @@ builder.Services
     .AddServices();                         // Servicios de negocio
 ```
 
-`AddIdentityConfiguration` se registra aparte porque necesita también `IWebHostEnvironment`.
+No se registran servicios de autenticación ni autorización.
 
 | Extensión | Fichero | Registra |
 |-----------|---------|----------|
 | `AddDatabases` | `Infrastructure/DatabaseConfig.cs` | `AppDbContext`, `IMongoClient`, `IMongoDatabase`, `DbContextMongo` |
-| `AddIdentityConfiguration` | `Infrastructure/IdentityConfig.cs` | Identity, JWT Bearer, autorización |
 | `AddCache` | `Infrastructure/CacheConfig.cs` | `IDistributedCache`, `IConnectionMultiplexer`, `ICacheService` |
 | `AddStorage` | `Infrastructure/StorageConfig.cs` | `IStorageService` |
 | `AddRepositories` | `Infrastructure/RepositoriesConfig.cs` | Repositorios (`Scoped`) |
@@ -376,12 +377,10 @@ builder.Services
 ---
 
 <a id="seguridad"></a>
-## 🔐 Seguridad (JWT y roles)
+## Acceso público y validaciones
 
-- **Autenticación**: JWT simétrico con `HMAC-SHA256`. La clave viene de `Jwt:Key` (variable de entorno `Jwt__Key`).
-- **Identity**: `AppUser : IdentityUser<long>`, con email único, contraseña de mínimo 8 caracteres, dígito obligatorio y bloqueo tras varios intentos fallidos. Los roles viven en la tabla de unión `AspNetUserRoles`.
-- **Login**: `FindByEmailAsync` → comprobación de contraseña → `GetRolesAsync` → emisión del token con los *claims* de rol.
-- **Autorización**: atributos `[Authorize]`, `[Authorize(Roles = "ADMIN")]` y `[Authorize(Roles = "ADMIN,USER")]` en cada acción.
+- No existen login, registro, usuarios ni roles. Todas las operaciones son públicas.
+- Las tablas antiguas `AspNet*` de una base existente dejan de utilizarse; este cambio no las borra ni ejecuta una migración destructiva.
 - **Manejo de excepciones HTTP**: `GlobalExceptionHandler` (`Middleware/ExceptionHandlerMiddleware.cs`) captura las excepciones que llegan a ese middleware durante una petición y registra un `errorId`. No trata las excepciones de inicialización ni garantiza capturar los errores del worker. Devuelve una respuesta como esta para los errores no contemplados específicamente:
 
   ```json
@@ -404,54 +403,38 @@ builder.Services
 <a id="endpoints"></a>
 ## 📡 Endpoints
 
-| Controlador | Endpoint | Método | Autorización |
-|-------------|----------|--------|--------------|
-| `AuthController` | `/api/auth/login` | POST | Público |
-| `AuthController` | `/api/auth/signup` | POST | Público |
-| `AuthController` | `/api/auth/me` | GET | Autenticado |
-| `CategoriasController` | `/api/categorias` | GET | `ADMIN,USER` |
-| `CategoriasController` | `/api/categorias/paged?page=1&pageSize=10` | GET | `ADMIN,USER` |
-| `CategoriasController` | `/api/categorias/{id}` | GET | `ADMIN,USER` |
-| `CategoriasController` | `/api/categorias/nombre?name=...` | GET | `ADMIN,USER` |
-| `CategoriasController` | `/api/categorias` | POST | `ADMIN` |
-| `CategoriasController` | `/api/categorias/{id}` | PUT | `ADMIN` |
-| `CategoriasController` | `/api/categorias/{id}` | DELETE | `ADMIN` |
-| `FunkosController` | `/api/funkos` | GET | `ADMIN,USER` |
-| `FunkosController` | `/api/funkos/paged?page=1&pageSize=10` | GET | `ADMIN,USER` |
-| `FunkosController` | `/api/funkos/{id:long}` | GET | `ADMIN` |
-| `FunkosController` | `/api/funkos/nombre/{nombre}` | GET | `ADMIN` |
-| `FunkosController` | `/api/funkos` | POST | `ADMIN` |
-| `FunkosController` | `/api/funkos/{id:long}` | PUT | `ADMIN` |
-| `FunkosController` | `/api/funkos/{id:long}` | DELETE | `ADMIN` |
-| `FunkosController` | `/api/funkos/{id:long}/imagen` | PATCH | `ADMIN` |
-| `ProveedoresController` | `/api/proveedores` | GET | `ADMIN` |
-| `ProveedoresController` | `/api/proveedores/paged?page=1&pageSize=10` | GET | `ADMIN` |
-| `ProveedoresController` | `/api/proveedores/{id}` | GET | `ADMIN` |
-| `ProveedoresController` | `/api/proveedores` | POST | `ADMIN` |
-| `ProveedoresController` | `/api/proveedores/{id}` | PUT | `ADMIN` |
-| `ProveedoresController` | `/api/proveedores/{id}` | DELETE | `ADMIN` |
+**Todos los endpoints son públicos.** No envíes cabecera Authorization.
 
-> `ToHttpResult<T>()` traduce errores de dominio a `400`, `401`, `404`, `409`, `422` o `500`. El `403` corresponde a la autorización por roles y no a esa extensión.
+| Recurso | Operaciones |
+|---|---|
+| `/api/categorias` | GET, POST |
+| `/api/categorias/paged` | GET con page/pageSize |
+| `/api/categorias/{id}` | GET, PUT, DELETE |
+| `/api/categorias/nombre?name=...` | GET |
+| `/api/funkos` | GET, POST |
+| `/api/funkos/paged` | GET con page/pageSize |
+| `/api/funkos/{id:long}` | GET, PUT, DELETE |
+| `/api/funkos/nombre/{nombre}` | GET |
+| `/api/funkos/{id:long}/imagen` | PATCH |
+| `/api/proveedores` | GET, POST |
+| `/api/proveedores/paged` | GET con page/pageSize |
+| `/api/proveedores/{id}` | GET, PUT, DELETE |
+
+> `ToHttpResult<T>()` traduce errores de dominio a `400`, `404`, `409`, `422` o `500`.
 
 ### Detalles de las peticiones
 
 - **POST/PUT de Funkos** usan `multipart/form-data` con los campos `nombre`, `precio`, `stock`, `categoriaId`, `proveedorId` y `archivo`. En POST la imagen es opcional; en PUT el servicio exige una imagen nueva. El DTO se construye dentro del controlador, por lo que sus rangos de Data Annotations no se comprueban automáticamente.
 - **PATCH de imagen** recibe únicamente el fichero `archivo`; borra la imagen anterior del almacenamiento y guarda la nueva.
-- **`/api/funkos/paged`** requiere `ADMIN` o `USER`: `page` se normaliza a mínimo 1 y `pageSize` se limita al rango `1..100`. Devuelve `PagedResponse<FunkoDto>` (`data` y `pagination`) y, si procede, la cabecera `Link`.
+- **`/api/funkos/paged`** es público: `page` se normaliza a mínimo 1 y `pageSize` se limita al rango `1..100`. Devuelve `PagedResponse<FunkoDto>` (`data` y `pagination`) y, si procede, la cabecera `Link`.
 
 ### Ejemplo con `curl`
 
 Este bloque utiliza sintaxis Bash (las continuaciones con `\` no son sintaxis PowerShell). También puedes realizar las peticiones desde Swagger en Development o desde la colección de Bruno.
 
 ```bash
-# 1. Obtener token
-curl -X POST http://localhost:5000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@admin.com","password":"Admin123!"}'
-
-# 2. Usar el token en un endpoint protegido
-curl http://localhost:5000/api/funkos \
-  -H "Authorization: Bearer <TOKEN>"
+# Consultar sin iniciar sesión
+curl http://localhost:5000/api/funkos
 ```
 
 ---
@@ -461,11 +444,10 @@ curl http://localhost:5000/api/funkos \
 
 ### PostgreSQL (EF Core)
 
-Contexto `AppDbContext : IdentityDbContext<AppUser, IdentityRole<long>, long>`:
+Contexto `AppDbContext : DbContext`:
 
 | Entidad | Tabla | Clave | Notas |
 |---------|-------|-------|-------|
-| `AppUser` | `AspNetUsers` | `long` | Identity |
 | `Categoria` | `Categorias` | `string` (11 chars) | `YouTubeIdValueGenerator`, nombre único, máx. 100 |
 | `Funko` | `Funkos` | `long` (identidad) | Nombre único, `Precio` con precisión `(18,2)`, FK a `Categoria` |
 
@@ -496,7 +478,6 @@ Las entradas usan expiración absoluta y deslizante configuradas en `CacheOption
 |-------|-----------|
 | PostgreSQL | Categorías `Marvel`, `Star Wars`, `Anime` y Funkos `Iron Man` (14,99 €), `Darth Vader` (16,50 €), `Goku Super Saiyan` (15,00 €) |
 | MongoDB | Proveedores `Funko Corp`, `Toy Master`, `Geek Toys` |
-| Identity | Usuarios `admin@admin.com` y `user@user.com` con sus roles |
 | Storage | Copia imágenes a `uploads/funkos/` solo si existe `SeedImages/funkos/` dentro del ContentRoot del backend. La carpeta `SeedImages/` de la raíz no se utiliza automáticamente desde esa ruta. |
 
 ---
@@ -507,15 +488,15 @@ Las entradas usan expiración absoluta y deslizante configuradas en `CacheOption
 `Program.cs` es el *Composition Root* y ejecuta la siguiente secuencia:
 
 1. Configura **Serilog** (consola + `logs/funkos-.log` con rotación diaria y retención de 7 ficheros).
-2. Registra la **configuración tipada** (`ApiConfig`) y **Identity + JWT**.
+2. Registra la **configuración tipada** (`ApiConfig`, `SmtpSettings`).
 3. Registra **controladores** (negociación de contenido JSON, sin añadir formateadores XML), **Swagger**, **SignalR** y **CORS**.
 4. Encadena las extensiones del *Composition Root* (`AddCache`, `AddDatabases`, `AddSeeders`, `AddRepositories`, `AddStorage`, `AddServices`).
-5. Registra **GraphQL**, **rate limiting** y los servicios de **email** con su worker. Construye la app y monta el **pipeline**: `UseSerilogRequestLogging` → `UseGlobalExceptionHandler` → `UseCors` → `UseAuthentication` → `UseAuthorization` → `UseRateLimiter`. Mapea GraphQL, Swagger (solo DEV), controladores y `/hubs/funkos`.
+5. Registra **GraphQL**, **rate limiting** y los servicios de **email** con su worker. Construye la app y monta el **pipeline**: `UseSerilogRequestLogging` → `UseGlobalExceptionHandler` → `UseCors` → `UseRateLimiter`. Mapea GraphQL, Swagger (solo DEV), controladores y `/hubs/funkos`.
 6. Ejecuta `InitializeStorage`: intenta vaciar `uploads/`, recrear las carpetas de `Storage:Folders` y copiar las imágenes desde `SeedImages/` **dentro del ContentRoot del backend**, si esa carpeta existe. Si falla, registra el error y continúa; no garantiza que las imágenes estén disponibles.
 7. Ejecuta `InitializeDatabaseAsync`.
 8. Muestra el banner con nombre, URL y entorno, y arranca con `RunAsync()`.
 
-> ⚠️ **Aviso importante:** en **Development**, `InitializeDatabaseAsync` deja las bases de datos limpias **en cada arranque**: elimina la base de datos de MongoDB y hace `EnsureDeletedAsync()` + `EnsureCreatedAsync()` en PostgreSQL antes de resembrar. El `compose.yaml` actual utiliza Development, por lo que también ocurre con Docker. En otros entornos se omite esta recreación, pero se ejecuta el seeder de Identity. **No arranques esta configuración con datos que quieras conservar**.
+> ⚠️ **Aviso importante:** en **Development**, `InitializeDatabaseAsync` deja las bases de datos limpias **en cada arranque**: elimina la base de datos de MongoDB y hace `EnsureDeletedAsync()` + `EnsureCreatedAsync()` en PostgreSQL antes de resembrar. El `compose.yaml` actual utiliza Development, por lo que también ocurre con Docker. En otros entornos se omite esta recreación y no se ejecutan seeders. **No arranques esta configuración con datos que quieras conservar**.
 
 También se prepara el directorio `uploads/`, que se vacía en cada arranque, independientemente del entorno. El pipeline actual no registra `UseStaticFiles`, por lo que no publica esas imágenes como contenido estático.
 
@@ -529,9 +510,8 @@ La separación de bases de datos locales no implica un aislamiento completo: `up
 ```
 FunkoApi.Back/
 ├── Program.cs                     # Composition Root: DI, pipeline, arranque
-├── Controllers/                   # Auth, Categorias, Funkos, Proveedores
+├── Controllers/                   # Categorias, Funkos, Proveedores
 ├── Services/                      # Lógica de negocio
-│   ├── Auth/                      # AuthService + IAuthService
 │   ├── Categoria/                 # CategoriaService + ICategoriaService
 │   ├── Common/                    # ICrudService genérico
 │   ├── Funko/                     # FunkoServices + IFunkoService
@@ -542,9 +522,9 @@ FunkoApi.Back/
 │   ├── Categoria/                 # ICategoriaRepository + CategoriaRepository (EF Core)
 │   ├── Funko/                     # IFunkoRepository + FunkoRepository (EF Core)
 │   └── Proveedor/                 # IProveedorRepository + ProveedorMongoRepository (Mongo)
-├── Domain/                        # AppUser, Categoria, Funko, Proveedor (namespace Models)
+├── Domain/                        # Categoria, Funko, Proveedor (namespace Models)
 ├── Dto/                           # Contratos de entrada/salida
-│   ├── Auth/  Categoria/  Funko/  Proveedor/
+│   ├── Categoria/  Funko/  Proveedor/
 │   └── PagedResponse.cs           # PagedResponse<T> + PageMetadata
 ├── Mappers/                       # ToDto() / ToModel() por agregado
 ├── Errors/                        # DomainError + errores por área
@@ -552,7 +532,6 @@ FunkoApi.Back/
 ├── Middleware/                    # ExceptionHandlerMiddleware (GlobalExceptionHandler)
 ├── Infrastructure/                # Composition Root
 │   ├── DatabaseConfig.cs          # EF Core + MongoDB
-│   ├── IdentityConfig.cs          # Identity + JWT + autorización
 │   ├── CacheConfig.cs             # Redis + ICacheService
 │   ├── StorageConfig.cs           # IStorageService
 │   ├── RepositoriesConfig.cs      # Repositorios
@@ -562,9 +541,8 @@ FunkoApi.Back/
 │   └── StorageInitializationExtensions.cs
 ├── Data/                          # AppDbContext, DbContextMongo, Seed/
 │   ├── Seed/Efc/                  # Categorías y Funkos
-│   ├── Seed/Identity/             # Roles y usuarios
 │   └── Seed/Mongo/                # Proveedores
-├── Config/                        # ApiConfig, JwtSettings, StorageSettings
+├── Config/                        # ApiConfig, StorageSettings
 ├── Cache/                         # ICacheService, RedisCacheService, CacheOptions
 ├── Storage/                       # IStorageService, FileSystemStorageService
 ├── Factory/                       # ConnectionStringGenerator
@@ -644,7 +622,7 @@ Más de 50 ficheros de prueba:
 |------|---------------|
 | `Services/*` | Reglas de negocio, uso de caché, errores de dominio, transacciones y compensación |
 | `Repositories/*` | Repositorios EF Core y Mongo (integración con Testcontainers) |
-| `Controllers/*` | Respuestas HTTP, roles y códigos de estado |
+| `Controllers/*` | Respuestas HTTP, acceso público y códigos de estado |
 | `Mappers/*` | Conversión entidad ↔ DTO |
 | `Errors/*`, `Extensions/*` | Errores tipados y traducción a HTTP |
 | `Config/*`, `Infrastructure/*` | Registro de DI, binding de opciones, seeders e inicialización |
@@ -662,13 +640,13 @@ La colección vive en:
 FunkoPop.Tests/E2E/Bruno/FunkoApi - Tests E2E/
 ```
 
-Con Bruno (o su CLI) se ejecuta contra la API levantada, incluyendo el flujo de autenticación (obtener el token en `/api/auth/login` y enviarlo como `Authorization: Bearer <token>` a los endpoints protegidos).
+Con Bruno (o su CLI) se ejecuta contra la API levantada, sin login ni cabeceras Bearer. `1 - PREPARACION` genera los nombres del recorrido antes del CRUD. Se han retirado los casos antiguos de denegación por roles y de ausencia de token; todas las peticiones restantes se realizan sin credenciales.
 
 ```bash
 docker compose -f "FunkoPop.Tests/E2E/compose.bruno.yaml" run --rm bruno
 ```
 
-Este Compose ejecuta las carpetas de autenticación, categorías, proveedores, funkos y **SignalR HTTP**, usando `FunkoPop.Tests/E2E/environments/cli.local.json`. Dentro del contenedor, la API se alcanza mediante `http://host.docker.internal:5000`. Los informes se guardan en `FunkoPop.Tests/E2E/reports/`: `report.json`, `junit-report.xml` y `report.html`.
+Este Compose ejecuta las carpetas de preparación, categorías, proveedores, funkos y **SignalR HTTP**, usando `FunkoPop.Tests/E2E/environments/cli.local.json`. Dentro del contenedor, la API se alcanza mediante `http://host.docker.internal:5000`. Los informes se guardan en `FunkoPop.Tests/E2E/reports/`: `report.json`, `junit-report.xml` y `report.html`.
 
 **Las comprobaciones HTTP de SignalR no sustituyen la prueba de recepción de eventos en tiempo real**: para ver `FunkoCreado` utiliza el cliente JavaScript descrito a continuación.
 
@@ -677,20 +655,15 @@ Este Compose ejecuta las carpetas de autenticación, categorías, proveedores, f
 <a id="signalr"></a>
 ## 📢 Probar SignalR con Live Server
 
-El cliente está en **[`FunkoApi.Clients/signalr-client-js/index.html`](FunkoApi.Clients/signalr-client-js/index.html)**. El hub se publica en **`http://localhost:5000/hubs/funkos`** y solo admite el rol **`ADMIN`**.
-
-1. Levanta la API con `docker compose up -d --build api` y espera a que termine de arrancar.
-2. Abre la raíz del proyecto en **Visual Studio Code**, con la extensión **Live Server** instalada.
-3. Busca `FunkoApi.Clients/signalr-client-js/index.html`, haz clic derecho y selecciona **Open with Live Server**. No abras el archivo directamente con `file://`.
-4. Utiliza el origen **`http://127.0.0.1:5500`**. Si abriste la raíz del repositorio, la URL será `http://127.0.0.1:5500/FunkoApi.Clients/signalr-client-js/index.html`.
-5. En **Iniciar sesión como administrador**, introduce las credenciales del administrador de prueba de la sección **Usuarios de prueba** y pulsa **Iniciar sesión**. El cliente llama a `/api/auth/login` y rellena automáticamente el JWT.
-6. En **Conectar a SignalR**, comprueba que la URL sea `http://localhost:5000/hubs/funkos` y pulsa **Conectar**. También puedes pegar manualmente un JWT válido de administrador, **sin el prefijo `Bearer`**.
-7. Cuando aparezca **Conectado**, mantén la página abierta y crea un Funko mediante `POST /api/funkos` desde Swagger o Bruno, autenticándote como administrador y utilizando una categoría y un proveedor existentes.
-8. Comprueba que aparece **FunkoCreado** en **Notificaciones recibidas**. Al terminar, pulsa **Desconectar**.
+El hub público se publica en **`http://localhost:5000/hubs/funkos`**. Conecta sin
+login ni `accessTokenFactory` desde un cliente SignalR cuyo origen esté permitido
+en CORS. Al crear un Funko mediante `POST /api/funkos`, todos los clientes
+conectados reciben **`FunkoCreado`**, sin grupos de usuarios ni administradores.
+La antigua carpeta `FunkoApi.Clients` no está incluida en esta solución.
 
 > **CORS:** `FunkoApi.Back/appsettings.Development.json` permite exactamente `http://127.0.0.1:5500` y `http://127.0.0.1:3000`. `http://localhost:5500` y otros puertos no están incluidos. Si Live Server abre otro origen, utiliza uno de los permitidos o configura el origen exacto en `Cors:AllowedOrigins` y reinicia/reconstruye la API. En Production la lista está vacía por defecto.
 
-El cliente carga la librería JavaScript de SignalR desde un CDN, por lo que necesita acceso a Internet. Si el JWT caduca, vuelve a iniciar sesión y conecta de nuevo.
+Las comprobaciones de negociación HTTP de Bruno no demuestran por sí solas la recepción del evento en un cliente conectado.
 
 Referencia de clase: [18. WebSockets y SignalR](https://github.com/joseluisgs/DesarrolloWebEntornosServidor-02-2026-2027/blob/main/18-websockets-signalr.md), apartados 18.5 (JWT y CORS), 18.7 (notificaciones desde servicios), 18.8 (cliente JavaScript) y 18.12 (limitaciones de Bruno CLI). Las rutas, campos y el evento anteriores corresponden a este proyecto.
 
@@ -901,11 +874,11 @@ docker compose down -v
 
 El `.env` de la raíz no se publica. Docker Compose lo lee para los contenedores; la API local necesita cargarlo con el bloque PowerShell de [Inicio rápido](#inicio-rapido). Cada línea tiene formato `CLAVE=valor`, sin comillas, como en el apartado 9.1.4 del profesor.
 
-**Preparación local:** configura los hosts, puertos publicados, usuarios y secretos que lee `DatabaseConfig`, `CacheConfig` e `IdentityConfig`. Las claves de PostgreSQL empiezan por `Postgres__`, no por `PostgresDb__`. Los usuarios y contraseñas deben coincidir con los de los contenedores existentes. No definas los nombres de base en el `.env` local: se seleccionan con los JSON del entorno.
+**Preparación local:** configura los hosts, puertos publicados, usuarios y secretos que leen `DatabaseConfig` y `CacheConfig`. Las claves de PostgreSQL empiezan por `Postgres__`, no por `PostgresDb__`. Los usuarios y contraseñas deben coincidir con los de los contenedores existentes. No definas los nombres de base en el `.env` local: se seleccionan con los JSON del entorno.
 
-La plantilla `.env.example` incluye las claves de la API local y las de Compose, sin contraseñas ni claves JWT reales. Si cambias un usuario o un puerto, ajusta tanto su clave local como la de Compose indicada en los comentarios. No cambies credenciales esperando que se actualicen automáticamente las bases de datos de volúmenes ya existentes.
+Revisa `.env.example` antes de utilizarlo y no publiques credenciales reales. Si cambias un usuario o un puerto, ajusta las conexiones correspondientes. No cambies credenciales esperando que se actualicen automáticamente las bases de datos de volúmenes ya existentes.
 
-**Preparación Docker:** Compose obtiene las contraseñas de `Postgres__Password` y `MongoDb__Password`, y la clave de firma de `Jwt__Key`. Los valores siguientes son una **plantilla documental, no credenciales válidas ni un archivo listo para copiar**; sustituye los marcadores por valores propios:
+**Preparación Docker:** Compose obtiene las contraseñas de `Postgres__Password` y `MongoDb__Password`. Los valores siguientes son una **plantilla documental, no credenciales válidas ni un archivo listo para copiar**; sustituye los marcadores por valores propios:
 
 ```env
 # PostgreSQL
@@ -924,11 +897,9 @@ MONGO_PORT=27017
 REDIS_PORT=6379
 REDIS_PASSWORD=
 
-# API
-Jwt__Key=<CLAVE_PROPIA_DE_AL_MENOS_32_CARACTERES>
 ```
 
-> Las variables con `__` (doble guion bajo) sustituyen a `:` de la jerarquía de configuración de .NET (`Jwt:Key` → `Jwt__Key`). El `.env` está excluido de Git y de la imagen Docker.
+> Las variables con `__` (doble guion bajo) sustituyen a `:` de la jerarquía de configuración de .NET (`Postgres:Host` → `Postgres__Host`). El `.env` está excluido de Git y de la imagen Docker.
 
 Las variables `POSTGRES_*`, `MONGO_*` y `REDIS_PORT` del ejemplo configuran Compose: no sustituyen por sí solas las claves de conexión que lee la API local. Compose inyecta sus hosts y nombres de base en el contenedor `api`. Su entorno actual es Development, con la recreación de datos descrita anteriormente. El servicio Redis no configura `requirepass`: definir `REDIS_PASSWORD` no activa autenticación por sí solo.
 
@@ -937,16 +908,9 @@ Para el correo, `Email__UseSmtp=true` activa MailKit también en Development. Si
 ---
 
 <a id="usuarios-prueba"></a>
-## 👥 Usuarios de prueba
+## Acceso sin usuarios
 
-El `IdentitySeeder` crea dos usuarios al inicializar la base de datos:
-
-| Usuario | Email | Password | Rol |
-|---------|-------|----------|-----|
-| Administrador | `admin@admin.com` | `Admin123!` | `ADMIN` |
-| Usuario regular | `user@user.com` | `User123!` | `USER` |
-
-Estos usuarios permiten probar los endpoints protegidos con `[Authorize]` y la obtención del token JWT mediante `/api/auth/login`.
+No se crean usuarios de prueba. No existen endpoints de autenticación; consulta y modifica los recursos directamente.
 
 ---
 

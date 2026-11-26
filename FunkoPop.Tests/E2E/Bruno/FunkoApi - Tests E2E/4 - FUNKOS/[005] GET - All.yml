@@ -1,0 +1,26 @@
+info:
+  name: "[005] GET - All"
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/funkos"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test("Funkos GetAll público - Status 200 OK", function () {
+            expect(res.getStatus()).to.equal(200);
+        });
+        test("Funkos GetAll público - Response is array", function () {
+            expect(res.getBody()).to.be.an("array");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

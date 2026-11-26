@@ -6,7 +6,6 @@ using FunkoApi.Back.Dto.Documentation;
 using Swashbuckle.AspNetCore.Annotations;
 using FunkoApi.Back.Extensions;
 using FunkoApi.Back.Services.Categoria;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FunkoApi.Back.Controllers;
@@ -23,7 +22,6 @@ public class CategoriasController(ICategoriaService service) : ControllerBase {
     /// Obtiene todas las categorías disponibles.
     /// </summary>
     /// <returns>Respuesta HTTP con la colección de categorías.</returns>
-    [Authorize(Roles = "ADMIN,USER")]
     [HttpGet]
     [SwaggerOperation(OperationId = "Categorias_GetAll")]
     [SwaggerResponse(200, "Colección sin paginar. Excluye categorías eliminadas lógicamente.", typeof(IEnumerable<CategoriaDto>))]
@@ -35,7 +33,6 @@ public class CategoriasController(ICategoriaService service) : ControllerBase {
     /// <param name="page">Número de página, por defecto 1.</param>
     /// <param name="pageSize">Tamaño de página, por defecto 10 y ajustado entre 1 y 100.</param>
     /// <returns>Datos, metadatos y cabecera Link cuando procede.</returns>
-    [Authorize(Roles = "ADMIN,USER")]
     [HttpGet("paged")]
     [SwaggerOperation(OperationId = "Categorias_GetPaged")]
     [SwaggerResponse(200, "Objeto data/pagination de categorías activas.", typeof(PagedResponse<CategoriaDto>))]
@@ -62,7 +59,6 @@ public class CategoriasController(ICategoriaService service) : ControllerBase {
     /// </summary>
     /// <param name="id">Identificador de la categoría que se desea consultar.</param>
     /// <returns>Respuesta HTTP con la categoría encontrada o el error correspondiente.</returns>
-    [Authorize(Roles = "ADMIN,USER")]
     [HttpGet("{id}")]
     [SwaggerOperation(OperationId = "Categorias_GetById")]
     [SwaggerResponse(200, "Categoría encontrada, con estado y fechas.", typeof(CategoriaDto))]
@@ -79,7 +75,6 @@ public class CategoriasController(ICategoriaService service) : ControllerBase {
     /// </summary>
     /// <param name="categoriaDto">DTO con los datos necesarios para crear la categoria.</param>
     /// <returns>Respuesta HTTP con la categoria creado o el error correspondiente.</returns>
-    [Authorize(Roles = "ADMIN")]
     [HttpPost]
     [SwaggerOperation(OperationId = "Categorias_Create")]
     [SwaggerResponse(201, "Categoría creada; cabecera Location con su URL.", typeof(CategoriaDto))]
@@ -98,7 +93,6 @@ public class CategoriasController(ICategoriaService service) : ControllerBase {
     /// </summary>
     /// <param name="id">Identificador de la categoria que se desea eliminar.</param>
     /// <returns>Respuesta HTTP con el resultado de la eliminación o el error correspondiente.</returns>
-    [Authorize(Roles = "ADMIN")]
     [HttpDelete("{id}")]
     [SwaggerOperation(OperationId = "Categorias_Delete")]
     [SwaggerResponse(200, "Borrado lógico realizado. Cuerpo booleano true, no 204.", typeof(bool))]
@@ -117,7 +111,6 @@ public class CategoriasController(ICategoriaService service) : ControllerBase {
     /// <param name="dto">DTO con los nuevos datos de la categoria.</param>
     /// <param name="id">Identificador de la categoria que se desea actualizar.</param>
     /// <returns>Respuesta HTTP con la categoria actualizada o el error correspondiente.</returns>
-    [Authorize(Roles = "ADMIN")]
     [HttpPut("{id}")]
     [SwaggerOperation(OperationId = "Categorias_Update")]
     [SwaggerResponse(200, "Categoría actualizada.", typeof(CategoriaDto))]
@@ -136,7 +129,6 @@ public class CategoriasController(ICategoriaService service) : ControllerBase {
     /// </summary>
     /// <param name="name">Nombre de la categoría que se desea consultar.</param>
     /// <returns>Respuesta HTTP con la categoría encontrada o el error correspondiente.</returns>
-    [Authorize(Roles = "ADMIN,USER")]
     [HttpGet("nombre")]
     [SwaggerOperation(OperationId = "Categorias_GetByName")]
     [SwaggerResponse(200, "Categoría con el nombre exacto indicado en name.", typeof(CategoriaDto))]

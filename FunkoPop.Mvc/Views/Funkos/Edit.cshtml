@@ -1,0 +1,74 @@
+<!-- Maqueta sin formulario de envío, validaciones ni previsualización dinámica. -->
+<div class="breadcrumb"><a href="~/Funkos">Catálogo</a><span aria-hidden="true">/</span><span>Editar Funko</span></div>
+<div class="page-intro">
+    <span class="eyebrow">CUIDA TUS PEQUEÑOS TESOROS</span>
+    <h1>Un pequeño cambio, la misma ternura.</h1>
+    <p>Actualiza los datos de tu Funko y guarda los cambios.</p>
+</div>
+<div class="split">
+    <div class="panel form-panel">
+        <h2>Los detalles de tu Funko</h2>
+        <p class="panel-description">Los campos con un asterisco son obligatorios.</p>
+        <div class="form-grid">
+            <div class="field full">
+                <label for="name">Nombre <span class="required">*</span></label>
+                <input id="name" name="Nombre" placeholder="Por ejemplo: Cinnamoroll · Nube" value="Cinnamoroll · Nube" />
+            </div>
+            <div class="field">
+                <label for="category">Categoría <span class="required">*</span></label>
+                <select id="category" name="Categoria">
+                    <option value="">Selecciona una categoría</option>
+                    <option value="1" selected>Clásicos</option>
+                    <option value="2">Dulces momentos</option>
+                    <option value="3">Ediciones especiales</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="supplier">Proveedor <span class="required">*</span></label>
+                <select id="supplier" name="Proveedor">
+                    <option value="">Selecciona un proveedor</option>
+                    <option value="000000000000000000000001" selected>Coleccionables Nube (ejemplo)</option>
+                    <option value="000000000000000000000002">Coleccionables Pudding (ejemplo)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="price">Precio (€) <span class="required">*</span></label>
+                <input id="price" name="Precio" type="text" inputmode="decimal" placeholder="16,95" value="16,95" />
+                <small>Entre 0,01 € y 999.999,99 €.</small>
+            </div>
+            <div class="field">
+                <label for="stock">Stock <span class="required">*</span></label>
+                <input id="stock" name="Stock" type="text" inputmode="numeric" placeholder="0" value="12" />
+                <small>Puedes indicar 0 si no quedan existencias.</small>
+            </div>
+        </div>
+        <hr class="form-divider" />
+        <h2>Foto del Funko</h2>
+        <p class="panel-description">Selecciona una imagen de reemplazo de tu ordenador.</p>
+        <div class="file-field">
+            <label for="image">Archivo de imagen <span class="required">*</span></label>
+            <input type="file" id="image" name="Imagen" />
+            <!-- Texto del diseño, no configura ni sustituye las reglas del backend. -->
+            <small>JPG, PNG o WebP · Hasta 4 MB en este boceto.</small>
+            <span>Vista previa de la imagen actual. Selecciona un archivo nuevo para guardar.</span>
+        </div>
+        <div style="display:flex;gap:18px;margin-top:10px"><button type="button" class="text-button">Quitar selección</button></div>
+        <div class="notice">El DTO admite una imagen nula, pero el servicio actual exige un archivo no vacío al editar. La vista previa de la imagen actual no sustituye a seleccionar un archivo.</div>
+        <div class="form-actions">
+            <a class="button secondary" href="~/Funkos/Details/1">Cancelar</a>
+            <button class="button primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>Guardar cambios</button>
+        </div>
+    </div>
+    <aside>
+        <div class="panel preview-panel">
+            <span class="eyebrow">ASÍ SE VERÁ TU PEQUEÑO TESORO</span>
+            <div><div class="figure" role="img" aria-label="Cinnamoroll · Nube"></div></div>
+            <h3>Cinnamoroll · Nube</h3>
+            <p>Clásicos</p>
+            <p>Coleccionables Nube (ejemplo)</p>
+            <div class="preview-price">16,95 €</div>
+            <div style="margin-top:16px"><span class="badge blue">Funko Pop!</span></div>
+        </div>
+        <p class="tip">Los nombres y los identificadores de categorías y proveedores son ejemplos del boceto. La previsualización es estática; no cambia mientras escribes.</p>
+    </aside>
+</div>

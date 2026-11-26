@@ -16,5 +16,5 @@ AGENTS.local.md
 .env
 .env.*
 !.env.example
-/FunkoApi.Tests.E2E/environments/cli.local.json
-/FunkoApi.Tests.E2E/reports/
+/FunkoPop.Tests/E2E/environments/cli.local.json
+/FunkoPop.Tests/E2E/reports/

@@ -252,7 +252,7 @@ docker compose up -d --build api
 dotnet test "FunkoApi.Tests/FunkoApi.Tests.csproj" --no-restore
 
 # 3. Ejecutar las pruebas E2E con Bruno contra la API levantada
-docker compose -f "FunkoApi.Tests.E2E/compose.bruno.yaml" run --rm bruno
+docker compose -f "FunkoPop.Tests/E2E/compose.bruno.yaml" run --rm bruno
 ```
 
 Espera a que la API termine de inicializarse antes de ejecutar Bruno (puedes consultar `docker compose logs -f api` o abrir `http://localhost:5000/swagger`). Las pruebas de integración crean sus propios contenedores con Testcontainers; las E2E sí utilizan la API publicada en el puerto 5000 y modifican sus datos de prueba.
@@ -587,7 +587,7 @@ FunkoApi.Tests/
 FunkoApi.Clients/
 └── signalr-client-js/index.html    # Cliente manual de SignalR (Live Server)
 
-FunkoApi.Tests.E2E/
+FunkoPop.Tests/E2E/
 ├── Bruno/FunkoApi - Tests E2E/     # Colección de peticiones
 ├── compose.bruno.yaml             # Ejecución de Bruno CLI con Docker
 ├── environments/cli.local.json    # Entorno para acceder a la API desde Docker
@@ -659,16 +659,16 @@ Más de 50 ficheros de prueba:
 La colección vive en:
 
 ```
-FunkoApi.Tests.E2E/Bruno/FunkoApi - Tests E2E/
+FunkoPop.Tests/E2E/Bruno/FunkoApi - Tests E2E/
 ```
 
 Con Bruno (o su CLI) se ejecuta contra la API levantada, incluyendo el flujo de autenticación (obtener el token en `/api/auth/login` y enviarlo como `Authorization: Bearer <token>` a los endpoints protegidos).
 
 ```bash
-docker compose -f "FunkoApi.Tests.E2E/compose.bruno.yaml" run --rm bruno
+docker compose -f "FunkoPop.Tests/E2E/compose.bruno.yaml" run --rm bruno
 ```
 
-Este Compose ejecuta las carpetas de autenticación, categorías, proveedores, funkos y **SignalR HTTP**, usando `FunkoApi.Tests.E2E/environments/cli.local.json`. Dentro del contenedor, la API se alcanza mediante `http://host.docker.internal:5000`. Los informes se guardan en `FunkoApi.Tests.E2E/reports/`: `report.json`, `junit-report.xml` y `report.html`.
+Este Compose ejecuta las carpetas de autenticación, categorías, proveedores, funkos y **SignalR HTTP**, usando `FunkoPop.Tests/E2E/environments/cli.local.json`. Dentro del contenedor, la API se alcanza mediante `http://host.docker.internal:5000`. Los informes se guardan en `FunkoPop.Tests/E2E/reports/`: `report.json`, `junit-report.xml` y `report.html`.
 
 **Las comprobaciones HTTP de SignalR no sustituyen la prueba de recepción de eventos en tiempo real**: para ver `FunkoCreado` utiliza el cliente JavaScript descrito a continuación.
 

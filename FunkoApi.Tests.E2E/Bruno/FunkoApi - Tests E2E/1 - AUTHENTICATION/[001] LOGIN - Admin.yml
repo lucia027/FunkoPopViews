@@ -1,0 +1,76 @@
+info:
+  name: "[001] LOGIN - Admin"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/Auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{adminEmail}}",
+        "password": "{{adminPassword}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        // No reutilizar identificadores o token de un recorrido anterior.
+        bru.setVar("adminToken", null);
+        bru.setVar("categoriaId", null);
+        bru.setVar("categoriaEnUsoId", null);
+        bru.setVar("categoriaNombre", null);
+        bru.setVar("categoriaNombreActualizada", null);
+        bru.setVar("proveedorId", null);
+        bru.setVar("funkoCategoriaId", null);
+        bru.setVar("funkoProveedorId", null);
+        bru.setVar("funkoId", null);
+        bru.setVar("funkoSinImagenId", null);
+        bru.setVar("proveedorNombre", null);
+        bru.setVar("proveedorNombreActualizado", null);
+        bru.setVar("funkoCategoriaNombre", null);
+        bru.setVar("funkoProveedorNombre", null);
+        bru.setVar("funkoNombre", null);
+        bru.setVar("funkoNombreActualizado", null);
+        bru.setVar("funkoSinImagenNombre", null);
+
+        test("Login Admin - Status 200 OK", function () {
+            expect(res.getStatus()).to.equal(200);
+        });
+
+        test("Login Admin - Has token", function () {
+            const jsonData = res.getBody();
+            expect(jsonData.token).to.not.be.empty;
+        });
+
+        test("Login Admin - Role is ADMIN", function () {
+            const jsonData = res.getBody();
+            expect(jsonData.role).to.equal("ADMIN");
+        });
+
+        // Guardar token para las siguientes peticiones
+        if (res.getStatus() === 200) {
+            const jsonData = res.getBody();
+            bru.setVar("adminToken", jsonData.token);
+            // Nombres nuevos para cada recorrido, sin borrar datos anteriores.
+            const timestamp = Date.now();
+            bru.setVar("categoriaNombre", `Categoria E2E ${timestamp}`);
+            bru.setVar("categoriaNombreActualizada", `Categoria E2E Actualizada ${timestamp}`);
+            bru.setVar("proveedorNombre", `Proveedor E2E ${timestamp}`);
+            bru.setVar("proveedorNombreActualizado", `Proveedor E2E Actualizado ${timestamp}`);
+            bru.setVar("funkoCategoriaNombre", `Categoria Funkos E2E ${timestamp}`);
+            bru.setVar("funkoProveedorNombre", `Proveedor Funkos E2E ${timestamp}`);
+            bru.setVar("funkoNombre", `Funko E2E ${timestamp}`);
+            bru.setVar("funkoNombreActualizado", `Funko E2E Actualizado ${timestamp}`);
+            bru.setVar("funkoSinImagenNombre", `Funko Sin Imagen E2E ${timestamp}`);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,15 @@
+name: Local
+variables:
+  - name: baseUrl
+    value: |
+      http://localhost:5000
+  - name: adminEmail
+    value: admin@admin.com
+  - name: userEmail
+    value: user@user.com
+  - secret: true
+    name: adminPassword
+    description: ""
+  - secret: true
+    name: userPassword
+    description: ""

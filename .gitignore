@@ -1,0 +1,20 @@
+/.idea/
+/FunkoApi.Tests/bin/
+/FunkoApi.Tests/obj/
+/FunkoApi.Tests/TestResults/
+/FunkoApi.Tests/coverage.runsettings
+/FunkoApi.Tests/coveragereport/
+coverage.runsettings
+
+# OpenCode: configuracion, agentes y archivos locales
+.opencode*
+opencode*
+AGENTS.md
+AGENTS.local.md
+
+# Credenciales locales y resultados de Bruno (no publicar)
+.env
+.env.*
+!.env.example
+/FunkoApi.Tests.E2E/environments/cli.local.json
+/FunkoApi.Tests.E2E/reports/

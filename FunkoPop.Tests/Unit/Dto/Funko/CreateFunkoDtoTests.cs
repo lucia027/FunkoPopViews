@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using FluentAssertions;
-using FunkoApi.Back.Dto.Funko;
+using FunkoPop.Shared.Dto.Funko;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Dtos.Funko;
+namespace FunkoPop.Tests.Dtos.Funko;
 
 [TestFixture]
 public class CreateFunkoDtoTests

@@ -1,9 +1,9 @@
 using FluentAssertions;
-using FunkoApi.Back.Data;
-using FunkoApi.Back.Config;
-using FunkoApi.Back.Data.Seed.Efc;
-using FunkoApi.Back.Models;
-using FunkoApi.Back.Repositories.Proveedor;
+using FunkoPop.Shared.Data;
+using FunkoPop.Shared.Config;
+using FunkoPop.Shared.Data.Seed.Efc;
+using FunkoPop.Shared.Models;
+using FunkoPop.Shared.Repositories.Proveedor;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -12,7 +12,7 @@ using Moq;
 using NUnit.Framework;
 using Testcontainers.PostgreSql;
 
-namespace FunkoApi.Tests.Seeders;
+namespace FunkoPop.Tests.Seeders;
 
 [TestFixture]
 [Category("Integration")]
@@ -167,7 +167,7 @@ public class EfcSeederTests
         await _seeder.SeedAsync();
         _context.ChangeTracker.Clear();
         var categoria = await _context.Categorias.SingleAsync(c => c.Nombre == "Marvel");
-        var nuevo = new Back.Models.Funko(0, "Nuevo Funko", 20m, 2, "nueva.png", categoria.Id,
+        var nuevo = new FunkoPop.Shared.Models.Funko(0, "Nuevo Funko", 20m, 2, "nueva.png", categoria.Id,
             categoria, proveedores[0].Id, false, fecha, fecha);
 
         // Act

@@ -1,13 +1,13 @@
 using FluentAssertions;
-using FunkoApi.Back.Repositories.Proveedor;
+using FunkoPop.Shared.Repositories.Proveedor;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Moq;
 using NUnit.Framework;
-using ProveedorModel = FunkoApi.Back.Models.Proveedor;
+using ProveedorModel = FunkoPop.Shared.Models.Proveedor;
 
-namespace FunkoApi.Tests.Repositories.Proveedor;
+namespace FunkoPop.Tests.Repositories.Proveedor;
 
 // Complementa los tests de integración: permite probar la respuesta no confirmada
 // del driver sin cambiar la configuración de escritura de una base de datos real.

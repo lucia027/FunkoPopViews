@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using FluentAssertions;
-using FunkoApi.Back.Dto.Proveedor;
-using FunkoApi.Back.Dtos.Proveedor;
+using FunkoPop.Shared.Dto.Proveedor;
+using FunkoPop.Shared.Dtos.Proveedor;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Dtos.Proveedor;
+namespace FunkoPop.Tests.Dtos.Proveedor;
 
 [TestFixture]
 public class UpdateProveedorDtoTests

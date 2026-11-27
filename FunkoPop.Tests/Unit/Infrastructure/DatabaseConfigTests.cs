@@ -1,13 +1,13 @@
 using FluentAssertions;
-using FunkoApi.Back.Data;
-using FunkoApi.Back.Infrastructure;
+using FunkoPop.Shared.Data;
+using FunkoPop.Shared.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Infrastructure;
+namespace FunkoPop.Tests.Infrastructure;
 
 [TestFixture]
 public class DatabaseConfigTests

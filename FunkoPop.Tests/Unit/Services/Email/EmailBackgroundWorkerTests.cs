@@ -1,11 +1,11 @@
 using FluentAssertions;
-using FunkoApi.Back.Services.Email;
+using FunkoPop.Shared.Services.Email;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Services.Email;
+namespace FunkoPop.Tests.Services.Email;
 
 [TestFixture]
 public class EmailBackgroundWorkerTests

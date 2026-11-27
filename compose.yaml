@@ -61,48 +61,6 @@
     networks:
       - funkoapi-network
 
-  api:
-    image: funkoapi
-    build:
-      context: .
-      dockerfile: FunkoApi.Back/Dockerfile
-    container_name: funkoapi-api
-    ports:
-      - "5000:8080"
-    env_file:
-      - .env
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - DB_PROVIDER=postgres
-      - Api__Nombre=Funko EF Core API (Docker)
-      - Api__Mensaje=Desplegado en contenedor
-      # Dentro de Docker se usan el DNS y los puertos de los servicios,
-      # no los hosts/puertos del .env para ejecutar la API en Windows.
-      - Postgres__Host=postgres
-      - Postgres__Port=5432
-      - Postgres__Database=${POSTGRES_DB:-funkoapi}
-      - Postgres__User=${POSTGRES_USER:-admin}
-      - Postgres__Password=${Postgres__Password}
-      - MongoDb__Host=mongodb
-      - MongoDb__Port=27017
-      - MongoDb__Database=${MONGO_DB:-funkoapi}
-      - MongoDb__User=${MONGO_ROOT_USER:-admin}
-      - MongoDb__Password=${MongoDb__Password}
-      - Redis__Host=redis
-      - Redis__Port=6379
-      - Cache__RedisConfiguration=redis:6379
-      - Cache__RedisInstanceName="FunkoApi:"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      mongodb:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    restart: unless-stopped
-    networks:
-      - funkoapi-network
-
 networks:
   funkoapi-network:
     driver: bridge

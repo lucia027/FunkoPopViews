@@ -1,13 +1,13 @@
 using FluentAssertions;
-using FunkoApi.Back.Infrastructure;
-using FunkoApi.Back.Repositories.Categoria;
-using FunkoApi.Back.Repositories.Funko;
-using FunkoApi.Back.Repositories.Proveedor;
+using FunkoPop.Shared.Infrastructure;
+using FunkoPop.Shared.Repositories.Categoria;
+using FunkoPop.Shared.Repositories.Funko;
+using FunkoPop.Shared.Repositories.Proveedor;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Infrastructure;
+namespace FunkoPop.Tests.Infrastructure;
 
 [TestFixture]
 public class RepositoriesConfigTests

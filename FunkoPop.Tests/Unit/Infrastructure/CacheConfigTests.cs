@@ -1,7 +1,7 @@
 using FluentAssertions;
-using FunkoApi.Back.Cache;
-using FunkoApi.Back.Config;
-using FunkoApi.Back.Infrastructure;
+using FunkoPop.Shared.Cache;
+using FunkoPop.Shared.Config;
+using FunkoPop.Shared.Infrastructure;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 using NUnit.Framework;
 using StackExchange.Redis;
 
-namespace FunkoApi.Tests.Infrastructure;
+namespace FunkoPop.Tests.Infrastructure;
 
 [TestFixture]
 public class CacheConfigTests

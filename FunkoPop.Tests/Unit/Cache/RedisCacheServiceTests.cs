@@ -1,8 +1,8 @@
 using System.Text.Json;
 using FluentAssertions;
-using FunkoApi.Back.Cache;
-using FunkoApi.Back.Config;
-using FunkoApi.Back.Models;
+using FunkoPop.Shared.Cache;
+using FunkoPop.Shared.Config;
+using FunkoPop.Shared.Models;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -11,7 +11,7 @@ using MongoDB.Bson;
 using NUnit.Framework;
 using StackExchange.Redis;
 
-namespace FunkoApi.Tests.Cache;
+namespace FunkoPop.Tests.Cache;
 
 [TestFixture]
 public class RedisCacheServiceTests

@@ -1,8 +1,8 @@
 using FluentAssertions;
-using FunkoApi.Back.Errors;
+using FunkoPop.Shared.Errors;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Errors;
+namespace FunkoPop.Tests.Errors;
 
 [TestFixture]
 public class FunkoErrorTests

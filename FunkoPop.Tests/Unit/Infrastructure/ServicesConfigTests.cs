@@ -1,12 +1,12 @@
 using FluentAssertions;
-using FunkoApi.Back.Infrastructure;
-using FunkoApi.Back.Services.Categoria;
-using FunkoApi.Back.Services.Funko;
-using FunkoApi.Back.Services.Proveedor;
+using FunkoPop.Shared.Infrastructure;
+using FunkoPop.Shared.Services.Categoria;
+using FunkoPop.Shared.Services.Funko;
+using FunkoPop.Shared.Services.Proveedor;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Infrastructure;
+namespace FunkoPop.Tests.Infrastructure;
 
 [TestFixture]
 public class ServicesConfigTests

@@ -1,7 +1,7 @@
 using FluentAssertions;
-using FunkoApi.Back.Data;
-using FunkoApi.Back.Models;
-using FunkoApi.Back.Repositories.Funko;
+using FunkoPop.Shared.Data;
+using FunkoPop.Shared.Models;
+using FunkoPop.Shared.Repositories.Funko;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
@@ -9,7 +9,7 @@ using Moq;
 using NUnit.Framework;
 using Testcontainers.PostgreSql;
 
-namespace FunkoApi.Tests.Repositories.Funko;
+namespace FunkoPop.Tests.Repositories.Funko;
 
 /// <summary>
 /// Tests de integración de FunkoRepository contra PostgreSQL real
@@ -66,47 +66,29 @@ public class FunkoRepositoryTests
     private FunkoRepository _repository = null!;
     private bool _databaseCreated;
 
-    [TestCase(1, 2)]
-    [TestCase(2, 2)]
-    [TestCase(3, 2)]
-    [TestCase(10, 2)]
-    [TestCase(int.MaxValue, 1)]
-    public async Task GetPaged_ConDatos_RetornaPaginaOrdenadaConCategoriaYTotal(int page, int size)
+    [Test]
+    public async Task GetAll_VariosRegistros_RetornaTodosLosActivosConCategoriaSinTracking()
     {
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
         var nombres = new[] { "Zeta", "Alpha", "Gamma", "Beta", "Omega" };
         await _context.Categorias.AddAsync(categoria);
-        await _context.Funkos.AddRangeAsync(nombres.Select((nombre, i) => new Back.Models.Funko(
+        await _context.Funkos.AddRangeAsync(nombres.Select((nombre, i) => new FunkoPop.Shared.Models.Funko(
             i + 1, nombre, 15m, 1, "imagen.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), i == 3, fecha, fecha)));
         await _context.SaveChangesAsync();
         _context.ChangeTracker.Clear();
-        var esperados = nombres.Where(n => n != "Beta").OrderBy(n => n).Skip((page - 1) * size).Take(size).ToArray();
+        var esperados = nombres.Where(n => n != "Beta").OrderBy(n => n).ToArray();
 
         // Act
-        var resultado = await _repository.GetPaged(page, size);
+        var resultado = await _repository.GetAll();
 
         // Assert
-        resultado.TotalItems.Should().Be(4);
-        resultado.Items.Select(f => f.Nombre).Should().Equal(esperados);
-        resultado.Items.Should().OnlyContain(f => f.Categoria != null && f.Categoria.Nombre == "Marvel");
+        resultado.Should().HaveCount(4);
+        resultado.Select(f => f.Nombre).Should().Equal(esperados);
+        resultado.Should().OnlyContain(f => f.Categoria != null && f.Categoria.Nombre == "Marvel");
         _context.ChangeTracker.Entries().Should().BeEmpty();
-    }
-
-    [Test]
-    public async Task GetPaged_SinDatos_RetornaPaginaVaciaYTotalCero()
-    {
-        // Arrange
-        const int page = 1;
-
-        // Act
-        var resultado = await _repository.GetPaged(page, 10);
-
-        // Assert
-        resultado.Items.Should().BeEmpty();
-        resultado.TotalItems.Should().Be(0);
     }
 
     [TestCase("cat00000001", 2)]
@@ -121,10 +103,10 @@ public class FunkoRepositoryTests
         await _context.Categorias.AddRangeAsync(marvel, anime);
         var proveedorId = ObjectId.Parse("000000000000000000000001");
         await _context.Funkos.AddRangeAsync(
-            new Back.Models.Funko(1, "Iron Man", 15m, 1, "imagen.png", marvel.Id, marvel, proveedorId, false, fecha, fecha),
-            new Back.Models.Funko(2, "Thor", 15m, 1, "imagen.png", marvel.Id, marvel, proveedorId, false, fecha, fecha),
-            new Back.Models.Funko(3, "Hulk", 15m, 1, "imagen.png", marvel.Id, marvel, proveedorId, true, fecha, fecha),
-            new Back.Models.Funko(4, "Goku", 15m, 1, "imagen.png", anime.Id, anime, proveedorId, false, fecha, fecha));
+            new FunkoPop.Shared.Models.Funko(1, "Iron Man", 15m, 1, "imagen.png", marvel.Id, marvel, proveedorId, false, fecha, fecha),
+            new FunkoPop.Shared.Models.Funko(2, "Thor", 15m, 1, "imagen.png", marvel.Id, marvel, proveedorId, false, fecha, fecha),
+            new FunkoPop.Shared.Models.Funko(3, "Hulk", 15m, 1, "imagen.png", marvel.Id, marvel, proveedorId, true, fecha, fecha),
+            new FunkoPop.Shared.Models.Funko(4, "Goku", 15m, 1, "imagen.png", anime.Id, anime, proveedorId, false, fecha, fecha));
         await _context.SaveChangesAsync();
         _context.ChangeTracker.Clear();
 
@@ -145,7 +127,7 @@ public class FunkoRepositoryTests
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), false, fecha, fecha);
 
         // Act
@@ -167,7 +149,7 @@ public class FunkoRepositoryTests
         _context.ChangeTracker.Clear();
         var categoriaSinTracking = await _context.Categorias.AsNoTracking()
             .FirstAsync(c => c.Id == categoria.Id);
-        var funko = new Back.Models.Funko(0, "Iron Man", 14.99m, 10, "default.png",
+        var funko = new FunkoPop.Shared.Models.Funko(0, "Iron Man", 14.99m, 10, "default.png",
             categoria.Id, categoriaSinTracking, ObjectId.Parse("000000000000000000000001"),
             false, fecha, fecha);
 
@@ -190,9 +172,9 @@ public class FunkoRepositoryTests
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
         var proveedorId = ObjectId.Parse("000000000000000000000001");
-        var funkoZeta = new Back.Models.Funko(1, "Zeta", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funkoZeta = new FunkoPop.Shared.Models.Funko(1, "Zeta", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             proveedorId, false, fecha, fecha);
-        var funkoAlpha = new Back.Models.Funko(2, "Alpha", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funkoAlpha = new FunkoPop.Shared.Models.Funko(2, "Alpha", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             proveedorId, false, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
@@ -212,7 +194,7 @@ public class FunkoRepositoryTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), false, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
@@ -249,7 +231,7 @@ public class FunkoRepositoryTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), false, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
@@ -282,7 +264,7 @@ public class FunkoRepositoryTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), false, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
@@ -320,7 +302,7 @@ public class FunkoRepositoryTests
         var nueva = new Categoria("Anime", false, fecha, fecha, "cat00000002");
         await _context.Categorias.AddRangeAsync(anterior, nueva);
         await _context.SaveChangesAsync();
-        var funko = await _repository.Create(new Back.Models.Funko(0, "Iron Man", 15m, 1,
+        var funko = await _repository.Create(new FunkoPop.Shared.Models.Funko(0, "Iron Man", 15m, 1,
             "imagen.png", anterior.Id, anterior, ObjectId.Parse("000000000000000000000001"), false, fecha, fecha));
         _context.ChangeTracker.Clear();
 
@@ -344,7 +326,7 @@ public class FunkoRepositoryTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), false, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
@@ -367,7 +349,7 @@ public class FunkoRepositoryTests
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
-        var funko = await _repository.Create(new Back.Models.Funko(0, "Iron Man", 15m, 1,
+        var funko = await _repository.Create(new FunkoPop.Shared.Models.Funko(0, "Iron Man", 15m, 1,
             "imagen.png", categoria.Id, categoria, ObjectId.Empty, false, fecha, fecha));
         await _repository.SoftDelete(funko.Id);
 
@@ -400,7 +382,7 @@ public class FunkoRepositoryTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), false, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
@@ -421,7 +403,7 @@ public class FunkoRepositoryTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), false, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
@@ -466,7 +448,7 @@ public class FunkoRepositoryTests
     {
         // Arrange
         var fecha = DateTime.UtcNow;
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", "cat00000001", null,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", "cat00000001", null,
             ObjectId.Parse("000000000000000000000001"), false, fecha, fecha);
 
         // Act
@@ -482,7 +464,7 @@ public class FunkoRepositoryTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), true, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
@@ -502,7 +484,7 @@ public class FunkoRepositoryTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), true, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
@@ -516,9 +498,6 @@ public class FunkoRepositoryTests
         porId.Should().BeNull();
         porNombre.Should().BeNull();
         (await _repository.GetAll()).Should().BeEmpty();
-        var pagina = await _repository.GetPaged(1, 10);
-        pagina.Items.Should().BeEmpty();
-        pagina.TotalItems.Should().Be(0);
         (await _repository.ExitsName(funko.Nombre)).Should().BeTrue();
         (await _repository.ExistAnyFunkoCategory(categoria.Id)).Should().BeTrue();
         (await _repository.ExistAnyFunkoProveedor(funko.ProveedorId.ToString())).Should().BeTrue();
@@ -532,7 +511,7 @@ public class FunkoRepositoryTests
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
-        var funko = await _repository.Create(new Back.Models.Funko(0, "Iron Man", 15m, 1,
+        var funko = await _repository.Create(new FunkoPop.Shared.Models.Funko(0, "Iron Man", 15m, 1,
             "imagen.png", categoria.Id, categoria, ObjectId.Empty, true, fecha, fecha));
         _context.ChangeTracker.Clear();
 
@@ -550,7 +529,7 @@ public class FunkoRepositoryTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), true, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
@@ -568,7 +547,7 @@ public class FunkoRepositoryTests
     {
         // Arrange
         var fecha = DateTime.UtcNow;
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", "cat00000001", null,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", "cat00000001", null,
             ObjectId.Parse("000000000000000000000001"), false, fecha, fecha);
 
         // Act
@@ -585,7 +564,7 @@ public class FunkoRepositoryTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             ObjectId.Parse("000000000000000000000001"), false, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
@@ -606,7 +585,7 @@ public class FunkoRepositoryTests
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, "cat00000001");
         var proveedorId = ObjectId.Parse("000000000000000000000001");
-        var funko = new Back.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 14.99m, 10, "iron-man.png", categoria.Id, categoria,
             proveedorId, false, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();

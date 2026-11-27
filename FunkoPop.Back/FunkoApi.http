@@ -1,6 +1,0 @@
-@FunkoApi_HostAddress = http://localhost:5218
-
-GET {{FunkoApi_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

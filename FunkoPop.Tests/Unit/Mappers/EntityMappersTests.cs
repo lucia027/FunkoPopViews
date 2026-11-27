@@ -1,10 +1,10 @@
 using FluentAssertions;
-using FunkoApi.Back.Mappers;
-using FunkoApi.Back.Models;
+using FunkoPop.Shared.Mappers;
+using FunkoPop.Shared.Models;
 using MongoDB.Bson;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Mappers;
+namespace FunkoPop.Tests.Mappers;
 
 [TestFixture]
 public class EntityMappersTests

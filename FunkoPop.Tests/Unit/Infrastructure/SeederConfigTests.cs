@@ -1,12 +1,12 @@
 using FluentAssertions;
-using FunkoApi.Back.Data.Seed.Efc;
-using FunkoApi.Back.Data.Seed.Mongo;
-using FunkoApi.Back.Infrastructure;
+using FunkoPop.Shared.Data.Seed.Efc;
+using FunkoPop.Shared.Data.Seed.Mongo;
+using FunkoPop.Shared.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Infrastructure;
+namespace FunkoPop.Tests.Infrastructure;
 
 [TestFixture]
 public class SeederConfigTests

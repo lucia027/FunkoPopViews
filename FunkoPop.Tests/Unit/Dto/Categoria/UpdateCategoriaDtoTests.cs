@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using FluentAssertions;
-using FunkoApi.Back.Dto.Categoria;
+using FunkoPop.Shared.Dto.Categoria;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Dtos.Categoria;
+namespace FunkoPop.Tests.Dtos.Categoria;
 
 [TestFixture]
 public class UpdateCategoriaDtoTests

@@ -1,11 +1,11 @@
 using FluentAssertions;
-using FunkoApi.Back.Config;
-using FunkoApi.Back.Infrastructure;
+using FunkoPop.Shared.Config;
+using FunkoPop.Shared.Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Infrastructure;
+namespace FunkoPop.Tests.Infrastructure;
 
 [TestFixture]
 public class StorageInitializationExtensionsTests

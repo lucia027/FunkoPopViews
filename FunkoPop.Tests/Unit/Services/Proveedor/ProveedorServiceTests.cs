@@ -1,21 +1,21 @@
 using FluentAssertions;
-using FunkoApi.Back.Cache;
-using FunkoApi.Back.Config;
-using FunkoApi.Back.Dto.Proveedor;
-using FunkoApi.Back.Dtos.Proveedor;
-using FunkoApi.Back.Errors;
-using FunkoApi.Back.Mappers;
-using FunkoApi.Back.Models;
-using FunkoApi.Back.Repositories.Funko;
-using FunkoApi.Back.Repositories.Proveedor;
-using FunkoApi.Back.Services.Proveedor;
+using FunkoPop.Shared.Cache;
+using FunkoPop.Shared.Config;
+using FunkoPop.Shared.Dto.Proveedor;
+using FunkoPop.Shared.Dtos.Proveedor;
+using FunkoPop.Shared.Errors;
+using FunkoPop.Shared.Mappers;
+using FunkoPop.Shared.Models;
+using FunkoPop.Shared.Repositories.Funko;
+using FunkoPop.Shared.Repositories.Proveedor;
+using FunkoPop.Shared.Services.Proveedor;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
 using MongoDB.Bson;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Services;
+namespace FunkoPop.Tests.Services;
 
 [TestFixture]
 public class ProveedorServiceTests
@@ -38,26 +38,25 @@ public class ProveedorServiceTests
             new Mock<ILogger<ProveedorService>>().Object);
     }
 
-    [TestCase(2, 2, 2, 2, 5)]
-    [TestCase(0, 0, 1, 1, 5)]
-    [TestCase(-1, 200, 1, 100, 5)]
-    [TestCase(1, 10, 1, 10, 0)]
-    public async Task GetPaged_Parametros_NormalizaYMapeaSoloLaPagina(int page, int size, int pagina, int tamano, int total)
+    [Test]
+    [Category("Unit")]
+    public async Task GetAll_MasDeCienProveedores_DevuelveTodosLosDtos()
     {
         // Arrange
         var fecha = DateTime.UtcNow;
-        var items = total == 0 ? Array.Empty<Proveedor>() : new[] { new Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha) };
-        _repositoryMock.Setup(r => r.GetPaged(pagina, tamano)).ReturnsAsync((items.AsEnumerable(), total));
+        var items = Enumerable.Range(1, 125)
+            .Select(i => new Proveedor(ObjectId.Parse($"{i:000000000000000000000000}"), $"Proveedor {i}", false, fecha, fecha))
+            .ToArray();
+        _repositoryMock.Setup(r => r.GetAll()).ReturnsAsync(items);
 
         // Act
-        var resultado = await _service.GetPaged(page, size);
+        var resultado = await _service.GetAll();
 
         // Assert
-        resultado.Items.Should().BeEquivalentTo(items.Select(p => p.ToDto()));
-        resultado.TotalItems.Should().Be(total);
-        resultado.TotalPages.Should().Be((int)Math.Ceiling((double)total / tamano));
-        _repositoryMock.Verify(r => r.GetPaged(pagina, tamano), Times.Once);
-        _repositoryMock.Verify(r => r.GetAll(), Times.Never);
+        resultado.Should().HaveCount(125).And.BeEquivalentTo(items.Select(p => p.ToDto()));
+        _repositoryMock.Verify(r => r.GetAll(), Times.Once);
+        _cacheMock.Verify(c => c.GetAsync<ProveedorDto>(It.IsAny<string>(), default), Times.Never);
+        _funkoRepositoryMock.Verify(r => r.ExistAnyFunkoProveedor(It.IsAny<string>()), Times.Never);
     }
 
     [TestCase(true)]

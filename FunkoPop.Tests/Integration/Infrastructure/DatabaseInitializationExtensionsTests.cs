@@ -1,11 +1,11 @@
 using FluentAssertions;
-using FunkoApi.Back.Data;
-using FunkoApi.Back.Config;
-using FunkoApi.Back.Data.Seed.Efc;
-using FunkoApi.Back.Data.Seed.Mongo;
-using FunkoApi.Back.Infrastructure;
-using FunkoApi.Back.Models;
-using FunkoApi.Back.Repositories.Proveedor;
+using FunkoPop.Shared.Data;
+using FunkoPop.Shared.Config;
+using FunkoPop.Shared.Data.Seed.Efc;
+using FunkoPop.Shared.Data.Seed.Mongo;
+using FunkoPop.Shared.Infrastructure;
+using FunkoPop.Shared.Models;
+using FunkoPop.Shared.Repositories.Proveedor;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -16,7 +16,7 @@ using Moq;
 using NUnit.Framework;
 using Testcontainers.PostgreSql;
 
-namespace FunkoApi.Tests.Infrastructure;
+namespace FunkoPop.Tests.Infrastructure;
 
 [TestFixture]
 [Category("Integration")]

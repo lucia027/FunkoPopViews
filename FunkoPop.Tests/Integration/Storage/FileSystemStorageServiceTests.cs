@@ -1,6 +1,6 @@
 using FluentAssertions;
-using FunkoApi.Back.Errors;
-using FunkoApi.Back.Storage;
+using FunkoPop.Shared.Errors;
+using FunkoPop.Shared.Storage;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Storage;
+namespace FunkoPop.Tests.Storage;
 
 [TestFixture]
 public class FileSystemStorageServiceTests

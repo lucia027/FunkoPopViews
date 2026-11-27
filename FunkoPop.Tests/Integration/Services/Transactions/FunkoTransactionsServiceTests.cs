@@ -1,19 +1,19 @@
 using CSharpFunctionalExtensions;
 using FluentAssertions;
-using FunkoApi.Back.Cache;
-using FunkoApi.Back.Config;
-using FunkoApi.Back.Data;
-using FunkoApi.Back.Dto.Funko;
-using FunkoApi.Back.Errors;
-using FunkoApi.Back.Hub;
-using FunkoApi.Back.Models;
-using FunkoApi.Back.Repositories.Categoria;
-using FunkoApi.Back.Repositories.Funko;
-using FunkoApi.Back.Repositories.Proveedor;
-using FunkoApi.Back.Services.Email;
-using FunkoApi.Back.Services.Funko;
-using FunkoApi.Back.Services.Funko.Transactions;
-using FunkoApi.Back.Storage;
+using FunkoPop.Shared.Cache;
+using FunkoPop.Shared.Config;
+using FunkoPop.Shared.Data;
+using FunkoPop.Shared.Dto.Funko;
+using FunkoPop.Shared.Errors;
+using FunkoPop.Shared.Hub;
+using FunkoPop.Shared.Models;
+using FunkoPop.Shared.Repositories.Categoria;
+using FunkoPop.Shared.Repositories.Funko;
+using FunkoPop.Shared.Repositories.Proveedor;
+using FunkoPop.Shared.Services.Email;
+using FunkoPop.Shared.Services.Funko;
+using FunkoPop.Shared.Services.Funko.Transactions;
+using FunkoPop.Shared.Storage;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -23,9 +23,9 @@ using MongoDB.Bson;
 using Moq;
 using NUnit.Framework;
 using Testcontainers.PostgreSql;
-using FunkoModel = FunkoApi.Back.Models.Funko;
+using FunkoModel = FunkoPop.Shared.Models.Funko;
 
-namespace FunkoApi.Tests.Services.Transactions;
+namespace FunkoPop.Tests.Services.Transactions;
 
 [TestFixture]
 [Category("Integration")]

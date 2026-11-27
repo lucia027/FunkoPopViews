@@ -1,11 +1,11 @@
 using FluentAssertions;
-using FunkoApi.Back.Data;
-using FunkoApi.Back.Models;
+using FunkoPop.Shared.Data;
+using FunkoPop.Shared.Models;
 using MongoDB.Driver;
 using Moq;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Data;
+namespace FunkoPop.Tests.Data;
 
 [TestFixture]
 public class DbContextMongoTests

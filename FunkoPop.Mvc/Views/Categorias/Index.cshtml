@@ -1,12 +1,20 @@
-<!-- Maqueta estática: los nombres no proceden de la API. -->
+@model CategoriasViewModel
+@{
+    ViewData["Title"] = "Categorías";
+}
+
 <section class="categories-layout">
     <div class="category-list-section">
         <div class="page-intro"><h1>Categorías</h1></div>
-        <ul class="simple-category-list">
-            <li><a href="~/Funkos">Clásicos</a></li>
-            <li><a href="~/Funkos">Dulces momentos</a></li>
-            <li><a href="~/Funkos">Ediciones especiales</a></li>
-        </ul>
+        @if (Model.Categorias.Count == 0) {
+            <p class="empty">No hay categorías para mostrar.</p>
+        } else {
+            <ul class="simple-category-list">
+                @foreach (var categoria in Model.Categorias) {
+                    <li><a asp-controller="Funkos" asp-action="Index" asp-route-categoria="@categoria.Id">@categoria.Nombre</a></li>
+                }
+            </ul>
+        }
     </div>
     <img class="categories-art" src="~/imagenes/ilustracion-categorias.png" alt="Cinnamoroll y Pompompurin organizan estrellas, nubes y puddings en una pequeña estantería azul" />
 </section>

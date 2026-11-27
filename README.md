@@ -14,7 +14,8 @@ con **ASP.NET Core MVC**, **Razor Pages** y lógica compartida en **.NET 10**.
 - Razor Pages contiene la página independiente `/AcercaDe`.
 - El hub no está publicado y el correo de MVC se procesa en memoria, sin SMTP.
 - Se mantienen las pruebas unitarias y de integración de la lógica compartida.
-  Las pruebas de vistas quedan pendientes de lo que enseñe el profesor.
+- Hay pruebas unitarias de los listados MVC de Funkos y categorías. No renderizan
+  las vistas ni comprueban HTML, CSS, navegación o enlazado HTTP de parámetros.
 
 ## Proyectos
 
@@ -44,6 +45,17 @@ Se copian a la salida de compilación y publicación de los proyectos que
 referencian Shared. MVC copia las imágenes iniciales a `wwwroot/uploads/funkos`
 solo si faltan y publica esa carpeta con `UseStaticFiles`. No borra ni
 sobrescribe imágenes existentes.
+
+El sembrado de `EfcSeeder` crea seis categorías (Marvel, Star Wars, Anime,
+Sanrio, Princesas y Terror) y 22 Funkos. Solo Iron Man, Darth Vader y Goku
+conservan la imagen por defecto; el resto usa una imagen propia dentro de
+`SeedImages/funkos`. El sembrado busca cada Funko por nombre, así que se puede
+ejecutar más de una vez sin duplicar registros.
+
+Las fotos de producto se han descargado del catálogo público de
+[Funko](https://funko.com) y se usan únicamente como material educativo del
+proyecto. Los derechos de las imágenes pertenecen a sus titulares. Para
+sustituir una foto, basta con reemplazar el archivo manteniendo el mismo nombre.
 
 **Atención:** la inicialización compartida heredada recrea las bases en
 Development y limpia `uploads`. Hay que revisar ese comportamiento antes de
@@ -103,6 +115,40 @@ Los `appsettings` y las conexiones de las aplicaciones web se prepararán
 por separado. No se han eliminado ni recreado los volúmenes existentes.
 
 ## Pruebas
+
+### Listados MVC: tema 3 hasta el apartado 11
+
+Las nuevas pruebas están en `FunkoPop.Tests/Unit/Controllers` y siguen el ejemplo
+[`HomeControllerTests.cs` de 02-ProductosMvc](https://github.com/joseluisgs/DesarrolloWebEntornosServidor-03-2026-2027/blob/main/soluciones/02-ProductosMvc/ProductosMvc.Test/Controllers/HomeControllerTests.cs).
+Se conserva el procedimiento del profesor: construir el controlador con servicios
+simulados, invocar la acción y comprobar el `ViewResult` y su ViewModel.
+
+- `FunkosControllerTests`: listado, búsqueda parcial sin distinguir mayúsculas,
+  categoría, combinación de filtros, resultados vacíos, conservación de los
+  valores buscados y de todas las opciones de categorías.
+- `CategoriasControllerTests`: listado completo y listado vacío.
+- NUnit y FluentAssertions, bloques AAA, `Verify` con `Times.Once` para consultas
+  y `Times.Never` para las consultas que no deben realizarse.
+- No acceden a `funkoWeb`, Redis ni Docker y no necesitan arrancar la web.
+- No se añaden pruebas del CRUD, integración HTTP, renderizado de vistas ni E2E.
+  `AcercaDe.OnGet()` no tiene lógica que justifique una prueba unitaria.
+
+```powershell
+dotnet test FunkoPop.Tests/FunkoPop.Tests.csproj --configuration Release --filter "FullyQualifiedName~FunkoPop.Tests.Unit.Controllers" --logger "trx;LogFileName=mvc-listados.trx"
+```
+
+El proyecto de tests referencia MVC y `Microsoft.AspNetCore.App`, como el
+[`ProductosMvc.Test.csproj` del profesor](https://github.com/joseluisgs/DesarrolloWebEntornosServidor-03-2026-2027/blob/main/soluciones/02-ProductosMvc/ProductosMvc.Test/ProductosMvc.Test.csproj),
+sin incorporar nuevos paquetes NuGet. El resultado TRX queda en
+`FunkoPop.Tests/TestResults/` (excluido de Git).
+
+Como complemento se han consultado los apartados 2.1 y 2.3 del tema 06 de
+Despliegue y 2.3 y 2.4 del tema 07, enlazados al final. Se ha aplicado la revisión
+metodológica de `tests-daw` después de consultar las referencias. El contraste de
+tests con `LSPlaura/FunkoApiProyecto`, rama `dev`, no pudo hacerse: la API de
+contenidos devolvió 404.
+
+### Pruebas existentes de la biblioteca compartida
 
 Se utiliza NUnit y FluentAssertions, con Moq cuando hay que aislar dependencias.
 Las pruebas de integración utilizan PostgreSQL y MongoDB reales mediante

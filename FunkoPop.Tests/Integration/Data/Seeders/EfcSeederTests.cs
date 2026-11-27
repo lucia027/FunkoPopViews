@@ -45,7 +45,7 @@ public class EfcSeederTests
         _proveedorRepositoryMock = new Mock<IProveedorRepository>();
         var storageOptions = Options.Create(new StorageSettings
         {
-            UploadPath = "uploads", DefaultImage = "default.png",
+            UploadPath = "uploads", DefaultImage = "DefaultImage.png",
             Folders = new Dictionary<string, string> { ["Funkos"] = "funkos" }
         });
         _seeder = new EfcSeeder(_context, new Mock<ILogger<EfcSeeder>>().Object, _proveedorRepositoryMock.Object, storageOptions);
@@ -90,11 +90,22 @@ public class EfcSeederTests
         // Assert
         var categorias = await _context.Categorias.AsNoTracking().ToListAsync();
         var funkos = await _context.Funkos.AsNoTracking().Include(f => f.Categoria).OrderBy(f => f.Id).ToListAsync();
-        categorias.Select(c => c.Nombre).Should().BeEquivalentTo("Marvel", "Star Wars", "Anime");
+        categorias.Select(c => c.Nombre).Should().BeEquivalentTo(
+            "Marvel", "Star Wars", "Anime", "Sanrio", "Princesas", "Terror");
         categorias.Should().OnlyContain(c => c.Id.Length == 11 && !c.IsDeleted);
-        funkos.Select(f => f.Nombre).Should().Equal("Iron Man", "Darth Vader", "Goku Super Saiyan");
-        funkos.Select(f => f.Categoria!.Nombre).Should().Equal("Marvel", "Star Wars", "Anime");
-        funkos.Select(f => f.ProveedorId).Should().Equal(proveedores.Select(p => p.Id));
+        funkos.Select(f => f.Nombre).Should().Equal(
+            "Iron Man", "Darth Vader", "Goku Super Saiyan",
+            "Hello Kitty", "My Melody", "Kuromi", "Cinnamoroll", "Pompompurin", "Badtz-Maru", "Gudetama",
+            "Blancanieves", "Cenicienta", "Aurora", "Ariel", "Bella", "Jazmín",
+            "Ghostface", "Chucky", "Pennywise", "Jason Voorhees", "Michael Myers", "Leatherface");
+        funkos.Select(f => f.Categoria!.Nombre).Should().Equal(
+            "Marvel", "Star Wars", "Anime",
+            "Sanrio", "Sanrio", "Sanrio", "Sanrio", "Sanrio", "Sanrio", "Sanrio",
+            "Princesas", "Princesas", "Princesas", "Princesas", "Princesas", "Princesas",
+            "Terror", "Terror", "Terror", "Terror", "Terror", "Terror");
+        funkos.Select(f => f.ProveedorId).Distinct().Should().BeEquivalentTo(proveedores.Select(p => p.Id));
+        funkos.Count(f => f.Imagen.EndsWith("DefaultImage.png")).Should().Be(3);
+        funkos.Should().OnlyContain(f => f.Imagen.EndsWith(".png"));
         _proveedorRepositoryMock.Verify(r => r.GetAll(), Times.Once);
     }
 
@@ -117,10 +128,10 @@ public class EfcSeederTests
         await _seeder.SeedAsync();
 
         // Assert
-        (await _context.Categorias.CountAsync()).Should().Be(3);
-        (await _context.Funkos.CountAsync()).Should().Be(3);
+        (await _context.Categorias.CountAsync()).Should().Be(6);
+        (await _context.Funkos.CountAsync()).Should().Be(22);
         (await _context.Categorias.Select(c => c.Id).OrderBy(id => id).ToListAsync()).Should().Equal(idsIniciales);
-        _proveedorRepositoryMock.Verify(r => r.GetAll(), Times.Once);
+        _proveedorRepositoryMock.Verify(r => r.GetAll(), Times.Exactly(2));
     }
 
     [TestCase("Funko Corp", false)]
@@ -147,7 +158,7 @@ public class EfcSeederTests
         await accion.Should().NotThrowAsync();
 
         // Assert
-        (await _context.Categorias.CountAsync()).Should().Be(3);
+        (await _context.Categorias.CountAsync()).Should().Be(6);
         (await _context.Funkos.CountAsync()).Should().Be(0);
         _proveedorRepositoryMock.Verify(r => r.GetAll(), Times.Once);
     }
@@ -175,8 +186,8 @@ public class EfcSeederTests
         await _context.SaveChangesAsync();
 
         // Assert
-        nuevo.Id.Should().BeGreaterThan(3);
-        (await _context.Funkos.CountAsync()).Should().Be(4);
+        nuevo.Id.Should().BeGreaterThan(22);
+        (await _context.Funkos.CountAsync()).Should().Be(23);
         (await _context.Funkos.AsNoTracking().SingleAsync(f => f.Id == nuevo.Id)).Nombre.Should().Be("Nuevo Funko");
         _proveedorRepositoryMock.Verify(r => r.GetAll(), Times.Once);
     }
@@ -184,6 +195,9 @@ public class EfcSeederTests
     [TestCase("Marvel")]
     [TestCase("Star Wars")]
     [TestCase("Anime")]
+    [TestCase("Sanrio")]
+    [TestCase("Princesas")]
+    [TestCase("Terror")]
     public async Task SeedAsync_CategoriaExistenteEliminada_NoLaDuplicaNiCreaFunkos(string nombre)
     {
         // Arrange
@@ -199,8 +213,8 @@ public class EfcSeederTests
         var persistida = await _context.Categorias.IgnoreQueryFilters().AsNoTracking().SingleAsync(c => c.Nombre == nombre);
         persistida.Id.Should().Be(categoria.Id);
         persistida.IsDeleted.Should().BeTrue();
-        (await _context.Categorias.IgnoreQueryFilters().CountAsync()).Should().Be(3);
-        (await _context.Categorias.CountAsync()).Should().Be(2);
+        (await _context.Categorias.IgnoreQueryFilters().CountAsync()).Should().Be(6);
+        (await _context.Categorias.CountAsync()).Should().Be(5);
         (await _context.Funkos.CountAsync()).Should().Be(0);
         _proveedorRepositoryMock.Verify(r => r.GetAll(), Times.Never);
     }

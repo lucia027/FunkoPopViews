@@ -1,9 +1,9 @@
 using FluentAssertions;
-using FunkoApi.Back.Cache;
-using FunkoApi.Back.Config;
+using FunkoPop.Shared.Cache;
+using FunkoPop.Shared.Config;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Config;
+namespace FunkoPop.Tests.Config;
 
 [TestFixture]
 public class CacheOptionsTests

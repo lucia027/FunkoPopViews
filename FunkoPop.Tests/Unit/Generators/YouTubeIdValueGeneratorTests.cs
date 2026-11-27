@@ -1,8 +1,8 @@
 using FluentAssertions;
-using FunkoApi.Back.Generators;
+using FunkoPop.Shared.Generators;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Generators;
+namespace FunkoPop.Tests.Generators;
 
 [TestFixture]
 public class YouTubeIdValueGeneratorTests

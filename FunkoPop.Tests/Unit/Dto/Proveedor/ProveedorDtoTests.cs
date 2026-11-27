@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using FluentAssertions;
-using FunkoApi.Back.Dtos.Proveedor;
+using FunkoPop.Shared.Dtos.Proveedor;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Dtos.Proveedor;
+namespace FunkoPop.Tests.Dtos.Proveedor;
 
 [TestFixture]
 public class ProveedorDtoTests

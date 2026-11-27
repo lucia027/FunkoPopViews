@@ -1,10 +1,10 @@
 using FluentAssertions;
-using FunkoApi.Back.Hub;
+using FunkoPop.Shared.Hub;
 using Microsoft.AspNetCore.SignalR;
 using Moq;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Hub;
+namespace FunkoPop.Tests.Hub;
 
 [TestFixture]
 public class FunkoHubTests {

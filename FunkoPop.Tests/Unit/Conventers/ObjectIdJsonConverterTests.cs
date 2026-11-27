@@ -1,10 +1,10 @@
 using System.Text.Json;
 using FluentAssertions;
-using FunkoApi.Back.Conventers;
+using FunkoPop.Shared.Conventers;
 using MongoDB.Bson;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Conventers;
+namespace FunkoPop.Tests.Conventers;
 
 [TestFixture]
 public class ObjectIdJsonConverterTests

@@ -1,15 +1,15 @@
 using FluentAssertions;
-using FunkoApi.Back.Data;
-using FunkoApi.Back.Infrastructure;
-using FunkoApi.Back.Models;
-using FunkoApi.Back.Repositories.Categoria;
+using FunkoPop.Shared.Data;
+using FunkoPop.Shared.Infrastructure;
+using FunkoPop.Shared.Models;
+using FunkoPop.Shared.Repositories.Categoria;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using Testcontainers.PostgreSql;
 
-namespace FunkoApi.Tests.Repositories;
+namespace FunkoPop.Tests.Repositories;
 
 [TestFixture]
 [Category("Integration")]
@@ -70,12 +70,8 @@ public class CategoriaRepositoryTests
         if (_container is not null) await _container.DisposeAsync();
     }
 
-    [TestCase(1, 2)]
-    [TestCase(2, 2)]
-    [TestCase(3, 2)]
-    [TestCase(10, 2)]
-    [TestCase(int.MaxValue, 1)]
-    public async Task GetPaged_ConDatos_RetornaPaginaOrdenadaYTotal(int page, int size)
+    [Test]
+    public async Task GetAll_VariosRegistros_RetornaTodosLosActivosOrdenadosSinTracking()
     {
         // Arrange
         var fecha = DateTime.UtcNow;
@@ -84,29 +80,15 @@ public class CategoriaRepositoryTests
             new Categoria(nombre, i == 3, fecha, fecha, $"cat{i:00000000}")));
         await _context.SaveChangesAsync();
         _context.ChangeTracker.Clear();
-        var esperados = nombres.Where(n => n != "Beta").OrderBy(n => n).Skip((page - 1) * size).Take(size).ToArray();
+        var esperados = nombres.Where(n => n != "Beta").OrderBy(n => n).ToArray();
 
         // Act
-        var resultado = await _repository.GetPaged(page, size);
+        var resultado = await _repository.GetAll();
 
         // Assert
-        resultado.TotalItems.Should().Be(4);
-        resultado.Items.Select(c => c.Nombre).Should().Equal(esperados);
+        resultado.Should().HaveCount(4);
+        resultado.Select(c => c.Nombre).Should().Equal(esperados);
         _context.ChangeTracker.Entries().Should().BeEmpty();
-    }
-
-    [Test]
-    public async Task GetPaged_SinDatos_RetornaPaginaVaciaYTotalCero()
-    {
-        // Arrange
-        const int page = 1;
-
-        // Act
-        var resultado = await _repository.GetPaged(page, 10);
-
-        // Assert
-        resultado.Items.Should().BeEmpty();
-        resultado.TotalItems.Should().Be(0);
     }
 
     [Test]
@@ -268,7 +250,6 @@ public class CategoriaRepositoryTests
 
         // Act
         var listado = await _repository.GetAll();
-        var pagina = await _repository.GetPaged(1, 10);
         var porId = await _repository.GetById(Id);
         var porNombre = await _repository.GetByName(categoria.Nombre);
         var existe = await _repository.ExistsById(Id);
@@ -277,8 +258,6 @@ public class CategoriaRepositoryTests
 
         // Assert
         listado.Should().BeEmpty();
-        pagina.Items.Should().BeEmpty();
-        pagina.TotalItems.Should().Be(0);
         porId.Should().BeNull();
         porNombre.Should().BeNull();
         existe.Should().BeFalse();

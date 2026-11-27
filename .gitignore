@@ -13,9 +13,7 @@ opencode*
 AGENTS.md
 AGENTS.local.md
 
-# Credenciales locales y resultados de Bruno (no publicar)
+# Credenciales locales (no publicar)
 .env
 .env.*
 !.env.example
-/FunkoPop.Tests/E2E/environments/cli.local.json
-/FunkoPop.Tests/E2E/reports/

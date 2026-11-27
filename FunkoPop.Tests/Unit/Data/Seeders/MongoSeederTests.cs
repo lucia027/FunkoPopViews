@@ -1,13 +1,13 @@
 using FluentAssertions;
-using FunkoApi.Back.Data.Seed.Mongo;
-using FunkoApi.Back.Models;
-using FunkoApi.Back.Repositories.Proveedor;
+using FunkoPop.Shared.Data.Seed.Mongo;
+using FunkoPop.Shared.Models;
+using FunkoPop.Shared.Repositories.Proveedor;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
 using Moq;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Seeders;
+namespace FunkoPop.Tests.Seeders;
 
 [TestFixture]
 public class MongoSeederTests

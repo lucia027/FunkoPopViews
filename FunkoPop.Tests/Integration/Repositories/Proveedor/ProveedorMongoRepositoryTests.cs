@@ -1,5 +1,5 @@
 using FluentAssertions;
-using FunkoApi.Back.Repositories.Proveedor;
+using FunkoPop.Shared.Repositories.Proveedor;
 using Microsoft.Extensions.Logging;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -7,7 +7,7 @@ using Moq;
 using NUnit.Framework;
 using Testcontainers.MongoDb;
 
-namespace FunkoApi.Tests.Repositories.Proveedor;
+namespace FunkoPop.Tests.Repositories.Proveedor;
 
 [TestFixture]
 [Category("Integration")]
@@ -29,8 +29,8 @@ public class ProveedorMongoRepositoryTests
     }
 
     [SetUp]
-    public async Task SetUp() => await _database.GetCollection<Back.Models.Proveedor>("proveedores")
-        .DeleteManyAsync(Builders<Back.Models.Proveedor>.Filter.Empty);
+    public async Task SetUp() => await _database.GetCollection<FunkoPop.Shared.Models.Proveedor>("proveedores")
+        .DeleteManyAsync(Builders<FunkoPop.Shared.Models.Proveedor>.Filter.Empty);
 
     [OneTimeTearDown]
     public async Task OneTimeTearDown() => await _container.DisposeAsync();
@@ -38,14 +38,14 @@ public class ProveedorMongoRepositoryTests
     [Test]
     public async Task Constructor_IndiceExistente_NoLoDuplicaYPermiteNombresRepetidos() {
         // Arrange
-        var collection = _database.GetCollection<Back.Models.Proveedor>("proveedores");
+        var collection = _database.GetCollection<FunkoPop.Shared.Models.Proveedor>("proveedores");
         var fecha = DateTime.UtcNow;
-        await _repository.Create(new Back.Models.Proveedor(ObjectId.GenerateNewId(), "Funko", false, fecha, fecha));
+        await _repository.Create(new FunkoPop.Shared.Models.Proveedor(ObjectId.GenerateNewId(), "Funko", false, fecha, fecha));
 
         // Act
         var repository = new ProveedorMongoRepository(_database,
             new Mock<ILogger<ProveedorMongoRepository>>().Object);
-        await repository.Create(new Back.Models.Proveedor(ObjectId.GenerateNewId(), "Funko", false, fecha, fecha));
+        await repository.Create(new FunkoPop.Shared.Models.Proveedor(ObjectId.GenerateNewId(), "Funko", false, fecha, fecha));
         using var cursor = await collection.Indexes.ListAsync();
         var indices = await cursor.ToListAsync();
 
@@ -56,58 +56,39 @@ public class ProveedorMongoRepositoryTests
         (await collection.CountDocumentsAsync(p => p.Nombre == "Funko")).Should().Be(2);
     }
 
-    [TestCase(1, 2)]
-    [TestCase(2, 2)]
-    [TestCase(3, 2)]
-    [TestCase(10, 2)]
-    [TestCase(int.MaxValue, 1)]
-    public async Task GetPaged_ConDatos_RetornaPaginaOrdenadaYTotal(int page, int size)
+    [Test]
+    public async Task GetAll_VariosRegistros_RetornaTodosLosActivosOrdenados()
     {
         // Arrange
         var fecha = DateTime.UtcNow;
         var nombres = new[] { "Zeta", "Alpha", "Gamma", "Beta", "Omega" };
-        var proveedores = nombres.Select((nombre, i) => new Back.Models.Proveedor(
+        var proveedores = nombres.Select((nombre, i) => new FunkoPop.Shared.Models.Proveedor(
             ObjectId.Parse($"{i + 1:000000000000000000000000}"), nombre, i == 3, fecha, fecha));
-        await _database.GetCollection<Back.Models.Proveedor>("proveedores").InsertManyAsync(proveedores);
-        var esperados = nombres.Where(n => n != "Beta").OrderBy(n => n).Skip((page - 1) * size).Take(size).ToArray();
+        await _database.GetCollection<FunkoPop.Shared.Models.Proveedor>("proveedores").InsertManyAsync(proveedores);
+        var esperados = nombres.Where(n => n != "Beta").OrderBy(n => n).ToArray();
 
         // Act
-        var resultado = await _repository.GetPaged(page, size);
+        var resultado = await _repository.GetAll();
 
         // Assert
-        resultado.TotalItems.Should().Be(4);
-        resultado.Items.Select(p => p.Nombre).Should().Equal(esperados);
+        resultado.Should().HaveCount(4);
+        resultado.Select(p => p.Nombre).Should().Equal(esperados);
     }
 
     [Test]
-    public async Task GetPaged_NombresRepetidos_RespetaTamanoYTotal()
+    public async Task GetAll_NombresRepetidos_DevuelveAmbosProveedores()
     {
         // Arrange
         var fecha = DateTime.UtcNow;
         var idMayor = ObjectId.Parse("000000000000000000000002");
-        await _repository.Create(new Back.Models.Proveedor(idMayor, "Funko", false, fecha, fecha));
-        await _repository.Create(new Back.Models.Proveedor(ObjectId.Parse(Id), "Funko", false, fecha, fecha));
+        await _repository.Create(new FunkoPop.Shared.Models.Proveedor(idMayor, "Funko", false, fecha, fecha));
+        await _repository.Create(new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Funko", false, fecha, fecha));
 
         // Act
-        var resultado = await _repository.GetPaged(2, 1);
+        var resultado = await _repository.GetAll();
 
         // Assert
-        resultado.TotalItems.Should().Be(2);
-        resultado.Items.Should().ContainSingle().Which.Nombre.Should().Be("Funko");
-    }
-
-    [Test]
-    public async Task GetPaged_SinDatos_RetornaPaginaVaciaYTotalCero()
-    {
-        // Arrange
-        const int page = 1;
-
-        // Act
-        var resultado = await _repository.GetPaged(page, 10);
-
-        // Assert
-        resultado.Items.Should().BeEmpty();
-        resultado.TotalItems.Should().Be(0);
+        resultado.Should().HaveCount(2).And.OnlyContain(p => p.Nombre == "Funko");
     }
 
     [Test]
@@ -115,7 +96,7 @@ public class ProveedorMongoRepositoryTests
     {
         // Arrange
         var fecha = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var proveedor = new Back.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
+        var proveedor = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
 
         // Act
         var resultado = await _repository.Create(proveedor);
@@ -131,8 +112,8 @@ public class ProveedorMongoRepositoryTests
     {
         // Arrange
         var fecha = DateTime.UtcNow;
-        var proveedorZeta = new Back.Models.Proveedor(ObjectId.Parse(Id), "Zeta", false, fecha, fecha);
-        var proveedorAlpha = new Back.Models.Proveedor(ObjectId.Parse("000000000000000000000002"), "Alpha", false, fecha, fecha);
+        var proveedorZeta = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Zeta", false, fecha, fecha);
+        var proveedorAlpha = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse("000000000000000000000002"), "Alpha", false, fecha, fecha);
         if (conDatos)
         {
             await _repository.Create(proveedorZeta);
@@ -153,7 +134,7 @@ public class ProveedorMongoRepositoryTests
     {
         // Arrange
         var fecha = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var proveedor = new Back.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
+        var proveedor = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
         if (existe) await _repository.Create(proveedor);
 
         // Act
@@ -170,7 +151,7 @@ public class ProveedorMongoRepositoryTests
     {
         // Arrange
         var fecha = DateTime.UtcNow;
-        var proveedor = new Back.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
+        var proveedor = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
         if (existe) await _repository.Create(proveedor);
 
         // Act
@@ -186,7 +167,7 @@ public class ProveedorMongoRepositoryTests
     {
         // Arrange
         var fecha = DateTime.UtcNow;
-        var proveedor = new Back.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
+        var proveedor = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
         if (existe) await _repository.Create(proveedor);
 
         // Act
@@ -195,7 +176,7 @@ public class ProveedorMongoRepositoryTests
         // Assert
         resultado.Should().Be(existe);
         if (existe) {
-            var persistido = await _database.GetCollection<Back.Models.Proveedor>("proveedores")
+            var persistido = await _database.GetCollection<FunkoPop.Shared.Models.Proveedor>("proveedores")
                 .Find(p => p.Id == ObjectId.Parse(Id)).SingleAsync();
             persistido.IsDeleted.Should().BeTrue();
             persistido.UpdatedAt.Should().BeOnOrAfter(fecha);
@@ -208,7 +189,7 @@ public class ProveedorMongoRepositoryTests
     {
         // Arrange
         var fecha = DateTime.UtcNow;
-        var proveedor = new Back.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", true, fecha, fecha);
+        var proveedor = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", true, fecha, fecha);
         await _repository.Create(proveedor);
 
         // Act
@@ -222,22 +203,19 @@ public class ProveedorMongoRepositoryTests
     public async Task Consultas_ProveedorEliminado_LoOcultanSinBorrarloFisicamente() {
         // Arrange
         var fecha = DateTime.UtcNow;
-        var proveedor = new Back.Models.Proveedor(ObjectId.Parse(Id), "Funko", true, fecha, fecha);
+        var proveedor = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Funko", true, fecha, fecha);
         await _repository.Create(proveedor);
 
         // Act
         var listado = await _repository.GetAll();
-        var pagina = await _repository.GetPaged(1, 10);
         var porId = await _repository.GetById(Id);
         var existe = await _repository.ExistsById(Id);
 
         // Assert
         listado.Should().BeEmpty();
-        pagina.Items.Should().BeEmpty();
-        pagina.TotalItems.Should().Be(0);
         porId.Should().BeNull();
         existe.Should().BeFalse();
-        (await _database.GetCollection<Back.Models.Proveedor>("proveedores")
+        (await _database.GetCollection<FunkoPop.Shared.Models.Proveedor>("proveedores")
             .CountDocumentsAsync(p => p.Id == proveedor.Id)).Should().Be(1);
     }
 
@@ -247,7 +225,7 @@ public class ProveedorMongoRepositoryTests
     {
         // Arrange
         var fecha = DateTime.UtcNow;
-        var proveedor = new Back.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
+        var proveedor = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
         if (existe) await _repository.Create(proveedor);
 
         // Act
@@ -263,7 +241,7 @@ public class ProveedorMongoRepositoryTests
     {
         // Arrange
         var fecha = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var proveedor = new Back.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
+        var proveedor = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
         await _repository.Create(proveedor);
         var actualizado = proveedor with { Nombre = "Actualizado" };
 
@@ -280,7 +258,7 @@ public class ProveedorMongoRepositoryTests
     {
         // Arrange
         var fecha = DateTime.UtcNow;
-        var proveedor = new Back.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
+        var proveedor = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", false, fecha, fecha);
 
         // Act
         var resultado = await _repository.Update(proveedor);
@@ -296,14 +274,14 @@ public class ProveedorMongoRepositoryTests
     {
         // Arrange
         var fecha = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var proveedor = new Back.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", true, fecha, fecha);
+        var proveedor = new FunkoPop.Shared.Models.Proveedor(ObjectId.Parse(Id), "Funko Corp", true, fecha, fecha);
         await _repository.Create(proveedor);
 
         // Act
         await _repository.Update(proveedor with { Nombre = "Nuevo" });
 
         // Assert
-        var persistido = await _database.GetCollection<Back.Models.Proveedor>("proveedores")
+        var persistido = await _database.GetCollection<FunkoPop.Shared.Models.Proveedor>("proveedores")
             .Find(p => p.Id == ObjectId.Parse(Id)).SingleAsync();
         persistido.Should().Be(proveedor);
         (await _repository.GetById(Id)).Should().BeNull();

@@ -1,8 +1,8 @@
 using FluentAssertions;
-using FunkoApi.Back.Factory;
+using FunkoPop.Shared.Factory;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Factory;
+namespace FunkoPop.Tests.Factory;
 
 [TestFixture]
 public class ConnectionStringGeneratorTests

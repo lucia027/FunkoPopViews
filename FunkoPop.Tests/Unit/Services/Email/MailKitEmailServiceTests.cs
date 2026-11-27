@@ -1,6 +1,6 @@
 using FluentAssertions;
-using FunkoApi.Back.Config;
-using FunkoApi.Back.Services.Email;
+using FunkoPop.Shared.Config;
+using FunkoPop.Shared.Services.Email;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -10,7 +10,7 @@ using MimeKit;
 using Moq;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Services.Email;
+namespace FunkoPop.Tests.Services.Email;
 
 [TestFixture]
 public class MailKitEmailServiceTests

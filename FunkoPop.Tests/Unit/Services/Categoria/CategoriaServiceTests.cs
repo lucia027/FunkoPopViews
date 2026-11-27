@@ -1,16 +1,16 @@
 using FluentAssertions;
-using FunkoApi.Back.Cache;
-using FunkoApi.Back.Dto.Categoria;
-using FunkoApi.Back.Errors;
-using FunkoApi.Back.Mappers;
-using FunkoApi.Back.Models;
-using FunkoApi.Back.Repositories.Categoria;
-using FunkoApi.Back.Repositories.Funko;
-using FunkoApi.Back.Services.Categoria;
+using FunkoPop.Shared.Cache;
+using FunkoPop.Shared.Dto.Categoria;
+using FunkoPop.Shared.Errors;
+using FunkoPop.Shared.Mappers;
+using FunkoPop.Shared.Models;
+using FunkoPop.Shared.Repositories.Categoria;
+using FunkoPop.Shared.Repositories.Funko;
+using FunkoPop.Shared.Services.Categoria;
 using Moq;
 using NUnit.Framework;
 
-namespace FunkoApi.Tests.Services;
+namespace FunkoPop.Tests.Services;
 
 [TestFixture]
 public class CategoriaServiceTests
@@ -28,31 +28,30 @@ public class CategoriaServiceTests
         _repositoryMock = new Mock<ICategoriaRepository>();
         _funkoRepositoryMock = new Mock<IFunkoRepository>();
         _funkoRepositoryMock.Setup(r => r.GetByCategoriaId(It.IsAny<string>()))
-            .ReturnsAsync(Array.Empty<Back.Models.Funko>());
+            .ReturnsAsync(Array.Empty<FunkoPop.Shared.Models.Funko>());
         _cacheMock = new Mock<ICacheService>();
         _service = new CategoriaService(_repositoryMock.Object, _funkoRepositoryMock.Object, _cacheMock.Object);
     }
 
-    [TestCase(2, 2, 2, 2, 5)]
-    [TestCase(0, 0, 1, 1, 5)]
-    [TestCase(-1, 200, 1, 100, 5)]
-    [TestCase(1, 10, 1, 10, 0)]
-    public async Task GetPaged_Parametros_NormalizaYMapeaSoloLaPagina(int page, int size, int pagina, int tamano, int total)
+    [Test]
+    [Category("Unit")]
+    public async Task GetAll_MasDeCienCategorias_DevuelveTodosLosDtos()
     {
         // Arrange
         var fecha = DateTime.UtcNow;
-        var items = total == 0 ? Array.Empty<Categoria>() : new[] { new Categoria("Marvel", false, fecha, fecha, Id) };
-        _repositoryMock.Setup(r => r.GetPaged(pagina, tamano)).ReturnsAsync((items.AsEnumerable(), total));
+        var items = Enumerable.Range(1, 125)
+            .Select(i => new Categoria($"Categoria {i}", false, fecha, fecha, $"cat{i:00000000}"))
+            .ToArray();
+        _repositoryMock.Setup(r => r.GetAll()).ReturnsAsync(items);
 
         // Act
-        var resultado = await _service.GetPaged(page, size);
+        var resultado = await _service.GetAll();
 
         // Assert
-        resultado.Items.Should().BeEquivalentTo(items.Select(c => c.ToDto()));
-        resultado.TotalItems.Should().Be(total);
-        resultado.TotalPages.Should().Be((int)Math.Ceiling((double)total / tamano));
-        _repositoryMock.Verify(r => r.GetPaged(pagina, tamano), Times.Once);
-        _repositoryMock.Verify(r => r.GetAll(), Times.Never);
+        resultado.Should().HaveCount(125).And.BeEquivalentTo(items.Select(c => c.ToDto()));
+        _repositoryMock.Verify(r => r.GetAll(), Times.Once);
+        _cacheMock.Verify(c => c.GetAsync<CategoriaDto>(It.IsAny<string>(), default), Times.Never);
+        _funkoRepositoryMock.Verify(r => r.GetByCategoriaId(It.IsAny<string>()), Times.Never);
     }
 
     [TestCase(true)]
@@ -214,7 +213,7 @@ public class CategoriaServiceTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, Id);
-        var funkos = Enumerable.Range(1, cantidad).Select(i => new Back.Models.Funko(
+        var funkos = Enumerable.Range(1, cantidad).Select(i => new FunkoPop.Shared.Models.Funko(
             i, "Funko " + i, 15m, 1, "imagen.png", Id, categoria,
             MongoDB.Bson.ObjectId.Empty, false, fecha, fecha)).ToArray();
         _repositoryMock.Setup(r => r.GetById(Id)).ReturnsAsync(categoria);

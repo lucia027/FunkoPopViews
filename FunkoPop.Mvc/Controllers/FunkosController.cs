@@ -12,6 +12,9 @@ using Microsoft.AspNetCore.OutputCaching;
 
 namespace FunkoPop.Mvc.Controllers;
 
+/// <summary>
+/// Controlador papra gestión de funkos
+/// </summary>
 public class FunkosController : Controller
 {
     private readonly IFunkoService _funkoService;
@@ -27,10 +30,27 @@ public class FunkosController : Controller
         _proveedorService = proveedorService;
     }
 
+    /// <summary>
+    /// Vista del formulario para crear un nuevo funko
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> Create()
         => View(await CrearFormulario());
 
+    /// <summary>
+    /// Procesa la petición de creación de un Funko.
+    /// </summary>
+    /// <remarks>
+    /// Implementa ValidateAntiForgeryToken para proteger
+    /// la aplicación frente a ataques CSRF
+    /// (Cross-Site Request Forgery).
+    ///
+    /// ASP.NET Core genera un token antifalsificación
+    /// asociado a una cookie y a un campo oculto del formulario.
+    /// Cuando se envía la petición POST, el framework comprueba
+    /// la validez y correspondencia de ambos elementos,
+    /// rechazando las solicitudes que no superen la validación.
+    /// </remarks>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateViewModel model)
@@ -41,15 +61,23 @@ public class FunkosController : Controller
         }
 
         var result = await _funkoService.Create(model.Funko);
+
         if (result.IsFailure)
         {
             TempData["Error"] = result.Error.Message;
             return View(await CrearFormulario(model.Funko));
         }
+
         TempData["Success"] = "Producto creado exitosamente";
+
         return RedirectToAction(nameof(Details), new { id = result.Value.Id });
     }
     
+    /// <summary>
+    /// Crea un <see cref="CreateViewModel"/>
+    /// </summary>
+    /// <param name="dto">Dto que almacena los campos que el usario necesita rellenar</param>
+    /// <returns><see cref="CreateViewModel"/></returns>
     private async Task<CreateViewModel> CrearFormulario(CreateFunkoDto? dto = null) => new()
     {
         Funko       = dto ?? new CreateFunkoDto(),
@@ -57,6 +85,10 @@ public class FunkosController : Controller
         Proveedores = (await _proveedorService.GetAll()).ToImmutableList()
     };
     
+    /// <summary>
+    /// Vista de los detalles de un funko
+    /// </summary>
+    /// <param name="id">Identifica al funko deseado</param>
     public async Task<IActionResult> Details(long id) {
         var result = await _funkoService.GetById(id);
 
@@ -67,6 +99,10 @@ public class FunkosController : Controller
         return View(result.Value);
     }
     
+    /// <summary>
+    /// Vista de la página Delete
+    /// </summary>
+    /// <param name="id">Identifica al funko deseado</param>
     [HttpGet]
     public async Task<IActionResult> Delete(long id)
     {
@@ -80,6 +116,21 @@ public class FunkosController : Controller
         return View(result.Value);
     }
 
+    /// <summary>
+    /// Procesa la confirmación de eliminación de un Funko.
+    /// </summary>
+    /// <remarks>
+    /// Implementa ValidateAntiForgeryToken para proteger
+    /// la aplicación frente a ataques CSRF
+    /// (Cross-Site Request Forgery).
+    ///
+    /// ASP.NET Core genera un token antifalsificación
+    /// asociado a una cookie y a un campo oculto del formulario.
+    /// Cuando se envía la petición POST, el framework comprueba
+    /// la validez y correspondencia de ambos elementos,
+    /// rechazando las solicitudes que no superen la validación.
+    /// </remarks>
+    /// <param name="id">Identifica al funko deseado</param>
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
@@ -91,7 +142,7 @@ public class FunkosController : Controller
         {
             TempData["Error"] = result.Error.Message;
             return RedirectToAction(
-                nameof(Details), id
+                nameof(Details), new { id = id }
             );
         }
 

@@ -16,7 +16,7 @@
         <h2>Los detalles de tu Funko</h2>
         <p class="panel-description">Los campos con un asterisco son obligatorios.</p>
         
-        <form asp-action="Create" method="post" enctype="multipart/form-data" data-testid="create-product-form">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" data-testid="create-funko-form">
             <!-- Resumen de validaciones globales opcional -->
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -85,7 +85,7 @@
             
             <div class="file-field">
                 <label asp-for="Funko.Imagen">Archivo de imagen (opcional)</label>
-                <input asp-for="Funko.Imagen" type="file" id="image" />
+                <input asp-for="Funko.Imagen" type="file" />
                 <small>JPG, PNG o WebP · Hasta 4 MB en este boceto.</small>
                 <span>Sin foto seleccionada</span>
                 <span asp-validation-for="Funko.Imagen" class="text-danger"></span>
@@ -107,13 +107,26 @@
     <aside>
         <div class="panel preview-panel">
             <span class="eyebrow">ASÍ SE VERÁ TU PEQUEÑO TESORO</span>
-            <div><div class="figure default" role="img" aria-label="Imagen por defecto de FunkoPop"><img class="default-asset" src="~/imagenes/funko-sin-foto.png" alt="" /></div></div>
-            <h3>Tu nuevo Funko</h3>
-            <p>Su categoría</p>
-            <p>Su proveedor</p>
-            <div class="preview-price">0,00 €</div>
+            <div>
+                <div class="figure default" role="img" aria-label="Imagen por defecto de FunkoPop">
+
+                    <img class="figure" src="@(Model.Funko.Imagen != null
+                                                ? Model.Funko.Imagen
+                                                : Url.Content("~/imagenes/funko-sin-foto.png"))"
+                         alt="@(Model.Funko.Nombre ?? "Tu nuevo Funko")"/>
+                </div>
+            </div>
+            <h3>@(Model.Funko.Nombre ?? "No asigando")</h3>
+            <p>@(Model.Funko.Categoria ?? "No asignado")</p>
+            <p>@(Model.Funko.Proveedor ?? "No asignado")</p>
+            <div class="preview-price">@Model.Funko.Precio</div>
+            <div class="preview-price">@Model.Funko.Stock unidades</div>
             <div style="margin-top:16px"><span class="badge blue">Funko Pop!</span></div>
         </div>
         <p class="tip">Los nombres y los identificadores de categorías y proveedores son ejemplos del boceto. La previsualización es estática; no cambia mientras escribes.</p>
     </aside>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}

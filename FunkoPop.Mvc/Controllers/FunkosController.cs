@@ -66,5 +66,37 @@ public class FunkosController : Controller
         }
         return View(result.Value);
     }
+    
+    [HttpGet]
+    public async Task<IActionResult> Delete(long id)
+    {
+        var result = await _funkoService.GetById(id);
+
+        if (result.IsFailure)
+        {
+            TempData["Error"] = "Funko no encontrado";
+            return RedirectToAction(nameof(Index));
+        }
+        return View(result.Value);
+    }
+
+    [HttpPost]
+    [ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmado(long id)
+    {
+        var result = await _funkoService.SoftDelete(id);
+
+        if (result.IsFailure)
+        {
+            TempData["Error"] = result.Error.Message;
+            return RedirectToAction(
+                nameof(Details), id
+            );
+        }
+
+        TempData["Success"] = "Funko eliminado correctamente";
+        return RedirectToAction(nameof(Index));
+    }
 
 }

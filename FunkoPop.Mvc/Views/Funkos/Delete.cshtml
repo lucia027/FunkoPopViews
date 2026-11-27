@@ -1,5 +1,6 @@
 <!-- Solo confirmación visual: el botón no borra ni envía datos. -->
-<div class="breadcrumb"><a href="~/Funkos">Catálogo</a><span aria-hidden="true">/</span><span>Eliminar Funko</span></div>
+@model FunkoPop.Shared.Dto.Funko.FunkoDto
+<div class="breadcrumb"><a asp-action="Index">Catálogo</a><span aria-hidden="true">/</span><span>Eliminar Funko</span></div>
 <div class="delete-layout">
     <section class="panel delete-card">
         <div class="delete-heading">
@@ -8,23 +9,37 @@
         </div>
         <p style="margin-top:17px">Revisa sus datos antes de confirmar. Siempre puedes cancelar y dejarlo en tu colección.</p>
         <div class="product-info">
-            <div class="figure" role="img" aria-label="Cinnamoroll · Nube"></div>
+            <img class="figure" src="@Model.Imagen" alt="@Model.Nombre"/>
             <div>
-                <span class="product-title">Cinnamoroll · Nube</span>
-                <p class="product-meta">Clásicos · Funko Pop!</p>
-                <span class="price">16,95 €</span>
-                <p class="product-meta">Coleccionables Nube (ejemplo)</p>
-                <p class="product-meta">12 unidades · Referencia #001</p>
+                <span class="product-title">@Model.Nombre</span>
+                <span class="price">@Model.Precio</span>
+                <p class="product-meta">@Model.Categoria</p>
+                <p class="product-meta">@Model.Proveedor</p>
+                <p class="product-meta">@Model.Stock unidades</p>
             </div>
         </div>
         <div class="notice danger">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
             <span>Este Funko se quitará de la colección del boceto. Esta acción no se puede deshacer.</span>
         </div>
-        <div class="form-actions">
-            <a class="button secondary" href="~/Funkos/Details/1">Mejor me lo quedo</a>
-            <button class="button danger" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>Sí, eliminar Funko</button>
-        </div>
+        
+        <form asp-action="Delete"
+              method="post">
+
+            <input type="hidden" name="id" value="@Model.Id" />
+
+            <div class="form-actions">
+                <a asp-action="Details"
+                   asp-route-id="@Model.Id"
+                   class="button secondary">
+                    Me lo he pensdo mejor
+                </a>
+
+                <button type="submit" class="button danger">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>Sí, eliminar Funko
+                </button>
+            </div>
+        </form>
     </section>
     <p class="bottom-note">La confirmación evita que un clic accidental borre uno de tus favoritos.</p>
 </div>

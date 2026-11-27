@@ -31,6 +31,14 @@ public class FunkosController : Controller
     }
 
     /// <summary>
+    /// Muestra la vista de inicio del catálogo de Funkos.
+    /// </summary>
+    public IActionResult Index()
+    {
+        return View();
+    }
+
+    /// <summary>
     /// Vista del formulario para crear un nuevo funko
     /// </summary>
     [HttpGet]
@@ -94,7 +102,7 @@ public class FunkosController : Controller
 
         if (result.IsFailure) {
             TempData["Error"] = "Funko no encontrado";
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction(nameof(Index));
         }
         return View(result.Value);
     }

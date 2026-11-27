@@ -1,24 +1,22 @@
-<!-- Maqueta estática: el identificador y los datos son ejemplos. -->
-<div class="breadcrumb"><a href="~/Funkos">Catálogo</a><span aria-hidden="true">/</span><span>Cinnamoroll · Nube</span></div>
+@model FunkoPop.Shared.Dto.Funko.FunkoDto
+<div class="breadcrumb"><a asp-action="Index">Catálogo</a><span aria-hidden="true">/</span><span>@Model.Nombre</span></div>
 <section class="detail-layout">
     <div class="detail-art">
-        <div class="figure" role="img" aria-label="Cinnamoroll · Nube"></div>
+        <img class="figure" src="@Model.Imagen" alt="@Model.Nombre"/>
         <p class="art-note">Ilustración de ejemplo · Tu colección, a tu manera</p>
     </div>
     <div class="detail-info">
         <span class="badge blue">Funko Pop!</span>
-        <h1>Cinnamoroll · Nube</h1>
-        <p class="detail-price">16,95 €<small>Precio de referencia</small></p>
-        <span class="stock">12 unidades</span>
+        <h1>@Model.Nombre</h1>
+        <p class="detail-price">@Model.Precio<small>Precio de referencia</small></p>
+        <span class="stock">@Model.Stock unidades</span>
         <dl class="facts">
-            <div><dt>Categoría</dt><dd>Clásicos</dd></div>
-            <div><dt>Proveedor</dt><dd>Coleccionables Nube (ejemplo)</dd></div>
-            <div><dt>Referencia</dt><dd>#001</dd></div>
-            <div><dt>Disponibilidad</dt><dd>En colección</dd></div>
+            <div><dt>Categoría</dt><dd>@Model.Categoria.Nombre</dd></div>
+            <div><dt>Proveedor</dt><dd>@Model.Proveedor</dd></div>
         </dl>
         <div class="form-actions">
-            <a class="button primary" href="~/Funkos/Edit/1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg>Editar Funko</a>
-            <a class="button secondary" href="~/Funkos/Delete/1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>Eliminar</a>
+            <a class="button primary"  asp-action="Edit" asp-route-id="@Model.Id">><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg>Editar Funko</a>
+            <a class="button secondary" asp-action="Delete" asp-route-id="@Model.Id">><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>Eliminar</a>
         </div>
         <p class="tip">Cada colección cuenta una historia. Este es uno de tus pequeños capítulos.</p>
     </div>

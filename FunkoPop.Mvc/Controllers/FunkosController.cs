@@ -1,10 +1,14 @@
 using System.Collections.Immutable;
+using CSharpFunctionalExtensions;
 using FunkoPop.Mvc.Models;
 using FunkoPop.Shared.Dto.Funko;
+using FunkoPop.Shared.Errors;
 using FunkoPop.Shared.Services.Categoria;
 using FunkoPop.Shared.Services.Funko;
 using FunkoPop.Shared.Services.Proveedor;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace FunkoPop.Mvc.Controllers;
 
@@ -52,4 +56,15 @@ public class FunkosController : Controller
         Categorias  = (await _categoriaService.GetAll()).ToImmutableList(),
         Proveedores = (await _proveedorService.GetAll()).ToImmutableList()
     };
+    
+    public async Task<IActionResult> Details(long id) {
+        var result = await _funkoService.GetById(id);
+
+        if (result.IsFailure) {
+            TempData["Error"] = "Funko no encontrado";
+            return RedirectToAction("Index", "Home");
+        }
+        return View(result.Value);
+    }
+
 }

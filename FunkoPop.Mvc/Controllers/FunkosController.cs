@@ -1,8 +1,9 @@
 using System.Collections.Immutable;
-using FunkoApi.Back.Services.Categoria;
-using FunkoApi.Back.Services.Funko;
-using FunkoApi.Back.Services.Proveedor;
 using FunkoPop.Mvc.Models;
+using FunkoPop.Shared.Dto.Funko;
+using FunkoPop.Shared.Services.Categoria;
+using FunkoPop.Shared.Services.Funko;
+using FunkoPop.Shared.Services.Proveedor;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FunkoPop.Mvc.Controllers;
@@ -13,9 +14,8 @@ public class FunkosController : Controller
     private readonly ICategoriaService _categoriaService;
     private readonly IProveedorService _proveedorService;
 
-    public FunkosController(
-        IFunkoService funkoService,
-        ICategoriaService categoriaService, 
+    public FunkosController(IFunkoService funkoService,
+        ICategoriaService categoriaService,
         IProveedorService proveedorService)
     {
         _funkoService = funkoService;
@@ -24,30 +24,32 @@ public class FunkosController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Create() 
-    {
-        var viewModel = new CreateViewModel
-        {
-            Categorias = (await _categoriaService.GetAll()).ToList(),
-            Proveedores = (await _proveedorService.GetAll()).ToList()
-        };
+    public async Task<IActionResult> Create()
+        => View(await CrearFormulario());
 
-        return View(viewModel);
-    }
-    
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateViewModel model)
     {
-        if (!ModelState.IsValid) 
+        if (!ModelState.IsValid)
         {
-            model.Categorias = (await _categoriaService.GetAll()).ToImmutableList();
-            model.Proveedores = (await _proveedorService.GetAll()).ToImmutableList();
-            return View(model);
+            return View(await CrearFormulario(model.Funko));
         }
-        
-        await _funkoService.Create(model.Funko);
-        
-        return RedirectToAction(nameof(Index));
+
+        var result = await _funkoService.Create(model.Funko);
+        if (result.IsFailure)
+        {
+            TempData["Error"] = result.Error.Message;
+            return View(await CrearFormulario(model.Funko));
+        }
+        TempData["Success"] = "Producto creado exitosamente";
+        return RedirectToAction(nameof(Details), new { id = result.Value.Id });
     }
+    
+    private async Task<CreateViewModel> CrearFormulario(CreateFunkoDto? dto = null) => new()
+    {
+        Funko       = dto ?? new CreateFunkoDto(),
+        Categorias  = (await _categoriaService.GetAll()).ToImmutableList(),
+        Proveedores = (await _proveedorService.GetAll()).ToImmutableList()
+    };
 }

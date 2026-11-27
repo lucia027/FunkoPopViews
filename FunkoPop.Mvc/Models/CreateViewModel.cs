@@ -1,13 +1,13 @@
-using FunkoApi.Back.Dto.Categoria;
-using FunkoApi.Back.Dto.Funko;
-using FunkoApi.Back.Dtos.Proveedor;
-using FunkoApi.Back.Models;
+using System.Collections.Immutable;
+using FunkoPop.Shared.Dto.Categoria;
+using FunkoPop.Shared.Dto.Funko;
+using FunkoPop.Shared.Dtos.Proveedor;
 
 namespace FunkoPop.Mvc.Models;
 
 public class CreateViewModel
 {
-    public CreateFunkoDto Funko { get; init; } = new();
-    public List<CategoriaDto> Categorias { get; init; } = new();
-    public List<ProveedorDto> Proveedores { get; init; } = new();
+    public CreateFunkoDto Funko { get; set; } = new();
+    public ImmutableList<CategoriaDto> Categorias { get; init; } = ImmutableList<CategoriaDto>.Empty;
+    public ImmutableList<ProveedorDto> Proveedores { get; init; } = ImmutableList<ProveedorDto>.Empty;
 }

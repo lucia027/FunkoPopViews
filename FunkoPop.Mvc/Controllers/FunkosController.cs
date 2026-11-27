@@ -1,14 +1,10 @@
 using System.Collections.Immutable;
-using CSharpFunctionalExtensions;
 using FunkoPop.Mvc.Models;
 using FunkoPop.Shared.Dto.Funko;
-using FunkoPop.Shared.Errors;
 using FunkoPop.Shared.Services.Categoria;
 using FunkoPop.Shared.Services.Funko;
 using FunkoPop.Shared.Services.Proveedor;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.OutputCaching;
 
 namespace FunkoPop.Mvc.Controllers;
 
@@ -163,5 +159,96 @@ public class FunkosController : Controller
         TempData["Success"] = "Funko eliminado correctamente";
         return RedirectToAction(nameof(Index));
     }
+    
+    /// <summary>
+    /// Vista del formulario para editar un Funko existente.
+    /// Recupera los datos actuales del Funko y construye un
+    /// <see cref="EditViewModel"/> con los valores iniciales
+    /// y las listas necesarias para los desplegables.
+    /// </summary>
+    /// <param name="id">Identificador del Funko que se desea editar.</param>
+    /// <returns>Vista de edición con los datos del Funko.</returns>
+    [HttpGet]
+    public async Task<IActionResult> Edit(long id)
+    {
+        var result = await _funkoService.GetById(id);
 
+        if (result.IsFailure)
+        {
+            TempData["Error"] = "Funko no encontrado";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var viewModel = new EditViewModel
+        {
+            ImagenActual = result.Value.Imagen,
+            FunkoViejo = id,
+
+            Funko = new UpdateFunkoDto
+            {
+                Nombre = result.Value.Nombre,
+                Precio = result.Value.Precio,
+                Stock = result.Value.Stock,
+                Categoria = result.Value.Categoria.Nombre,
+                Proveedor = result.Value.Proveedor
+            },
+
+            Categorias = (await _categoriaService.GetAll()).ToImmutableList(),
+            Proveedores = (await _proveedorService.GetAll()).ToImmutableList()
+        };
+
+        return View(viewModel);
+    }
+    
+    /// <summary>
+    /// Procesa la petición de actualización de un Funko.
+    /// </summary>
+    /// <remarks>
+    /// Comprueba que los datos recibidos superen las validaciones
+    /// del modelo mediante ModelState.
+    ///
+    /// Si existen errores de validación, se vuelven a cargar
+    /// las categorías y proveedores para reconstruir los
+    /// desplegables y se devuelve el formulario conservando
+    /// los datos introducidos por el usuario.
+    ///
+    /// Si el servicio devuelve un error, se informa al usuario
+    /// mediante TempData y se vuelve a mostrar el formulario.
+    ///
+    /// Si la actualización finaliza correctamente, se redirige
+    /// a la vista de detalles del Funko actualizado.
+    /// </remarks>
+    /// <param name="model">
+    /// ViewModel que contiene el identificador del Funko original,
+    /// los nuevos datos de actualización y las listas auxiliares.
+    /// </param>
+    /// <returns>Vista de edición o redirección a los detalles del Funko.</returns>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(EditViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            model.Categorias = (await _categoriaService.GetAll()).ToImmutableList();
+            model.Proveedores = (await _proveedorService.GetAll()).ToImmutableList();
+
+            return View(model);
+        }
+
+        var result = await _funkoService.Update(model.Funko, model.FunkoViejo);
+
+        if (result.IsFailure)
+        {
+            TempData["Error"] = result.Error.Message;
+
+            model.Categorias = (await _categoriaService.GetAll()).ToImmutableList();
+            model.Proveedores = (await _proveedorService.GetAll()).ToImmutableList();
+
+            return View(model);
+        }
+
+        TempData["Success"] = "Producto actualizado correctamente";
+
+        return RedirectToAction(nameof(Details), new { id = model.FunkoViejo });
+    }
 }

@@ -16,3 +16,16 @@ body{background:linear-gradient(120deg,#d8ecfb 0%,#e2eff8 48%,#fff0c7 100%);back
 .brand-logo{width:82px;height:72px;object-fit:contain;filter:none}.brand{gap:8px}.hero-art{object-fit:contain;mix-blend-mode:normal;padding:9px 16px 9px 0}.figure.default{display:block;padding:5px;background:#e5f2fc}.figure.default .default-asset{display:block;width:100%;height:100%;object-fit:contain}.detail-art .figure.default{padding:18px}.preview-panel .figure.default{padding:12px}
 
 .categories-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:48px;min-height:470px}.categories-layout .category-list-section{max-width:none;margin-top:0}.categories-art{display:block;width:100%;max-width:470px;height:440px;object-fit:contain;justify-self:center}
+form.toolbar {
+    grid-template-columns: minmax(0, 1fr) 260px auto;
+    align-items: center;
+}
+
+form.toolbar .input-wrap {
+    grid-column: auto;
+}
+
+.search-button {
+    min-height: 46px;
+    padding-inline: 22px;
+}

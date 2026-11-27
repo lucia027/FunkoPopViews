@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.OutputCaching;
 namespace FunkoPop.Mvc.Controllers;
 
 /// <summary>
-/// Controlador papra gestión de funkos
+/// Controlador para gestión de funkos
 /// </summary>
 public class FunkosController : Controller
 {
@@ -33,9 +33,15 @@ public class FunkosController : Controller
     /// <summary>
     /// Muestra la vista de inicio del catálogo de Funkos.
     /// </summary>
-    public IActionResult Index()
-    {
-        return View();
+    public async Task<IActionResult> Index(string? nombre, string? categoria) {
+        var funkos = await _funkoService.GetAll();
+        var categorias = await _categoriaService.GetAll();
+        
+        if(!string.IsNullOrWhiteSpace(nombre)) funkos =  funkos.Where(f => f.Nombre.Contains(nombre, StringComparison.OrdinalIgnoreCase));
+        if(!string.IsNullOrEmpty(categoria)) funkos = funkos.Where(f => f.Categoria.Id == categoria);
+        
+        var model = new IndexViewModel(funkos.ToList(),  categorias.ToList(), nombre, categoria);
+        return View(model);
     }
 
     /// <summary>

@@ -1,4 +1,8 @@
-<!-- Maqueta estática: búsqueda y categorías son únicamente visuales. -->
+@model IndexViewModel
+@{
+    ViewData["Title"] = "Catálogo de Funkos";
+}
+
 <section class="hero">
     <div class="hero-copy">
         <span class="eyebrow">BIENVENIDA A TU PEQUEÑO RINCÓN</span>
@@ -11,121 +15,64 @@
 <section aria-labelledby="catalog-title">
     <div class="section-heading">
         <div><h2 id="catalog-title">Tu colección</h2><p>Pequeños tesoros que hacen grandes días.</p></div>
-        <a class="button primary" href="~/Funkos/Create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Nuevo Funko</a>
+        <a class="button primary" asp-controller="Funkos" asp-action="Create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Nuevo Funko</a>
     </div>
-    <div class="toolbar">
+    @* La búsqueda y el filtrado se conectarán después a la acción Index. *@
+    <form class="toolbar" asp-controller="Funkos" asp-action="Index" method="get">
         <div class="input-wrap">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
             <label class="sr-only" for="search">Buscar por nombre</label>
-            <input id="search" type="search" placeholder="Busca un pequeño tesoro…" />
+            <input id="search" name="nombre" value="@Model.Nombre" type="search" placeholder="Busca un pequeño tesoro…" />
         </div>
         <label class="sr-only" for="filter-category">Filtrar por categoría</label>
-        <select id="filter-category">
+        <select id="filter-category" name="categoria">
             <option value="">Todas las categorías</option>
-            <option value="1">Clásicos</option>
-            <option value="2">Dulces momentos</option>
-            <option value="3">Ediciones especiales</option>
+            @foreach (var categoria in Model.Categorias) {
+                @if (categoria.Id == Model.CategoriaSeleccionada) {
+                    <option value="@categoria.Id" selected>@categoria.Nombre</option>
+                } else {
+                    <option value="@categoria.Id">@categoria.Nombre</option>
+                }
+            }
         </select>
-    </div>
-    <div class="filters-row"><span class="catalog-hint">Figuras Funko Pop · Tu colección, a tu gusto</span><span class="results-count">8 Funkos encontrados</span></div>
+        <button type="submit" class="button primary search-button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="m16 16 4 4" />
+            </svg>
+            Buscar
+        </button>
+    </form>
+    <div class="filters-row"><span class="catalog-hint">Figuras Funko Pop · Tu colección, a tu gusto</span><span class="results-count">@Model.Funkos.Count Funkos encontrados</span></div>
     <div class="panel">
         <div class="list-head" aria-hidden="true"><span>FUNKO</span><span>CATEGORÍA</span><span>PRECIO</span><span>STOCK</span><span style="text-align:right">ACCIONES</span></div>
-        <article class="product-row">
-            <div class="product-info">
-                <a href="~/Funkos/Details/1" tabindex="-1" aria-hidden="true"><div class="figure" role="img" aria-label="Cinnamoroll · Nube"></div></a>
-                <div><a class="product-title" href="~/Funkos/Details/1">Cinnamoroll · Nube</a><p class="product-meta">Funko Pop! · #001</p></div>
-            </div>
-            <span class="product-category">Clásicos</span><span class="price">16,95 €</span><span class="stock">12 unidades</span>
-            <div class="row-actions">
-                <a class="icon-button" href="~/Funkos/Details/1" aria-label="Ver Cinnamoroll · Nube" title="Ver detalle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
-                <a class="icon-button" href="~/Funkos/Edit/1" aria-label="Editar Cinnamoroll · Nube" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
-                <a class="icon-button delete" href="~/Funkos/Delete/1" aria-label="Eliminar Cinnamoroll · Nube" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
-            </div>
-        </article>
-        <article class="product-row">
-            <div class="product-info">
-                <a href="~/Funkos/Details/2" tabindex="-1" aria-hidden="true"><div class="figure purin" role="img" aria-label="Pompompurin · Pudding"></div></a>
-                <div><a class="product-title" href="~/Funkos/Details/2">Pompompurin · Pudding</a><p class="product-meta">Funko Pop! · #002</p></div>
-            </div>
-            <span class="product-category">Dulces momentos</span><span class="price">18,95 €</span><span class="stock">8 unidades</span>
-            <div class="row-actions">
-                <a class="icon-button" href="~/Funkos/Details/2" aria-label="Ver Pompompurin · Pudding" title="Ver detalle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
-                <a class="icon-button" href="~/Funkos/Edit/2" aria-label="Editar Pompompurin · Pudding" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
-                <a class="icon-button delete" href="~/Funkos/Delete/2" aria-label="Eliminar Pompompurin · Pudding" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
-            </div>
-        </article>
-        <article class="product-row">
-            <div class="product-info">
-                <a href="~/Funkos/Details/3" tabindex="-1" aria-hidden="true"><div class="figure" role="img" aria-label="Cinnamoroll · Sweet Dreams"></div></a>
-                <div><a class="product-title" href="~/Funkos/Details/3">Cinnamoroll · Sweet Dreams</a><p class="product-meta">Funko Pop! · #003</p></div>
-            </div>
-            <span class="product-category">Ediciones especiales</span><span class="price">22,95 €</span><span class="stock low">3 · Quedan poquitos</span>
-            <div class="row-actions">
-                <a class="icon-button" href="~/Funkos/Details/3" aria-label="Ver Cinnamoroll · Sweet Dreams" title="Ver detalle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
-                <a class="icon-button" href="~/Funkos/Edit/3" aria-label="Editar Cinnamoroll · Sweet Dreams" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
-                <a class="icon-button delete" href="~/Funkos/Delete/3" aria-label="Eliminar Cinnamoroll · Sweet Dreams" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
-            </div>
-        </article>
-        <article class="product-row">
-            <div class="product-info">
-                <a href="~/Funkos/Details/4" tabindex="-1" aria-hidden="true"><div class="figure purin" role="img" aria-label="Pompompurin · Cozy Day"></div></a>
-                <div><a class="product-title" href="~/Funkos/Details/4">Pompompurin · Cozy Day</a><p class="product-meta">Funko Pop! · #004</p></div>
-            </div>
-            <span class="product-category">Clásicos</span><span class="price">16,95 €</span><span class="stock">15 unidades</span>
-            <div class="row-actions">
-                <a class="icon-button" href="~/Funkos/Details/4" aria-label="Ver Pompompurin · Cozy Day" title="Ver detalle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
-                <a class="icon-button" href="~/Funkos/Edit/4" aria-label="Editar Pompompurin · Cozy Day" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
-                <a class="icon-button delete" href="~/Funkos/Delete/4" aria-label="Eliminar Pompompurin · Cozy Day" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
-            </div>
-        </article>
-        <article class="product-row">
-            <div class="product-info">
-                <a href="~/Funkos/Details/5" tabindex="-1" aria-hidden="true"><div class="figure" role="img" aria-label="Cinnamoroll · Café de las nubes"></div></a>
-                <div><a class="product-title" href="~/Funkos/Details/5">Cinnamoroll · Café de las nubes</a><p class="product-meta">Funko Pop! · #005</p></div>
-            </div>
-            <span class="product-category">Dulces momentos</span><span class="price">19,95 €</span><span class="stock none">Sin stock</span>
-            <div class="row-actions">
-                <a class="icon-button" href="~/Funkos/Details/5" aria-label="Ver Cinnamoroll · Café de las nubes" title="Ver detalle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
-                <a class="icon-button" href="~/Funkos/Edit/5" aria-label="Editar Cinnamoroll · Café de las nubes" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
-                <a class="icon-button delete" href="~/Funkos/Delete/5" aria-label="Eliminar Cinnamoroll · Café de las nubes" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
-            </div>
-        </article>
-        <article class="product-row">
-            <div class="product-info">
-                <a href="~/Funkos/Details/6" tabindex="-1" aria-hidden="true"><div class="figure purin" role="img" aria-label="Pompompurin · Golden Star"></div></a>
-                <div><a class="product-title" href="~/Funkos/Details/6">Pompompurin · Golden Star</a><p class="product-meta">Funko Pop! · #006</p></div>
-            </div>
-            <span class="product-category">Ediciones especiales</span><span class="price">24,95 €</span><span class="stock">5 unidades</span>
-            <div class="row-actions">
-                <a class="icon-button" href="~/Funkos/Details/6" aria-label="Ver Pompompurin · Golden Star" title="Ver detalle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
-                <a class="icon-button" href="~/Funkos/Edit/6" aria-label="Editar Pompompurin · Golden Star" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
-                <a class="icon-button delete" href="~/Funkos/Delete/6" aria-label="Eliminar Pompompurin · Golden Star" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
-            </div>
-        </article>
-        <article class="product-row">
-            <div class="product-info">
-                <a href="~/Funkos/Details/7" tabindex="-1" aria-hidden="true"><div class="figure" role="img" aria-label="Cinnamoroll · Blue Ribbon"></div></a>
-                <div><a class="product-title" href="~/Funkos/Details/7">Cinnamoroll · Blue Ribbon</a><p class="product-meta">Funko Pop! · #007</p></div>
-            </div>
-            <span class="product-category">Clásicos</span><span class="price">17,95 €</span><span class="stock">10 unidades</span>
-            <div class="row-actions">
-                <a class="icon-button" href="~/Funkos/Details/7" aria-label="Ver Cinnamoroll · Blue Ribbon" title="Ver detalle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
-                <a class="icon-button" href="~/Funkos/Edit/7" aria-label="Editar Cinnamoroll · Blue Ribbon" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
-                <a class="icon-button delete" href="~/Funkos/Delete/7" aria-label="Eliminar Cinnamoroll · Blue Ribbon" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
-            </div>
-        </article>
-        <article class="product-row">
-            <div class="product-info">
-                <a href="~/Funkos/Details/8" tabindex="-1" aria-hidden="true"><div class="figure default" role="img" aria-label="Imagen por defecto de FunkoPop"><img class="default-asset" src="~/imagenes/funko-sin-foto.png" alt="" /></div></a>
-                <div><a class="product-title" href="~/Funkos/Details/8">Pompompurin · Sin imagen</a><p class="product-meta">Funko Pop! · #008</p></div>
-            </div>
-            <span class="product-category">Dulces momentos</span><span class="price">15,95 €</span><span class="stock">6 unidades</span>
-            <div class="row-actions">
-                <a class="icon-button" href="~/Funkos/Details/8" aria-label="Ver Pompompurin · Sin imagen" title="Ver detalle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
-                <a class="icon-button" href="~/Funkos/Edit/8" aria-label="Editar Pompompurin · Sin imagen" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
-                <a class="icon-button delete" href="~/Funkos/Delete/8" aria-label="Eliminar Pompompurin · Sin imagen" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
-            </div>
-        </article>
+        @if (Model.Funkos.Count == 0) {
+            <p class="empty">No hay Funkos para mostrar.</p>
+        } else {
+            @foreach (var funko in Model.Funkos) {
+                <article class="product-row">
+                    <div class="product-info">
+                        <a asp-controller="Funkos" asp-action="Details" asp-route-id="@funko.Id" tabindex="-1" aria-hidden="true">
+                            <div class="figure default">
+                                <img class="default-asset" src="~/@funko.Imagen" alt="" />
+                            </div>
+                        </a>
+                        <div>
+                            <a class="product-title" asp-controller="Funkos" asp-action="Details" asp-route-id="@funko.Id">@funko.Nombre</a>
+                            <p class="product-meta">Funko Pop! · #@funko.Id</p>
+                        </div>
+                    </div>
+                    <span class="product-category">@funko.Categoria.Nombre</span>
+                    <span class="price">@funko.Precio.ToString("0.00") €</span>
+                    <span class="stock">@funko.Stock unidades</span>
+                    <div class="row-actions">
+                        <a class="icon-button" asp-controller="Funkos" asp-action="Details" asp-route-id="@funko.Id" aria-label="Ver @funko.Nombre" title="Ver detalle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
+                        <a class="icon-button" asp-controller="Funkos" asp-action="Edit" asp-route-id="@funko.Id" aria-label="Editar @funko.Nombre" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
+                        <a class="icon-button delete" asp-controller="Funkos" asp-action="Delete" asp-route-id="@funko.Id" aria-label="Eliminar @funko.Nombre" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
+                    </div>
+                </article>
+            }
+        }
     </div>
     <p class="bottom-note"><span>✧</span> Siempre hay sitio para un poquito más de ternura <span>✧</span></p>
 </section>

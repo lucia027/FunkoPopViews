@@ -9,9 +9,10 @@ con **ASP.NET Core MVC**, **Razor Pages** y lógica compartida en **.NET 10**.
 - MVC y Razor Pages referencian `FunkoPop.Shared`, sin pasar por una API REST.
 - Los listados utilizan `GetAll` y devuelven las colecciones completas.
 - Se mantienen los servicios de correo y el hub SignalR en la biblioteca compartida.
-- Las aplicaciones web conservan su arranque de plantilla. Su configuración,
-  registro de servicios, publicación del hub, manejo de errores y Dockerfile
-  se desarrollarán progresivamente en clase.
+- MVC registra la infraestructura compartida y muestra el catálogo con sus
+  categorías en `/`. La búsqueda y el filtrado todavía están pendientes.
+- Razor Pages contiene la página independiente `/AcercaDe`.
+- El hub no está publicado y el correo de MVC se procesa en memoria, sin SMTP.
 - Se mantienen las pruebas unitarias y de integración de la lógica compartida.
   Las pruebas de vistas quedan pendientes de lo que enseñe el profesor.
 
@@ -40,8 +41,9 @@ empiezan por `FunkoPop.Shared`, `FunkoPop.Mvc`, `FunkoPop.RazorPages` y
 
 Las imágenes originales están en `FunkoPop.Shared/SeedImages/funkos`.
 Se copian a la salida de compilación y publicación de los proyectos que
-referencian Shared. Esto no inicializa el almacenamiento ni publica las imágenes
-automáticamente en las aplicaciones web.
+referencian Shared. MVC copia las imágenes iniciales a `wwwroot/uploads/funkos`
+solo si faltan y publica esa carpeta con `UseStaticFiles`. No borra ni
+sobrescribe imágenes existentes.
 
 **Atención:** la inicialización compartida heredada recrea las bases en
 Development y limpia `uploads`. Hay que revisar ese comportamiento antes de
@@ -64,8 +66,25 @@ dotnet run --project FunkoPop.RazorPages
 dotnet run --project FunkoPop.Mvc
 ```
 
-Estos comandos ejecutan las aplicaciones con su configuración actual de
-plantilla; todavía no conectan los servicios compartidos ni las bases de datos.
+MVC utiliza una única configuración de conexiones en `FunkoPop.Mvc/appsettings.json`:
+PostgreSQL y MongoDB apuntan a `funkoWeb`; Redis utiliza el prefijo `FunkoWeb:`.
+No hay bases separadas por entorno. El entorno de ASP.NET Core sigue controlando
+la presentación de errores y las opciones de seguridad de la plantilla.
+
+Las contraseñas de MVC se guardan fuera del repositorio mediante User Secrets
+(identificador `FunkoPopViews-Mvc-local`). Cada integrante debe configurar
+`Postgres:Password` y `MongoDb:Password` con sus valores locales antes de arrancar.
+Los perfiles locales actuales usan Development, donde ASP.NET Core carga esos
+secretos automáticamente. No guardes contraseñas en los JSON ni las publiques.
+
+No se ejecutan `InitializeDatabaseAsync` ni `InitializeStorage`: MVC usa las bases
+existentes sin recrearlas. La migración local a `funkoWeb` conserva los datos de
+`funkoapi`; en MongoDB se mantiene la base original como respaldo. `funkos_dev`
+y las bases ajenas a este proyecto no se han modificado.
+
+La API antigua (`funkoapi-api`) se ha detenido localmente y tiene el reinicio
+automático desactivado. No hace falta para MVC ni Razor Pages y no debe arrancarse
+con su inicialización destructiva contra las bases de esta web.
 
 ## Servicios de datos con Docker
 

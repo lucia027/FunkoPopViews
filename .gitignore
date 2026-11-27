@@ -17,3 +17,6 @@ AGENTS.local.md
 .env
 .env.*
 !.env.example
+
+# Imágenes generadas o subidas en la aplicación web
+/FunkoPop.Mvc/wwwroot/uploads/

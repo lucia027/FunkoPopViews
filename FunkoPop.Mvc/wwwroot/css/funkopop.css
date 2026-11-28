@@ -29,3 +29,7 @@ form.toolbar .input-wrap {
     min-height: 46px;
     padding-inline: 22px;
 }
+
+.detail-info .form-actions {
+    flex-wrap: wrap;
+}

@@ -9,12 +9,18 @@
         </div>
         <p style="margin-top:17px">Revisa sus datos antes de confirmar. Siempre puedes cancelar y dejarlo en tu colección.</p>
         <div class="product-info">
-            <img class="figure" src="@Model.Imagen" alt="@Model.Nombre"/>
+            <div class="figure default">
+                <img class="default-asset"
+                     src="@(string.IsNullOrEmpty(Model.Imagen)
+                                ? Url.Content("~/imagenes/funko-sin-foto.png")
+                                : Url.Content("~/" + Model.Imagen.TrimStart('/')))"
+                     alt="@Model.Nombre" />
+            </div>
             <div>
                 <span class="product-title">@Model.Nombre</span>
                 <span class="price">@Model.Precio</span>
-                <p class="product-meta">@Model.Categoria</p>
-                <p class="product-meta">@Model.Proveedor</p>
+                <p class="product-meta">@Model.Categoria.Nombre</p>
+                <p class="product-meta">@ViewData["ProveedorNombre"]</p>
                 <p class="product-meta">@Model.Stock unidades</p>
             </div>
         </div>

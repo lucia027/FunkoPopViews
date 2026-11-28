@@ -76,9 +76,18 @@ public class DatabaseInitializationExtensionsTests
         await app.InitializeDatabaseAsync();
 
         // Assert
-        (await contexto.Categorias.CountAsync()).Should().Be(3);
-        (await contexto.Categorias.AnyAsync(c => c.Nombre == "Antigua")).Should().BeFalse();
-        (await contexto.Funkos.CountAsync()).Should().Be(3);
+        await using var lectura = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(_container.GetConnectionString()).Options);
+        var categorias = await lectura.Categorias.AsNoTracking().ToListAsync();
+        categorias.Should().HaveCount(6);
+        categorias.Select(c => c.Nombre).Should().BeEquivalentTo(
+            "Marvel", "Star Wars", "Anime", "Sanrio", "Princesas", "Terror");
+        categorias.Should().NotContain(c => c.Nombre == "Antigua");
+        var funkos = await lectura.Funkos.AsNoTracking().ToListAsync();
+        funkos.Should().HaveCount(22);
+        funkos.Select(f => f.Nombre).Should().OnlyHaveUniqueItems();
+        funkos.Count(f => f.Imagen.EndsWith("/default.png")).Should().Be(3);
+        funkos.Should().OnlyContain(f => proveedores.Select(p => p.Id).Contains(f.ProveedorId));
         repositorioMock.Verify(r => r.GetAll(), Times.Exactly(2));
         repositorioMock.Verify(r => r.Create(It.IsAny<Proveedor>()), Times.Never);
         mongoClientMock.Verify(c => c.DropDatabaseAsync("initialization_test", default), Times.Once);

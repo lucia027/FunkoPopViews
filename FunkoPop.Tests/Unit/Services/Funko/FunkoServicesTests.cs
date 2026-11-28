@@ -391,7 +391,6 @@ public class FunkoServicesTests
     [TestCase("proveedor")]
     [TestCase("categoria")]
     [TestCase("duplicado")]
-    [TestCase("sinImagen")]
     [TestCase("errorImagen")]
     public async Task Update_ValidacionFalla_NoIniciaTransaccionNiInvalidaCache(string fallo)
     {
@@ -404,7 +403,7 @@ public class FunkoServicesTests
         _proveedorMock.Setup(r => r.ExistsById(ProveedorId)).ReturnsAsync(fallo != "proveedor");
         _categoriaMock.Setup(r => r.ExistsById(CategoriaId)).ReturnsAsync(fallo != "categoria");
         _repositoryMock.Setup(r => r.ExitsName(dto.Nombre)).ReturnsAsync(fallo == "duplicado");
-        _storageMock.Setup(s => s.IsEmpty(archivo)).Returns(fallo == "sinImagen");
+        _storageMock.Setup(s => s.IsEmpty(archivo)).Returns(false);
         _storageMock.Setup(s => s.SaveFileAsync(archivo, "funkos")).ReturnsAsync(Result.Failure<string, DomainError>(StorageError.ErrorGuardando()));
         DomainError esperado = fallo switch
         {
@@ -412,7 +411,6 @@ public class FunkoServicesTests
             "proveedor" => ProveedorError.ProveedorBadRequest(ProveedorId),
             "categoria" => CategoriaError.CategoriaBadRequest(CategoriaId),
             "duplicado" => FunkoError.FunkoAlreadyExists(dto.Nombre),
-            "sinImagen" => new BadRequestError("No se ha mandado la imagen"),
             _ => StorageError.ErrorGuardando()
         };
 
@@ -422,46 +420,157 @@ public class FunkoServicesTests
         // Assert
         resultado.IsFailure.Should().BeTrue();
         resultado.Error.Should().Be(esperado);
+        _cacheMock.Verify(c => c.GetAsync<FunkoPop.Shared.Models.Funko>("funko:1", default), Times.Once);
         _repositoryMock.Verify(r => r.GetById(1), Times.Once);
+        _proveedorMock.Verify(r => r.ExistsById(ProveedorId), fallo == "inexistente" ? Times.Never() : Times.Once());
+        _categoriaMock.Verify(r => r.ExistsById(CategoriaId), fallo is "inexistente" or "proveedor" ? Times.Never() : Times.Once());
+        _repositoryMock.Verify(r => r.ExitsName(dto.Nombre), fallo is "duplicado" or "errorImagen" ? Times.Once() : Times.Never());
+        _storageMock.Verify(s => s.IsEmpty(archivo), fallo == "errorImagen" ? Times.Once() : Times.Never());
         _storageMock.Verify(s => s.SaveFileAsync(archivo, "funkos"), fallo == "errorImagen" ? Times.Once() : Times.Never());
+        _storageMock.Verify(s => s.DeleteFileAsync(It.IsAny<string>()), Times.Never);
+        _repositoryMock.Verify(r => r.Update(It.IsAny<FunkoPop.Shared.Models.Funko>()), Times.Never);
         _cacheMock.Verify(c => c.RemoveAsync(It.IsAny<string>(), default), Times.Never);
     }
 
-    [TestCase(false, false)]
-    [TestCase(false, true)]
-    [TestCase(true, false)]
-    [TestCase(true, true)]
-    public async Task Update_MismoNombreEImagenAusente_NoCompruebaDuplicadoNiGuardaArchivo(bool enCache, bool archivoVacio)
+    [TestCase(false, false, false)]
+    [TestCase(false, true, false)]
+    [TestCase(true, false, false)]
+    [TestCase(true, true, false)]
+    [TestCase(false, false, true)]
+    [TestCase(false, true, true)]
+    [TestCase(true, false, true)]
+    [TestCase(true, true, true)]
+    [Category("Unit")]
+    public async Task Update_MismoNombreSinImagenNueva_ConservaImagenYActualizaPrecio(
+        bool enCache, bool archivoVacio, bool imagenPredeterminada)
+    {
+        // Arrange
+        var fecha = DateTime.UtcNow;
+        var categoria = new Categoria("Marvel", false, fecha, fecha, CategoriaId);
+        var imagen = imagenPredeterminada ? "/uploads/funkos/default.png" : "anterior.png";
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 15m, 1, imagen, CategoriaId,
+            categoria, ObjectId.Parse(ProveedorId), false, fecha, fecha);
+        using var contenido = new MemoryStream();
+        IFormFile? archivo = archivoVacio ? new FormFile(contenido, 0, 0, "Imagen", "vacia.png") : null;
+        var dto = new UpdateFunkoDto { Nombre = funko.Nombre, Precio = 20m, Stock = funko.Stock,
+            Categoria = CategoriaId, Proveedor = ProveedorId, Imagen = archivo };
+        _cacheMock.Setup(c => c.GetAsync<FunkoPop.Shared.Models.Funko>("funko:1", default)).ReturnsAsync(enCache ? funko : null);
+        _repositoryMock.Setup(r => r.GetById(1)).ReturnsAsync(funko);
+        _proveedorMock.Setup(r => r.ExistsById(ProveedorId)).ReturnsAsync(true);
+        _categoriaMock.Setup(r => r.ExistsById(CategoriaId)).ReturnsAsync(true);
+        _repositoryMock.Setup(r => r.Update(It.IsAny<FunkoPop.Shared.Models.Funko>()))
+            .ReturnsAsync((FunkoPop.Shared.Models.Funko f) => f);
+
+        // Act
+        var resultado = await _service.Update(dto, 1);
+
+        // Assert
+        resultado.IsSuccess.Should().BeTrue();
+        resultado.Value.Id.Should().Be(funko.Id);
+        resultado.Value.Nombre.Should().Be(funko.Nombre);
+        resultado.Value.Precio.Should().Be(dto.Precio);
+        resultado.Value.Stock.Should().Be(funko.Stock);
+        resultado.Value.Imagen.Should().Be(imagen);
+        resultado.Value.Categoria.Id.Should().Be(CategoriaId);
+        resultado.Value.Proveedor.Should().Be(ProveedorId);
+        resultado.Value.CreatedAt.Should().Be(funko.CreatedAt);
+        _cacheMock.Verify(c => c.GetAsync<FunkoPop.Shared.Models.Funko>("funko:1", default), Times.Once);
+        _repositoryMock.Verify(r => r.GetById(1), enCache ? Times.Never() : Times.Once());
+        _proveedorMock.Verify(r => r.ExistsById(ProveedorId), Times.Once);
+        _categoriaMock.Verify(r => r.ExistsById(CategoriaId), Times.Once);
+        _repositoryMock.Verify(r => r.ExitsName(It.IsAny<string>()), Times.Never);
+        _repositoryMock.Verify(r => r.Update(It.Is<FunkoPop.Shared.Models.Funko>(f =>
+            f.Id == funko.Id && f.Nombre == funko.Nombre && f.Precio == dto.Precio
+            && f.Stock == funko.Stock && f.Imagen == imagen && f.CategoriaId == CategoriaId
+            && f.ProveedorId == funko.ProveedorId && f.CreatedAt == funko.CreatedAt
+            && f.IsDeleted == funko.IsDeleted)), Times.Once);
+        _storageMock.Verify(s => s.IsEmpty(dto.Imagen), Times.Once);
+        _storageMock.Verify(s => s.SaveFileAsync(It.IsAny<IFormFile>(), It.IsAny<string>()), Times.Never);
+        _storageMock.Verify(s => s.DeleteFileAsync(It.IsAny<string>()), Times.Never);
+        _cacheMock.Verify(c => c.RemoveAsync("funko:1", default), Times.Once);
+        _cacheMock.Verify(c => c.RemoveAsync("funko:Iron Man", default), Times.Once);
+        _emailQueue.Count.Should().Be(0);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    [Category("Unit")]
+    public async Task Update_SinImagenNuevaYRepositorioNoEncuentraFunko_DevuelveNotFoundSinInvalidarCache(bool archivoVacio)
     {
         // Arrange
         var fecha = DateTime.UtcNow;
         var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 15m, 1, "anterior.png", CategoriaId,
             null, ObjectId.Parse(ProveedorId), false, fecha, fecha);
-        var archivoMock = new Mock<IFormFile>();
-        archivoMock.Setup(f => f.Length).Returns(0);
-        var dto = new UpdateFunkoDto { Nombre = funko.Nombre, Categoria = CategoriaId, Proveedor = ProveedorId,
-            Imagen = archivoVacio ? archivoMock.Object : null };
-        _cacheMock.Setup(c => c.GetAsync<FunkoPop.Shared.Models.Funko>("funko:1", default)).ReturnsAsync(enCache ? funko : null);
+        using var contenido = new MemoryStream();
+        IFormFile? archivo = archivoVacio ? new FormFile(contenido, 0, 0, "Imagen", "vacia.png") : null;
+        var dto = new UpdateFunkoDto { Nombre = funko.Nombre, Precio = 20m, Stock = funko.Stock,
+            Categoria = CategoriaId, Proveedor = ProveedorId, Imagen = archivo };
         _repositoryMock.Setup(r => r.GetById(1)).ReturnsAsync(funko);
         _proveedorMock.Setup(r => r.ExistsById(ProveedorId)).ReturnsAsync(true);
         _categoriaMock.Setup(r => r.ExistsById(CategoriaId)).ReturnsAsync(true);
+        _repositoryMock.Setup(r => r.Update(It.IsAny<FunkoPop.Shared.Models.Funko>()))
+            .ReturnsAsync((FunkoPop.Shared.Models.Funko?)null);
 
         // Act
         var resultado = await _service.Update(dto, 1);
 
         // Assert
         resultado.IsFailure.Should().BeTrue();
-        resultado.Error.Should().Be(new BadRequestError("No se ha mandado la imagen"));
+        resultado.Error.Should().Be(FunkoError.FunkoNotFound(1));
         _cacheMock.Verify(c => c.GetAsync<FunkoPop.Shared.Models.Funko>("funko:1", default), Times.Once);
-        _repositoryMock.Verify(r => r.GetById(1), enCache ? Times.Never() : Times.Once());
+        _repositoryMock.Verify(r => r.GetById(1), Times.Once);
         _proveedorMock.Verify(r => r.ExistsById(ProveedorId), Times.Once);
         _categoriaMock.Verify(r => r.ExistsById(CategoriaId), Times.Once);
         _repositoryMock.Verify(r => r.ExitsName(It.IsAny<string>()), Times.Never);
-        _storageMock.Verify(s => s.IsEmpty(dto.Imagen), Times.Once);
+        _repositoryMock.Verify(r => r.Update(It.Is<FunkoPop.Shared.Models.Funko>(f =>
+            f.Id == 1 && f.Imagen == funko.Imagen && f.Precio == dto.Precio)), Times.Once);
+        _storageMock.Verify(s => s.IsEmpty(archivo), Times.Once);
         _storageMock.Verify(s => s.SaveFileAsync(It.IsAny<IFormFile>(), It.IsAny<string>()), Times.Never);
         _storageMock.Verify(s => s.DeleteFileAsync(It.IsAny<string>()), Times.Never);
         _cacheMock.Verify(c => c.RemoveAsync(It.IsAny<string>(), default), Times.Never);
         _emailQueue.Count.Should().Be(0);
+    }
+
+    [Test]
+    [Category("Unit")]
+    public async Task Update_NombreNuevoSinImagen_ConservaFotoYActualizaDatos()
+    {
+        // Arrange
+        var fecha = DateTime.UtcNow;
+        var categoria = new Categoria("Marvel", false, fecha, fecha, CategoriaId);
+        var funko = new FunkoPop.Shared.Models.Funko(1, "Iron Man", 15m, 1, "anterior.png", CategoriaId,
+            categoria, ObjectId.Parse(ProveedorId), false, fecha, fecha);
+        var dto = new UpdateFunkoDto { Nombre = "Iron Man actualizado", Precio = 25m, Stock = 5,
+            Categoria = CategoriaId, Proveedor = ProveedorId };
+        _repositoryMock.Setup(r => r.GetById(1)).ReturnsAsync(funko);
+        _proveedorMock.Setup(r => r.ExistsById(ProveedorId)).ReturnsAsync(true);
+        _categoriaMock.Setup(r => r.ExistsById(CategoriaId)).ReturnsAsync(true);
+        _repositoryMock.Setup(r => r.ExitsName(dto.Nombre)).ReturnsAsync(false);
+        _repositoryMock.Setup(r => r.Update(It.IsAny<FunkoPop.Shared.Models.Funko>()))
+            .ReturnsAsync((FunkoPop.Shared.Models.Funko f) => f);
+
+        // Act
+        var resultado = await _service.Update(dto, 1);
+
+        // Assert
+        resultado.IsSuccess.Should().BeTrue();
+        resultado.Value.Nombre.Should().Be(dto.Nombre);
+        resultado.Value.Precio.Should().Be(dto.Precio);
+        resultado.Value.Stock.Should().Be(dto.Stock);
+        resultado.Value.Imagen.Should().Be(funko.Imagen);
+        _cacheMock.Verify(c => c.GetAsync<FunkoPop.Shared.Models.Funko>("funko:1", default), Times.Once);
+        _repositoryMock.Verify(r => r.GetById(1), Times.Once);
+        _proveedorMock.Verify(r => r.ExistsById(ProveedorId), Times.Once);
+        _categoriaMock.Verify(r => r.ExistsById(CategoriaId), Times.Once);
+        _repositoryMock.Verify(r => r.ExitsName(dto.Nombre), Times.Once);
+        _repositoryMock.Verify(r => r.Update(It.Is<FunkoPop.Shared.Models.Funko>(f => f.Id == 1
+            && f.Nombre == dto.Nombre && f.Precio == dto.Precio && f.Stock == dto.Stock
+            && f.Imagen == funko.Imagen && f.CategoriaId == CategoriaId && f.ProveedorId == funko.ProveedorId)), Times.Once);
+        _storageMock.Verify(s => s.IsEmpty(null), Times.Once);
+        _storageMock.Verify(s => s.SaveFileAsync(It.IsAny<IFormFile>(), It.IsAny<string>()), Times.Never);
+        _storageMock.Verify(s => s.DeleteFileAsync(It.IsAny<string>()), Times.Never);
+        _cacheMock.Verify(c => c.RemoveAsync("funko:1", default), Times.Once);
+        _cacheMock.Verify(c => c.RemoveAsync("funko:Iron Man", default), Times.Once);
     }
 
     [Test]

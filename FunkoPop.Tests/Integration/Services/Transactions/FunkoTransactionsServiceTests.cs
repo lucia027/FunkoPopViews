@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using Moq;
@@ -262,9 +263,89 @@ public class FunkoTransactionsServiceTests
             resultado.Value.Imagen.Should().Be("nueva.png");
         }
         else resultado.Error.Should().BeOfType<BusinessRuleError>();
+        await using var lectura = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(_container.GetConnectionString()).Options);
+        var persistido = await lectura.Funkos.AsNoTracking().SingleAsync();
+        persistido.Nombre.Should().Be(funko.Nombre);
+        persistido.Precio.Should().Be(falla ? funko.Precio : dto.Precio);
+        persistido.Stock.Should().Be(falla ? funko.Stock : dto.Stock);
+        persistido.Imagen.Should().Be(falla ? funko.Imagen : "nueva.png");
+        persistido.CategoriaId.Should().Be(categoria.Id);
+        persistido.ProveedorId.Should().Be(proveedorId);
+        _cacheMock.Verify(c => c.GetAsync<FunkoModel>("funko:1", default), Times.Once);
         repositoryMock.Verify(r => r.GetById(1), enCache ? Times.Never() : Times.Once());
+        categoriaMock.Verify(r => r.ExistsById(categoria.Id), Times.Once);
+        proveedorMock.Verify(r => r.ExistsById(proveedorId.ToString()), Times.Once);
         repositoryMock.Verify(r => r.ExitsName(dto.Nombre), falla ? Times.Once() : Times.Never());
+        repositoryMock.Verify(r => r.Update(It.IsAny<FunkoModel>()), Times.Never);
+        _storageMock.Verify(s => s.IsEmpty(archivo), Times.Once);
         _storageMock.Verify(s => s.SaveFileAsync(archivo, "funkos"), Times.Once);
+        _storageMock.Verify(s => s.DeleteFileAsync("anterior.png"), falla ? Times.Never() : Times.Once());
+        _storageMock.Verify(s => s.DeleteFileAsync("nueva.png"), falla ? Times.Once() : Times.Never());
         _cacheMock.Verify(c => c.RemoveAsync("funko:1", default), falla ? Times.Never() : Times.Once());
+        _cacheMock.Verify(c => c.RemoveAsync("funko:Iron Man", default), falla ? Times.Never() : Times.Once());
+    }
+
+    [TestCase(false, "anterior.png")]
+    [TestCase(true, "anterior.png")]
+    [TestCase(false, "/uploads/funkos/default.png")]
+    [TestCase(true, "/uploads/funkos/default.png")]
+    public async Task Update_ServicioSinImagenNueva_PersistePrecioYConservaRestoDeDatos(bool archivoVacio, string imagen)
+    {
+        // Arrange
+        var fecha = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var categoria = new Categoria("Marvel", false, fecha, fecha, "categoria01");
+        var proveedorId = ObjectId.Parse("000000000000000000000001");
+        var funko = new FunkoModel(1, "Iron Man", 15m, 1, imagen, categoria.Id, categoria,
+            proveedorId, false, fecha, fecha);
+        await _context.AddRangeAsync(categoria, funko);
+        await _context.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+        var repository = new FunkoRepository(_context, NullLogger<FunkoRepository>.Instance);
+        var categoriaMock = new Mock<ICategoriaRepository>();
+        var proveedorMock = new Mock<IProveedorRepository>();
+        categoriaMock.Setup(r => r.ExistsById(categoria.Id)).ReturnsAsync(true);
+        proveedorMock.Setup(r => r.ExistsById(proveedorId.ToString())).ReturnsAsync(true);
+        using var contenido = new MemoryStream();
+        IFormFile? archivo = archivoVacio ? new FormFile(contenido, 0, 0, "Imagen", "vacia.png") : null;
+        _storageMock.Setup(s => s.IsEmpty(archivo)).Returns(true);
+        var emailQueue = new EmailQueueService();
+        var service = new FunkoServices(repository, categoriaMock.Object, proveedorMock.Object,
+            _cacheMock.Object, Options.Create(new CacheOptions()), _storageMock.Object,
+            Options.Create(new StorageSettings()), _transactions, new Mock<IHubContext<FunkoHub>>().Object,
+            emailQueue, NullLogger<FunkoServices>.Instance);
+        var dto = new UpdateFunkoDto { Nombre = funko.Nombre, Precio = 20m, Stock = funko.Stock,
+            Categoria = categoria.Id, Proveedor = proveedorId.ToString(), Imagen = archivo };
+
+        // Act
+        var resultado = await service.Update(dto, funko.Id);
+
+        // Assert
+        resultado.IsSuccess.Should().BeTrue();
+        resultado.Value.Imagen.Should().Be(imagen);
+        resultado.Value.Precio.Should().Be(dto.Precio);
+        resultado.Value.Categoria.Id.Should().Be(categoria.Id);
+        await using var lectura = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(_container.GetConnectionString()).Options);
+        var persistido = await lectura.Funkos.AsNoTracking().SingleAsync();
+        persistido.Id.Should().Be(funko.Id);
+        persistido.Nombre.Should().Be(funko.Nombre);
+        persistido.Precio.Should().Be(dto.Precio);
+        persistido.Stock.Should().Be(funko.Stock);
+        persistido.Imagen.Should().Be(imagen);
+        persistido.CategoriaId.Should().Be(categoria.Id);
+        persistido.ProveedorId.Should().Be(proveedorId);
+        persistido.CreatedAt.Should().Be(funko.CreatedAt);
+        persistido.UpdatedAt.Should().BeAfter(funko.UpdatedAt);
+        persistido.IsDeleted.Should().BeFalse();
+        categoriaMock.Verify(r => r.ExistsById(categoria.Id), Times.Once);
+        proveedorMock.Verify(r => r.ExistsById(proveedorId.ToString()), Times.Once);
+        _cacheMock.Verify(c => c.GetAsync<FunkoModel>("funko:1", default), Times.Once);
+        _cacheMock.Verify(c => c.RemoveAsync("funko:1", default), Times.Once);
+        _cacheMock.Verify(c => c.RemoveAsync("funko:Iron Man", default), Times.Once);
+        _storageMock.Verify(s => s.IsEmpty(archivo), Times.Once);
+        _storageMock.Verify(s => s.SaveFileAsync(It.IsAny<IFormFile>(), It.IsAny<string>()), Times.Never);
+        _storageMock.Verify(s => s.DeleteFileAsync(It.IsAny<string>()), Times.Never);
+        emailQueue.Count.Should().Be(0);
     }
 }

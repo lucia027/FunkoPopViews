@@ -16,6 +16,11 @@
         <h2>Los detalles de tu Funko</h2>
         <p class="panel-description">Los campos con un asterisco son obligatorios.</p>
         
+        @if (TempData["Error"] is string error)
+        {
+            <div class="notice danger" role="alert">@error</div>
+        }
+
         <form asp-action="Create" method="post" enctype="multipart/form-data" data-testid="create-funko-form">
             <!-- Resumen de validaciones globales opcional -->
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -33,7 +38,7 @@
 
                 <select asp-for="Funko.Categoria"
                         asp-items="@(new SelectList(Model.Categorias,
-                                       nameof(CategoriaDto.Nombre),
+                                       nameof(CategoriaDto.Id),
                                        nameof(CategoriaDto.Nombre)))">
 
                     <option value="" disabled>
@@ -53,7 +58,7 @@
 
                 <select asp-for="Funko.Proveedor"
                         asp-items="@(new SelectList(Model.Proveedores,
-                                       nameof(ProveedorDto.Nombre),
+                                       nameof(ProveedorDto.Id),
                                        nameof(ProveedorDto.Nombre)))">
 
                     <option value="" disabled>
@@ -67,7 +72,7 @@
             
             <div class="field">
                 <label asp-for="Funko.Precio">Precio (€) <span class="required">*</span></label>
-                <input asp-for="Funko.Precio" type="text" inputmode="decimal" placeholder="16,95" />
+                <input asp-for="Funko.Precio" type="text" inputmode="decimal" placeholder="16,95" data-val="false" />
                 <small>Entre 0,01 € y 999.999,99 €.</small>
                 <span asp-validation-for="Funko.Precio" class="text-danger"></span>
             </div>
@@ -85,14 +90,15 @@
             
             <div class="file-field">
                 <label asp-for="Funko.Imagen">Archivo de imagen (opcional)</label>
-                <input asp-for="Funko.Imagen" type="file" />
+                <input asp-for="Funko.Imagen" type="file" id="image"
+                       accept="image/jpeg,image/png,image/webp" />
                 <small>JPG, PNG o WebP · Hasta 4 MB en este boceto.</small>
-                <span>Sin foto seleccionada</span>
+                <span id="image-name">Sin foto seleccionada</span>
                 <span asp-validation-for="Funko.Imagen" class="text-danger"></span>
             </div>
             
             <div style="display:flex;gap:18px;margin-top:10px">
-                <button type="button" class="text-button">Quitar selección</button>
+                <button type="button" class="text-button" id="remove-image">Quitar selección</button>
             </div>
             
             <div class="form-actions">
@@ -110,9 +116,7 @@
             <div>
                 <div class="figure default" role="img" aria-label="Imagen por defecto de FunkoPop">
 
-                    <img class="figure" src="@(Model.Funko.Imagen != null
-                                                ? Model.Funko.Imagen
-                                                : Url.Content("~/imagenes/funko-sin-foto.png"))"
+                    <img id="preview-image" class="default-asset" src="@Url.Content("~/imagenes/funko-sin-foto.png")"
                          alt="@(Model.Funko.Nombre ?? "Tu nuevo Funko")"/>
                 </div>
             </div>
@@ -123,10 +127,63 @@
             <div class="preview-price">@Model.Funko.Stock unidades</div>
             <div style="margin-top:16px"><span class="badge blue">Funko Pop!</span></div>
         </div>
-        <p class="tip">Los nombres y los identificadores de categorías y proveedores son ejemplos del boceto. La previsualización es estática; no cambia mientras escribes.</p>
+        <p class="tip">La imagen es opcional. Al seleccionar una foto, la previsualización muestra cómo quedará el Funko antes de guardarlo.</p>
     </aside>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial"/>
+
+    <script>
+        const imageInput = document.getElementById("image");
+        const previewImage = document.getElementById("preview-image");
+        const imageName = document.getElementById("image-name");
+        const removeButton = document.getElementById("remove-image");
+
+        // Guardamos la imagen por defecto.
+        const originalImage = previewImage.src;
+
+        // Cuando seleccionamos una imagen nueva.
+        imageInput.addEventListener("change", function () {
+            const file = this.files[0];
+
+            if (!file) return;
+
+            // Comprobamos el formato.
+            const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+            if (!allowedTypes.includes(file.type)) {
+                alert("Selecciona una imagen JPG, PNG o WebP.");
+                this.value = "";
+                previewImage.src = originalImage;
+                imageName.textContent = "Sin foto seleccionada";
+                return;
+            }
+
+            if (file.size > 4 * 1024 * 1024) {
+                alert("La imagen no puede superar los 4 MB.");
+                this.value = "";
+                previewImage.src = originalImage;
+                imageName.textContent = "Sin foto seleccionada";
+                return;
+            }
+
+            // Mostramos la nueva imagen.
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                previewImage.src = e.target.result;
+            };
+
+            reader.readAsDataURL(file);
+
+            imageName.textContent = file.name;
+        });
+
+        // Recuperamos la imagen por defecto.
+        removeButton.addEventListener("click", function () {
+            imageInput.value = "";
+            previewImage.src = originalImage;
+            imageName.textContent = "Sin foto seleccionada";
+        });
+    </script>
 }

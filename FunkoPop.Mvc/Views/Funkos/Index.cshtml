@@ -3,6 +3,16 @@
     ViewData["Title"] = "Catálogo de Funkos";
 }
 
+@if (TempData["Success"] is string exito)
+{
+    <div class="notice" role="status">@exito</div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="notice danger" role="alert">@error</div>
+}
+
 <section class="hero">
     <div class="hero-copy">
         <span class="eyebrow">BIENVENIDA A TU PEQUEÑO RINCÓN</span>
@@ -54,7 +64,11 @@
                     <div class="product-info">
                         <a asp-controller="Funkos" asp-action="Details" asp-route-id="@funko.Id" tabindex="-1" aria-hidden="true">
                             <div class="figure default">
-                                <img class="default-asset" src="~/@funko.Imagen" alt="" />
+                                <img class="default-asset"
+                                     src="@(string.IsNullOrEmpty(funko.Imagen)
+                                                ? Url.Content("~/imagenes/funko-sin-foto.png")
+                                                : Url.Content("~/" + funko.Imagen.TrimStart('/')))"
+                                     alt="" />
                             </div>
                         </a>
                         <div>

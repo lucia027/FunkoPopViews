@@ -22,7 +22,7 @@ public record UpdateFunkoDto {
     [Range(0, int.MaxValue, ErrorMessage = "El stock debe ser 0 o mayor")]
     public int Stock { get; init; }
     
-    /// <summary>Archivo de reemplazo; aunque el tipo admite null, el servicio actual exige una imagen no vacía.</summary>
+    /// <summary>Imagen opcional de reemplazo; si no se aporta, se conserva la actual.</summary>
     public IFormFile? Imagen { get; init; }
 
     /// <summary>Identificador de la categoría que se asignará al funko.</summary>

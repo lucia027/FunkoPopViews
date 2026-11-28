@@ -132,8 +132,18 @@ simulados, invocar la acción y comprobar el `ViewResult` y su ViewModel.
 - NUnit y FluentAssertions, bloques AAA, `Verify` con `Times.Once` para consultas
   y `Times.Never` para las consultas que no deben realizarse.
 - No acceden a `funkoWeb`, Redis ni Docker y no necesitan arrancar la web.
-- No se añaden pruebas del CRUD, integración HTTP, renderizado de vistas ni E2E.
+- Las pruebas iniciales de listados no cubren integración HTTP, renderizado de vistas ni E2E.
   `AcercaDe.OnGet()` no tiene lógica que justifique una prueba unitaria.
+
+Como regresión de las correcciones de los formularios, `FunkosControllerTests`
+también comprueba la categoría precargada por ID, el proveedor y la imagen actual,
+los registros inexistentes y los avisos de éxito/error de crear y editar.
+Se utiliza `TempDataDictionary`, como en
+[`ProductosControllerTests.cs` de 03-ProductosFormularios](https://github.com/joseluisgs/DesarrolloWebEntornosServidor-03-2026-2027/blob/main/soluciones/03-ProductosFormularios/ProductosWeb.Test/Controllers/ProductosControllerTests.cs),
+solo para probar el comportamiento ya existente. No se añaden funcionalidades
+del bloque posterior de formularios a la aplicación. Estos tests invocan las
+acciones directamente: no prueban el model binding, el HTML de los desplegables,
+la aparición visual de los avisos ni el formato decimal en una petición HTTP.
 
 ```powershell
 dotnet test FunkoPop.Tests/FunkoPop.Tests.csproj --configuration Release --filter "FullyQualifiedName~FunkoPop.Tests.Unit.Controllers" --logger "trx;LogFileName=mvc-listados.trx"

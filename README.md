@@ -57,9 +57,10 @@ Las fotos de producto se han descargado del catálogo público de
 proyecto. Los derechos de las imágenes pertenecen a sus titulares. Para
 sustituir una foto, basta con reemplazar el archivo manteniendo el mismo nombre.
 
-**Atención:** la inicialización compartida heredada recrea las bases en
-Development y limpia `uploads`. Hay que revisar ese comportamiento antes de
-conectarla al nuevo arranque, especialmente si hay datos que conservar.
+**Atención:** MVC ejecuta la inicialización compartida de las bases en cada
+arranque en Development: borra y vuelve a sembrar PostgreSQL y MongoDB.
+Se pierden los registros añadidos y los cambios sobre los datos iniciales.
+No se ejecuta la limpieza de `uploads`; las imágenes existentes se conservan.
 
 ## Compilación
 
@@ -89,10 +90,11 @@ Las contraseñas de MVC se guardan fuera del repositorio mediante User Secrets
 Los perfiles locales actuales usan Development, donde ASP.NET Core carga esos
 secretos automáticamente. No guardes contraseñas en los JSON ni las publiques.
 
-No se ejecutan `InitializeDatabaseAsync` ni `InitializeStorage`: MVC usa las bases
-existentes sin recrearlas. La migración local a `funkoWeb` conserva los datos de
-`funkoapi`; en MongoDB se mantiene la base original como respaldo. `funkos_dev`
-y las bases ajenas a este proyecto no se han modificado.
+MVC registra los seeders y ejecuta `InitializeDatabaseAsync`: en Development
+recrea las bases configuradas (`funkoWeb`) con los datos iniciales. En otros
+entornos no las reinicia. No se ejecuta `InitializeStorage` ni se eliminan
+volúmenes de Docker. La migración local previa a `funkoWeb` conservó los datos de
+`funkoapi`; este arranque actúa sobre las bases configuradas para MVC.
 
 La API antigua (`funkoapi-api`) se ha detenido localmente y tiene el reinicio
 automático desactivado. No hace falta para MVC ni Razor Pages y no debe arrancarse

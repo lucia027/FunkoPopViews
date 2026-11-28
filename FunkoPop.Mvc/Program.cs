@@ -6,13 +6,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// Registrar la infraestructura y los servicios compartidos, sin inicializar ni borrar datos.
+// Registrar la infraestructura, los servicios compartidos y los datos iniciales.
 builder.Services
     .AddDatabases(builder.Configuration)
     .AddRepositories(builder.Configuration)
     .AddCache(builder.Configuration)
     .AddStorage(builder.Configuration)
-    .AddServices();
+    .AddServices()
+    .AddSeeders(builder.Configuration);
 
 // Dependencias que ya utiliza el servicio de Funkos.
 builder.Services.AddSignalR();
@@ -22,6 +23,9 @@ builder.Services.AddScoped<IEmailService, MemoryEmailService>();
 builder.Services.AddHostedService<EmailBackgroundWorker>();
 
 var app = builder.Build();
+
+// Solo en Development: recrear las bases con los datos iniciales en cada arranque.
+await app.InitializeDatabaseAsync();
 
 // Copiar las imágenes iniciales solo si faltan, sin vaciar ni sobrescribir uploads.
 var seedImagesPath = Path.Combine(AppContext.BaseDirectory, "SeedImages", "funkos");

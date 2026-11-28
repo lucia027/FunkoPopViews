@@ -20,7 +20,7 @@
                 <span class="product-title">@Model.Nombre</span>
                 <span class="price">@Model.Precio</span>
                 <p class="product-meta">@Model.Categoria.Nombre</p>
-                <p class="product-meta">@ViewData["ProveedorNombre"]</p>
+                <p class="product-meta">@(string.IsNullOrEmpty(Model.ProveedorNombre) ? "Proveedor no disponible" : Model.ProveedorNombre)</p>
                 <p class="product-meta">@Model.Stock unidades</p>
             </div>
         </div>

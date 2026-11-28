@@ -13,8 +13,9 @@ public static class FunkoMapper {
     /// Convierte <see cref="Funko" /> a su respectivo <see cref="FunkoDto" />
     /// </summary>
     /// <param name="funko">Entidad Funko a mapear.</param>
+    /// <param name="proveedorNombre">Nombre del proveedor asociado, si se conoce.</param>
     /// <returns>FunkoDto resultante.</returns>
-    public static FunkoDto ToDto(this Funko funko) {
+    public static FunkoDto ToDto(this Funko funko, string proveedorNombre = "") {
         return new FunkoDto(
             funko.Id,
             funko.Nombre,
@@ -23,6 +24,7 @@ public static class FunkoMapper {
             funko.Imagen,
             funko.Categoria?.ToDto() ?? new CategoriaDto(string.Empty, "", false, DateTime.UtcNow, DateTime.UtcNow),
             funko.ProveedorId.ToString() ?? "",
+            proveedorNombre,
             funko.IsDeleted,
             funko.CreatedAt,
             funko.UpdatedAt

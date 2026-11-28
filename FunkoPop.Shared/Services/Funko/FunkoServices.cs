@@ -106,7 +106,7 @@ public class FunkoServices(
             });
             logger.LogInformation("Email de notificación encolado para Funko {FunkoId}", result.Id);
             
-            return result.ToDto();
+            return await ToDtoConProveedor(result);
         } catch (Exception ex) {
             logger.LogError(ex, "Error al crear el Funko sin imagen '{Nombre}' en la base de datos", item.Nombre);
             return new ConflictError(ex.Message);
@@ -151,7 +151,7 @@ public class FunkoServices(
             });
             logger.LogInformation("Email de notificación encolado para Funko {FunkoId}", result.Id);
             
-            return result.ToDto();
+            return await ToDtoConProveedor(result);
         } catch (Exception ex) {
             logger.LogError(ex, "Error al crear el Funko con imagen '{Nombre}', ejecutando limpieza de archivo guardado", item.Nombre);
             var resultFile = await storage.DeleteFileAsync(file.Value);
@@ -172,7 +172,7 @@ public class FunkoServices(
             return FunkoError.FunkoNotFound(key);
         }
         
-        return funko.ToDto();
+        return await ToDtoConProveedor(funko);
     }
 
     /// <inheritdoc cref="IFunkoService.GetByName" />
@@ -188,7 +188,7 @@ public class FunkoServices(
             return FunkoError.FunkoNotFoundByName(name);
         }
         
-        return funko.ToDto();
+        return await ToDtoConProveedor(funko);
     }
 
     /// <inheritdoc cref="IFunkoService.SoftDelete" />
@@ -309,7 +309,7 @@ public class FunkoServices(
         await cache.RemoveAsync(_funkoKey + key);
         await cache.RemoveAsync(_funkoKey + oldFunko.Nombre);
         logger.LogInformation("Funko con ID {Key} actualizado exitosamente", key);
-        return result.Value.ToDto();
+        return await ToDtoConProveedor(result.Value);
     }
 
     /// <summary>
@@ -348,7 +348,19 @@ public class FunkoServices(
     public async Task<IEnumerable<FunkoDto>> GetAll() {
         logger.LogDebug("Obteniendo todos los Funkos registrados");
         var lista = await funkoRepository.GetAll();
-        return lista.Select(f => f.ToDto());
+        var proveedores = await proveedorRepository.GetAll() ?? Enumerable.Empty<Models.Proveedor>();
+        var nombresProveedor = proveedores.ToDictionary(p => p.Id.ToString(), p => p.Nombre);
+        return lista.Select(f => f.ToDto(nombresProveedor.GetValueOrDefault(f.ProveedorId.ToString(), string.Empty)));
+    }
+
+    /// <summary>
+    /// Convierte un Funko en DTO incluyendo el nombre del proveedor asociado.
+    /// </summary>
+    /// <param name="funko">Funko que se desea convertir.</param>
+    /// <returns>DTO con el nombre del proveedor o una cadena vacía si no existe.</returns>
+    private async Task<FunkoDto> ToDtoConProveedor(Models.Funko funko) {
+        var proveedor = await proveedorRepository.GetById(funko.ProveedorId.ToString());
+        return funko.ToDto(proveedor?.Nombre ?? string.Empty);
     }
     
     /// <summary>

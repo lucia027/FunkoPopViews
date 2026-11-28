@@ -12,6 +12,8 @@ namespace FunkoPop.Shared.Dto.Funko;
 /// <param name="Stock">Unidades disponibles.</param>
 /// <param name="Imagen">Referencia relativa al archivo de imagen.</param>
 /// <param name="Categoria">Datos de la categoría asociada.</param>
+/// <param name="Proveedor">Identificador del proveedor asociado.</param>
+/// <param name="ProveedorNombre">Nombre del proveedor asociado.</param>
 /// <param name="IsDeleted">Indica si se ha marcado como eliminado lógicamente.</param>
 /// <param name="CreatedAt">Fecha UTC de creación.</param>
 /// <param name="UpdatedAt">Fecha UTC de la última actualización.</param>
@@ -23,6 +25,7 @@ public record FunkoDto(
     string Imagen,
     CategoriaDto Categoria,
     string Proveedor,
+    string ProveedorNombre,
     bool IsDeleted,
     DateTime CreatedAt,
     DateTime UpdatedAt

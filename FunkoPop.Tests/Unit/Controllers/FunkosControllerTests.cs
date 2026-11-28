@@ -47,13 +47,13 @@ public class FunkosControllerTests {
         };
         _funkos = new List<FunkoDto> {
             new(1, "Iron Man", 14.99m, 10, "uploads/funkos/DefaultImage.png",
-                _categorias[0], "proveedor-1", false, fecha, fecha),
+                _categorias[0], "proveedor-1", "Funko Corp", false, fecha, fecha),
             new(2, "Darth Vader", 16.50m, 5, "uploads/funkos/DefaultImage.png",
-                _categorias[1], "proveedor-1", false, fecha, fecha),
+                _categorias[1], "proveedor-1", "Funko Corp", false, fecha, fecha),
             new(3, "Goku Super Saiyan", 15.00m, 8, "uploads/funkos/DefaultImage.png",
-                _categorias[2], "proveedor-1", false, fecha, fecha),
+                _categorias[2], "proveedor-1", "Funko Corp", false, fecha, fecha),
             new(4, "Iron Patriot", 17.00m, 4, "uploads/funkos/DefaultImage.png",
-                _categorias[0], "proveedor-1", false, fecha, fecha)
+                _categorias[0], "proveedor-1", "Funko Corp", false, fecha, fecha)
         };
         _proveedores = new List<ProveedorDto> {
             new("proveedor-1", "Funko Corp", false, fecha, fecha)
@@ -170,17 +170,13 @@ public class FunkosControllerTests {
         _categoriaServiceMock.Verify(s => s.GetAll(), Times.Once);
         _proveedorServiceMock.Verify(s => s.GetAll(), Times.Never);
     }
-    [TestCase(true)]
-    [TestCase(false)]
-    public async Task Details_Existente_MuestraNombreDelProveedorOIndicaQueNoEstaDisponible(bool existeProveedor) {
+    [Test]
+    public async Task Details_Existente_DevuelveElFunkoConElNombreDelProveedor() {
         // Arrange
         var funko = _funkos[0];
         var proveedor = _proveedores[0];
         _funkoServiceMock.Setup(s => s.GetById(funko.Id))
             .ReturnsAsync(Result.Success<FunkoDto, DomainError>(funko));
-        _proveedorServiceMock.Setup(s => s.GetById(funko.Proveedor)).ReturnsAsync(existeProveedor
-            ? Result.Success<ProveedorDto, DomainError>(proveedor)
-            : Result.Failure<ProveedorDto, DomainError>(ProveedorError.ProveedoraNotFound(funko.Proveedor)));
 
         // Act
         var resultado = await _controller.Details(funko.Id);
@@ -190,26 +186,22 @@ public class FunkosControllerTests {
         var modelo = vista.Model.Should().BeOfType<FunkoDto>().Subject;
         modelo.Should().BeSameAs(funko);
         modelo.Proveedor.Should().Be(proveedor.Id);
-        vista.ViewData["ProveedorNombre"].Should().Be(existeProveedor ? proveedor.Nombre : "Proveedor no disponible");
-        vista.ViewData["ProveedorNombre"].Should().NotBe(proveedor.Id);
+        modelo.ProveedorNombre.Should().Be(proveedor.Nombre);
+        modelo.ProveedorNombre.Should().NotBe(proveedor.Id);
         _funkoServiceMock.Verify(s => s.GetById(funko.Id), Times.Once);
-        _proveedorServiceMock.Verify(s => s.GetById(funko.Proveedor), Times.Once);
+        _proveedorServiceMock.Verify(s => s.GetById(It.IsAny<string>()), Times.Never);
         _categoriaServiceMock.Verify(s => s.GetAll(), Times.Never);
         _proveedorServiceMock.Verify(s => s.GetAll(), Times.Never);
         _tempDataProviderMock.Verify(p => p.LoadTempData(It.IsAny<HttpContext>()), Times.Never);
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public async Task Delete_Existente_MuestraNombreDelProveedorOIndicaQueNoEstaDisponible(bool existeProveedor) {
+    [Test]
+    public async Task Delete_Existente_DevuelveElFunkoConElNombreDelProveedor() {
         // Arrange
         var funko = _funkos[0];
         var proveedor = _proveedores[0];
         _funkoServiceMock.Setup(s => s.GetById(funko.Id))
             .ReturnsAsync(Result.Success<FunkoDto, DomainError>(funko));
-        _proveedorServiceMock.Setup(s => s.GetById(funko.Proveedor)).ReturnsAsync(existeProveedor
-            ? Result.Success<ProveedorDto, DomainError>(proveedor)
-            : Result.Failure<ProveedorDto, DomainError>(ProveedorError.ProveedoraNotFound(funko.Proveedor)));
 
         // Act
         var resultado = await _controller.Delete(funko.Id);
@@ -219,10 +211,10 @@ public class FunkosControllerTests {
         var modelo = vista.Model.Should().BeOfType<FunkoDto>().Subject;
         modelo.Should().BeSameAs(funko);
         modelo.Proveedor.Should().Be(proveedor.Id);
-        vista.ViewData["ProveedorNombre"].Should().Be(existeProveedor ? proveedor.Nombre : "Proveedor no disponible");
-        vista.ViewData["ProveedorNombre"].Should().NotBe(proveedor.Id);
+        modelo.ProveedorNombre.Should().Be(proveedor.Nombre);
+        modelo.ProveedorNombre.Should().NotBe(proveedor.Id);
         _funkoServiceMock.Verify(s => s.GetById(funko.Id), Times.Once);
-        _proveedorServiceMock.Verify(s => s.GetById(funko.Proveedor), Times.Once);
+        _proveedorServiceMock.Verify(s => s.GetById(It.IsAny<string>()), Times.Never);
         _categoriaServiceMock.Verify(s => s.GetAll(), Times.Never);
         _proveedorServiceMock.Verify(s => s.GetAll(), Times.Never);
         _funkoServiceMock.Verify(s => s.SoftDelete(It.IsAny<long>()), Times.Never);

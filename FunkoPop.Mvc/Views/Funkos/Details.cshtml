@@ -28,7 +28,7 @@
         <span class="stock">@Model.Stock unidades</span>
         <dl class="facts">
             <div><dt>Categoría</dt><dd>@Model.Categoria.Nombre</dd></div>
-            <div><dt>Proveedor</dt><dd>@ViewData["ProveedorNombre"]</dd></div>
+            <div><dt>Proveedor</dt><dd>@(string.IsNullOrEmpty(Model.ProveedorNombre) ? "Proveedor no disponible" : Model.ProveedorNombre)</dd></div>
         </dl>
         <div class="form-actions">
             <a class="button primary" asp-action="Edit" asp-route-id="@Model.Id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg>Editar Funko</a>

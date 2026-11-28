@@ -106,8 +106,6 @@ public class FunkosController : Controller
             TempData["Error"] = "Funko no encontrado";
             return RedirectToAction(nameof(Index));
         }
-        var proveedor = await _proveedorService.GetById(result.Value.Proveedor);
-        ViewData["ProveedorNombre"] = proveedor.IsSuccess ? proveedor.Value.Nombre : "Proveedor no disponible";
         return View(result.Value);
     }
     
@@ -125,8 +123,6 @@ public class FunkosController : Controller
             TempData["Error"] = "Funko no encontrado";
             return RedirectToAction(nameof(Index));
         }
-        var proveedor = await _proveedorService.GetById(result.Value.Proveedor);
-        ViewData["ProveedorNombre"] = proveedor.IsSuccess ? proveedor.Value.Nombre : "Proveedor no disponible";
         return View(result.Value);
     }
 

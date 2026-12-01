@@ -138,13 +138,12 @@ public class FileSystemStorageService : IStorageService {
     /// Crea un nombre combinando la fecha UTC, parte de un GUID y el nombre original
     /// con espacios y guiones sustituidos por guiones bajos. Conserva la extensión en minúsculas.
     /// </summary>
-    /// <param name="originalFilename">Nombre recibido del que se extraen la base y la extensión.</param>
+    /// <param name="originalFilename">Nombre recibido del que se extrae la extensión.</param>
     /// <returns>Un nombre generado para reducir las coincidencias entre archivos guardados.</returns>
     private static string GenerateUniqueFilename(string originalFilename) {
         var extension = Path.GetExtension(originalFilename).ToLowerInvariant();
         var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
         var uniqueId = Guid.NewGuid().ToString("N")[..8];
-        var sanitizedName = Path.GetFileNameWithoutExtension(originalFilename).Replace(" ", "_").Replace("-", "_");
-        return $"{timestamp}_{uniqueId}_{sanitizedName}{extension}";
+        return $"{timestamp}_{uniqueId}{extension}";
     }
 }

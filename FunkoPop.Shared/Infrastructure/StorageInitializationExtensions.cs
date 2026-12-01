@@ -1,6 +1,5 @@
 ﻿using FunkoPop.Shared.Config;
 using Path = System.IO.Path;
-using Serilog;
 
 namespace FunkoPop.Shared.Infrastructure;
 
@@ -10,89 +9,72 @@ namespace FunkoPop.Shared.Infrastructure;
 public static class StorageInitializationExtensions {
     
     /// <summary>
-    /// Prepara el directorio uploads: elimina sus archivos y subdirectorios si existe,
-    /// o lo crea si no existe.
+    /// Prepara el almacenamiento y copia las imágenes iniciales.
+    /// En Development reinicia el contenido; en otros entornos conserva los archivos existentes.
     /// </summary>
     /// <param name="app">Aplicación de la que se obtienen las rutas del entorno.</param>
     /// <param name="configuration">Configuración de la app.</param>
-   public static void InitializeStorage(this WebApplication app, IConfiguration configuration) {
-    var rootPath = app.Environment.WebRootPath ?? app.Environment.ContentRootPath;
-    var storagePath = Path.Combine(rootPath, "uploads");
-    var storageDirectory = new DirectoryInfo(storagePath);
-
-    try {
-        Log.Information("Preparando directorio de almacenamiento: {Path}", storagePath);
-        
-        // Si la carpeta uploads no existe, la creamos y añadimos un .gitkeep
-        if (!storageDirectory.Exists) {
-            Directory.CreateDirectory(storagePath);
-            
-            // Creamos un archivo .gitkeep vacío para que Git/Docker reconozcan la carpeta
-            var gitKeepPath = Path.Combine(storagePath, ".gitkeep");
-            File.WriteAllText(gitKeepPath, string.Empty);
-            
-            Log.Information("Se ha creado el directorio uploads y el archivo .gitkeep.");
-        } else {
-            // Si ya existe, limpiamos su contenido pero podemos conservar el .gitkeep si queremos
-            foreach (var file in storageDirectory.GetFiles()) {
-                if (file.Name != ".gitkeep") {
-                    file.Delete();
-                }
-            }
-            foreach (var dir in storageDirectory.GetDirectories()) dir.Delete(true);
-            Log.Information("Se ha limpiado el contenido del directorio (preservando .gitkeep si existía).");
-        }
-
-        var sourceSeedPath = Path.Combine(app.Environment.ContentRootPath, "SeedImages");
-        
+    public static void InitializeStorage(this WebApplication app, IConfiguration configuration) {
         var storageSettings = configuration
             .GetSection(StorageSettings.SectionName)
             .Get<StorageSettings>() ?? new StorageSettings();
 
-        // Las carpetas de destino se necesitan aunque no haya imágenes iniciales.
-        foreach (var (key, domainFolderName) in storageSettings.Folders) {
-            var targetDirectory = Path.Combine(storagePath, domainFolderName);
-            Directory.CreateDirectory(targetDirectory);
-            
-            var subGitKeep = Path.Combine(targetDirectory, ".gitkeep");
-            if (!File.Exists(subGitKeep)) {
-                File.WriteAllText(subGitKeep, string.Empty);
-            }
-
-            Log.Information("Carpeta creada/configurada -> {Nombre}: {Path}", key, targetDirectory);
-
-            var seedDirectory = Path.Combine(sourceSeedPath, domainFolderName);
-            if (Directory.Exists(seedDirectory)) {
-                CopyDirectoryContents(seedDirectory, targetDirectory);
-                Log.Information("Archivos iniciales copiados para {Nombre} desde {Source}", key, seedDirectory);
-            }
-        }
+        var rootPath = app.Environment.WebRootPath ?? app.Environment.ContentRootPath;
+        var uploadPath = string.IsNullOrWhiteSpace(storageSettings.UploadPath)
+            ? "uploads"
+            : storageSettings.UploadPath;
+        var storagePath = Path.Combine(rootPath, uploadPath);
+        var sourceSeedPath = Path.Combine(AppContext.BaseDirectory, "SeedImages");
 
         if (!Directory.Exists(sourceSeedPath)) {
-            Log.Warning("La carpeta SeedImages no existe en el contenedor, se omite el sembrado inicial.");
+            throw new DirectoryNotFoundException(
+                $"No se encontró la carpeta de imágenes iniciales: {sourceSeedPath}");
         }
-        
-    } catch (Exception e) {
-        Log.Error(e, "Ha ocurrido un error al preparar y sembrar el almacenamiento de imágenes.");
+
+        Directory.CreateDirectory(storagePath);
+
+        if (app.Environment.IsDevelopment()) {
+            app.Logger.LogInformation("Development: limpiando el almacenamiento de imágenes en {Path}", storagePath);
+
+            foreach (var file in Directory.GetFiles(storagePath)) {
+                File.Delete(file);
+            }
+
+            foreach (var directory in Directory.GetDirectories(storagePath)) {
+                Directory.Delete(directory, recursive: true);
+            }
+        }
+
+        foreach (var (key, domainFolderName) in storageSettings.Folders) {
+            var seedDirectory = Path.Combine(sourceSeedPath, domainFolderName);
+            if (!Directory.Exists(seedDirectory)) {
+                app.Logger.LogWarning("No existe la carpeta de imágenes iniciales para {Nombre}: {Path}", key, seedDirectory);
+                continue;
+            }
+
+            var targetDirectory = Path.Combine(storagePath, domainFolderName);
+            Directory.CreateDirectory(targetDirectory);
+            CopyMissingFiles(seedDirectory, targetDirectory);
+
+            app.Logger.LogInformation("Imágenes iniciales preparadas para {Nombre} en {Path}", key, targetDirectory);
+        }
     }
-}
 
     /// <summary>
-    /// Método auxiliar para copiar recursivamente archivos y subcarpetas.
+    /// Copia recursivamente solo los archivos que aún no existen en su carpeta de destino.
     /// </summary>
-    private static void CopyDirectoryContents(string sourceDir, string targetDir) {
-        foreach (var file in Directory.GetFiles(sourceDir)) {
-            
-            var fileName = Path.GetFileName(file);
-            var destFile = Path.Combine(targetDir, fileName);
-            File.Copy(file, destFile, overwrite: true);
+    private static void CopyMissingFiles(string sourceDir, string targetDir) {
+        foreach (var sourceFile in Directory.GetFiles(sourceDir)) {
+            var destinationFile = Path.Combine(targetDir, Path.GetFileName(sourceFile));
+            if (!File.Exists(destinationFile)) {
+                File.Copy(sourceFile, destinationFile);
+            }
         }
 
         foreach (var subDir in Directory.GetDirectories(sourceDir)) {
-            var dirName = Path.GetFileName(subDir);
-            var destSubDir = Path.Combine(targetDir, dirName);
+            var destSubDir = Path.Combine(targetDir, Path.GetFileName(subDir));
             Directory.CreateDirectory(destSubDir);
-            CopyDirectoryContents(subDir, destSubDir);
+            CopyMissingFiles(subDir, destSubDir);
         }
     }
 }

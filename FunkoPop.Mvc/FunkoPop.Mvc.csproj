@@ -14,6 +14,28 @@
     <ItemGroup>
       <_ContentIncludedByDefault Remove="Views\Home\Index.cshtml" />
       <_ContentIncludedByDefault Remove="Views\Home\Privacy.cshtml" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\20261130113419_5c9d8161_1280px_Provincias_de_España.svg.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\ariel.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\aurora.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\badtz-maru.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\bella.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\blancanieves.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\cenicienta.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\chucky.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\cinnamoroll.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\DefaultImage.jpg" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\DefaultImage.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\ghostface.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\gudetama.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\hello-kitty.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\jasmine.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\jason-voorhees.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\kuromi.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\leatherface.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\michael-myers.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\my-melody.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\pennywise.png" />
+      <_ContentIncludedByDefault Remove="wwwroot\uploads\funkos\pompompurin.png" />
     </ItemGroup>
 
     <ItemGroup>

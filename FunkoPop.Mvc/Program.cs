@@ -25,21 +25,9 @@ builder.Services.AddHostedService<EmailBackgroundWorker>();
 
 var app = builder.Build();
 
-// Solo en Development: recrear las bases con los datos iniciales en cada arranque.
-await app.InitializeDatabaseAsync();
+app.InitializeStorage(builder.Configuration);
 
-// Copiar las imágenes iniciales solo si faltan, sin vaciar ni sobrescribir uploads.
-var seedImagesPath = Path.Combine(AppContext.BaseDirectory, "SeedImages", "funkos");
-var funkoImagesPath = Path.Combine(app.Environment.WebRootPath, "uploads", "funkos");
-Directory.CreateDirectory(funkoImagesPath);
-if (Directory.Exists(seedImagesPath))
-{
-    foreach (var source in Directory.GetFiles(seedImagesPath))
-    {
-        var destination = Path.Combine(funkoImagesPath, Path.GetFileName(source));
-        if (!File.Exists(destination)) File.Copy(source, destination);
-    }
-}
+await app.InitializeDatabaseAsync();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

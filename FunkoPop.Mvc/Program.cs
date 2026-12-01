@@ -1,55 +1,100 @@
 using FunkoPop.Shared.Infrastructure;
 using FunkoPop.Shared.Services.Email;
+using Serilog;
 
-var builder = WebApplication.CreateBuilder(args);
+Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
-builder.Services.AddRazorPages();
+// Registrar también los errores que se produzcan antes de cargar la configuración.
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .WriteTo.Console(
+        outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}")
+    .CreateLogger();
 
-// Registrar la infraestructura, los servicios compartidos y los datos iniciales.
-builder.Services
-    .AddDatabases(builder.Configuration)
-    .AddRepositories(builder.Configuration)
-    .AddCache(builder.Configuration)
-    .AddStorage(builder.Configuration)
-    .AddServices()
-    .AddSeeders(builder.Configuration);
+try {
+    var builder = WebApplication.CreateBuilder(args);
 
-// Dependencias que ya utiliza el servicio de Funkos.
-builder.Services.AddSignalR();
-builder.Services.AddSingleton<EmailQueueService>();
-// Procesar el correo existente en modo simulado, sin envíos SMTP reales.
-builder.Services.AddScoped<IEmailService, MemoryEmailService>();
-builder.Services.AddHostedService<EmailBackgroundWorker>();
+    Log.Logger = new LoggerConfiguration()
+        .ReadFrom.Configuration(builder.Configuration)
+        .Enrich.FromLogContext()
+        .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName)
+        .CreateLogger();
 
-var app = builder.Build();
+    // Los ILogger<T> y las llamadas a Log escriben mediante el mismo proveedor.
+    builder.Host.UseSerilog(Log.Logger);
 
-app.InitializeStorage(builder.Configuration);
+    Log.Information("Iniciando FunkoApp MVC");
 
-await app.InitializeDatabaseAsync();
+    // Evitar que Development limpie los volúmenes del grupo de producción.
+    var deploymentProject = builder.Configuration["Deployment:ProjectName"];
+    if (!string.IsNullOrEmpty(deploymentProject)
+        && !(deploymentProject == "funkoapp-des" && builder.Environment.IsDevelopment())
+        && !(deploymentProject == "funkoapp-prod" && builder.Environment.IsProduction())) {
+        throw new InvalidOperationException(
+            "Configuración incompatible: usa funkoapp-des con Development o funkoapp-prod con Production.");
+    }
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
+    builder.Services.AddControllersWithViews();
+    builder.Services.AddRazorPages();
+
+    // Registrar la infraestructura, los servicios compartidos y los datos iniciales.
+    builder.Services
+        .AddDatabases(builder.Configuration)
+        .AddRepositories(builder.Configuration)
+        .AddCache(builder.Configuration)
+        .AddStorage(builder.Configuration)
+        .AddServices()
+        .AddSeeders(builder.Configuration);
+
+    // Dependencias que ya utiliza el servicio de Funkos.
+    builder.Services.AddSignalR();
+    builder.Services.AddSingleton<EmailQueueService>();
+    // Procesar el correo existente en modo simulado, sin envíos SMTP reales.
+    builder.Services.AddScoped<IEmailService, MemoryEmailService>();
+    builder.Services.AddHostedService<EmailBackgroundWorker>();
+
+    var app = builder.Build();
+
+    // La carga inicial de producción es una ejecución puntual, no el servidor web.
+    var initializeOnly = builder.Configuration.GetValue<bool>("Database:InitializeOnly");
+    if (initializeOnly && !app.Environment.IsProduction()) {
+        throw new InvalidOperationException("La carga inicial puntual requiere el entorno Production.");
+    }
+
+    app.InitializeStorage(builder.Configuration);
+    await app.InitializeDatabaseAsync();
+
+    if (initializeOnly) {
+        Log.Information("Carga inicial terminada. No se inicia el servidor web");
+        await app.DisposeAsync();
+        return;
+    }
+
+    if (!app.Environment.IsDevelopment()) {
+        app.UseExceptionHandler("/Error");
+        app.UseHsts();
+    }
+
+    app.UseSerilogRequestLogging();
+    app.UseHttpsRedirection();
+    // Publicar también las imágenes que se añadan a uploads durante la ejecución.
+    app.UseStaticFiles();
+    app.UseRouting();
+
+    app.MapStaticAssets();
+
+    app.MapControllerRoute(
+            name: "default",
+            pattern: "{controller=Funkos}/{action=Index}/{id?}")
+        .WithStaticAssets();
+    app.MapRazorPages()
+        .WithStaticAssets();
+
+    Log.Information("Configuración completada. Iniciando el servidor web");
+    app.Run();
+} catch (Exception ex) {
+    Log.Fatal(ex, "FunkoApp MVC ha terminado de forma inesperada");
+    throw;
+} finally {
+    Log.CloseAndFlush();
 }
-
-app.UseHttpsRedirection();
-// Publicar también las imágenes que se añadan a uploads durante la ejecución.
-app.UseStaticFiles();
-app.UseRouting();
-
-app.MapStaticAssets();
-
-app.MapControllerRoute(
-        name: "default",
-        pattern: "{controller=Funkos}/{action=Index}/{id?}")
-    .WithStaticAssets();
-app.MapRazorPages()
-    .WithStaticAssets();
-
-
-app.Run();

@@ -1,17 +1,18 @@
 # FunkoPopViews
 
 Proyecto de Entorno Servidor de 2.º de DAW: aplicación web de gestión de Funkos
-con **ASP.NET Core MVC**, **Razor Pages** y lógica compartida en **.NET 10**.
+con **ASP.NET Core MVC**, páginas Razor alojadas en el mismo proyecto y lógica
+compartida en **.NET 10**.
 
 ## Estado actual
 
 - Se ha retirado el proyecto de la API anterior.
-- MVC y Razor Pages referencian `FunkoPop.Shared`, sin pasar por una API REST.
+- `FunkoPop.Mvc` es el único ejecutable web y referencia `FunkoPop.Shared`, sin API REST intermedia.
 - Los listados utilizan `GetAll` y devuelven las colecciones completas.
 - Se mantienen los servicios de correo y el hub SignalR en la biblioteca compartida.
 - MVC registra la infraestructura compartida y muestra el catálogo con sus
   categorías en `/`. La búsqueda y el filtrado todavía están pendientes.
-- Razor Pages contiene la página independiente `/AcercaDe`.
+- MVC aloja también las páginas de `Pages/`, incluida `/AcercaDe`, en el mismo puerto.
 - El hub no está publicado y el correo de MVC se procesa en memoria, sin SMTP.
 - Se mantienen las pruebas unitarias y de integración de la lógica compartida.
 - Hay pruebas unitarias de los listados MVC de Funkos y categorías. No renderizan
@@ -22,12 +23,11 @@ con **ASP.NET Core MVC**, **Razor Pages** y lógica compartida en **.NET 10**.
 | Proyecto | Contenido |
 | --- | --- |
 | `FunkoPop.Mvc` | Controladores MVC, vistas Razor y recursos estáticos. |
-| `FunkoPop.RazorPages` | Páginas Razor, PageModels y recursos estáticos. |
 | `FunkoPop.Shared` | Dominio, DTOs, errores, mapeadores, servicios, repositorios, datos, caché, almacenamiento, correo, SignalR y configuración reutilizable. |
 | `FunkoPop.Tests` | Pruebas de la biblioteca compartida; no depende de un proyecto API. |
 
 La solución conserva el nombre `FunkoApi.slnx`. Los namespaces del código
-empiezan por `FunkoPop.Shared`, `FunkoPop.Mvc`, `FunkoPop.RazorPages` y
+empiezan por `FunkoPop.Shared`, `FunkoPop.Mvc` y
 `FunkoPop.Tests`.
 
 ## Lógica compartida
@@ -43,8 +43,9 @@ empiezan por `FunkoPop.Shared`, `FunkoPop.Mvc`, `FunkoPop.RazorPages` y
 Las imágenes originales están en `FunkoPop.Shared/SeedImages/funkos`.
 Se copian a la salida de compilación y publicación de los proyectos que
 referencian Shared. MVC copia las imágenes iniciales a `wwwroot/uploads/funkos`
-solo si faltan y publica esa carpeta con `UseStaticFiles`. No borra ni
-sobrescribe imágenes existentes.
+mediante `InitializeStorage` y publica esa carpeta con `UseStaticFiles`.
+En Production solo copia las imágenes que faltan, sin sobrescribir las existentes;
+en Development limpia primero el almacenamiento.
 
 El sembrado de `EfcSeeder` crea seis categorías (Marvel, Star Wars, Anime,
 Sanrio, Princesas y Terror) y 22 Funkos. Solo Iron Man, Darth Vader y Goku
@@ -60,7 +61,7 @@ sustituir una foto, basta con reemplazar el archivo manteniendo el mismo nombre.
 **Atención:** MVC ejecuta la inicialización compartida de las bases en cada
 arranque en Development: borra y vuelve a sembrar PostgreSQL y MongoDB.
 Se pierden los registros añadidos y los cambios sobre los datos iniciales.
-No se ejecuta la limpieza de `uploads`; las imágenes existentes se conservan.
+También se limpia `uploads` y se copian de nuevo las imágenes semilla en Development.
 
 ## Compilación
 
@@ -74,47 +75,65 @@ dotnet build FunkoApi.slnx --no-restore
 ## Aplicaciones web
 
 ```powershell
-dotnet run --project FunkoPop.RazorPages
-# O, para trabajar con MVC:
 dotnet run --project FunkoPop.Mvc
 ```
 
-MVC utiliza una única configuración de conexiones en `FunkoPop.Mvc/appsettings.json`:
-PostgreSQL y MongoDB apuntan a `funkoWeb`; Redis utiliza el prefijo `FunkoWeb:`.
-No hay bases separadas por entorno. El entorno de ASP.NET Core sigue controlando
-la presentación de errores y las opciones de seguridad de la plantilla.
+MVC conserva la configuración local en `FunkoPop.Mvc/appsettings.json`.
+En Docker, Compose pasa las conexiones internas y el entorno elegido en `.env`.
+Los grupos `funkoapp-des` y `funkoapp-prod` utilizan motores y volúmenes separados,
+aunque las bases se llamen `funkoWeb` en ambos. El entorno también controla
+la presentación de errores y la inicialización de datos e imágenes.
 
-Las contraseñas de MVC se guardan fuera del repositorio mediante User Secrets
-(identificador `FunkoPopViews-Mvc-local`). Cada integrante debe configurar
-`Postgres:Password` y `MongoDb:Password` con sus valores locales antes de arrancar.
-Los perfiles locales actuales usan Development, donde ASP.NET Core carga esos
-secretos automáticamente. No guardes contraseñas en los JSON ni las publiques.
+Los JSON conservan los valores ficticios locales de esta práctica. MVC también
+admite User Secrets (identificador `FunkoPopViews-Mvc-local`) en Development.
+Docker obtiene las contraseñas del `.env` de la raíz, que no se publica.
+No sustituyas esos valores ficticios por secretos reales en archivos versionados.
 
-MVC registra los seeders y ejecuta `InitializeDatabaseAsync`: en Development
-recrea las bases configuradas (`funkoWeb`) con los datos iniciales. En otros
-entornos no las reinicia. No se ejecuta `InitializeStorage` ni se eliminan
-volúmenes de Docker. La migración local previa a `funkoWeb` conservó los datos de
-`funkoapi`; este arranque actúa sobre las bases configuradas para MVC.
+MVC ejecuta `InitializeStorage` y `InitializeDatabaseAsync`: en Development
+limpia las imágenes y recrea las bases configuradas (`funkoWeb`) con las semillas.
+En Production, el arranque normal conserva las bases y no ejecuta sus seeders.
+La carga inicial de producción se solicita explícitamente mediante
+`Database__InitializeOnly=true` en un contenedor puntual, que termina sin servir
+la web. No se eliminan volúmenes de Docker.
 
 La API antigua (`funkoapi-api`) se ha detenido localmente y tiene el reinicio
 automático desactivado. No hace falta para MVC ni Razor Pages y no debe arrancarse
 con su inicialización destructiva contra las bases de esta web.
 
-## Servicios de datos con Docker
+## Docker: el mismo arranque para desarrollo y producción
 
-`compose.yaml` contiene únicamente PostgreSQL, MongoDB y Redis, con sus
-volúmenes y comprobaciones de disponibilidad. No construye ni arranca una
-aplicación web.
+Un único `compose.yaml` contiene MVC, PostgreSQL, MongoDB y Redis. Ambos modos
+usan el mismo `.env`. Si no existe, copia `.env.example` sin sobrescribir uno existente.
+
+Selecciona el modo cambiando **las dos líneas juntas** en `.env`:
+
+| Desarrollo | Producción |
+| --- | --- |
+| `COMPOSE_PROJECT_NAME=funkoapp-des` | `COMPOSE_PROJECT_NAME=funkoapp-prod` |
+| `ASPNETCORE_ENVIRONMENT=Development` | `ASPNETCORE_ENVIRONMENT=Production` |
+
+Desde la raíz, el comando de arranque es siempre:
 
 ```powershell
-docker compose up -d postgres mongodb redis
-docker compose ps
+docker compose up -d --build
 ```
 
-Consulta `.env.example` para las variables de infraestructura y configura las
-contraseñas localmente. No publiques el `.env` ni credenciales reales.
-Los `appsettings` y las conexiones de las aplicaciones web se prepararán
-por separado. No se han eliminado ni recreado los volúmenes existentes.
+Web: **http://localhost:5000**. Para consultar el estado y los mensajes:
+
+```powershell
+docker compose ps
+docker compose logs -f mvc
+```
+
+Para cambiar de modo: ejecuta `docker compose down` **antes de editar `.env`**,
+cambia las dos líneas y repite el comando de arranque. No uses `down -v`.
+Los dos modos usan los mismos puertos publicados y no se arrancan simultáneamente.
+
+En Development se reinician sus datos e imágenes; en Production se conservan.
+Solo una instalación nueva de Production necesita la carga inicial explícita:
+**la producción de este equipo ya está sembrada y no debe repetirse**.
+Consulta [la guía completa](Doc/DOCKER-PRODUCCION.md) para la primera instalación,
+los volúmenes existentes y la opción de ejecutar MVC local con las bases en Docker.
 
 ## Pruebas
 

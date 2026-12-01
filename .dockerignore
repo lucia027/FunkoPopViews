@@ -1,5 +1,9 @@
 ﻿**/.dockerignore
 **/.env
+**/.env.*
+**/wwwroot/uploads
+**/TestResults
+**/*.log
 **/.git
 **/.gitignore
 **/.project

@@ -44,6 +44,7 @@ public class EfcSeeder(
             logger.LogInformation("Datos de PostgreSQL sembrados correctamente.");
         } catch (Exception ex) {
             logger.LogWarning(ex, "Error al sembrar datos en PostgreSQL");
+            throw;
         }
     }
 

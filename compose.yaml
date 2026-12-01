@@ -1,19 +1,21 @@
-﻿services:
+name: ${COMPOSE_PROJECT_NAME:-funkoapp-des}
+
+services:
   postgres:
     image: postgres:17-alpine
-    container_name: funkoapi-postgres
+    container_name: ${COMPOSE_PROJECT_NAME:-funkoapp-des}-postgres
     env_file:
       - .env
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-admin}
       POSTGRES_DB: ${POSTGRES_DB:-funkoWeb}
-      POSTGRES_PASSWORD: ${Postgres__Password}
+      POSTGRES_PASSWORD: ${Postgres__Password:?Configura Postgres__Password en .env}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - ${COMPOSE_PROJECT_NAME:-funkoapp-des}-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-funkoapi}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-funkoWeb}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -24,19 +26,19 @@
 
   mongodb:
     image: mongo:7.0
-    container_name: funkoapi-mongodb
+    container_name: ${COMPOSE_PROJECT_NAME:-funkoapp-des}-mongodb
     env_file:
       - .env
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-admin}
-      MONGO_INITDB_ROOT_PASSWORD: ${MongoDb__Password}
+      MONGO_INITDB_ROOT_PASSWORD: ${MongoDb__Password:?Configura MongoDb__Password en .env}
       MONGO_INITDB_DATABASE: ${MONGO_DB:-funkoWeb}
     ports:
-      - "${MONGO_PORT:-27017}:27017"
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
     volumes:
-      - mongodb-data:/data/db
+      - ${COMPOSE_PROJECT_NAME:-funkoapp-des}-mongodb-data:/data/db
     healthcheck:
-      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/${MONGO_DB:-funkoapi} --quiet
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/${MONGO_DB:-funkoWeb} --quiet
       interval: 10s
       timeout: 5s
       retries: 5
@@ -47,16 +49,16 @@
 
   redis:
     image: redis:7-alpine
-    container_name: funkoapi-redis
+    container_name: ${COMPOSE_PROJECT_NAME:-funkoapp-des}-redis
     command: redis-server --appendonly yes
     env_file:
       - .env
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
-      - redis-data:/data
+      - ${COMPOSE_PROJECT_NAME:-funkoapp-des}-redis-data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "-p", "6379", "ping"]
       interval: 10s
@@ -67,36 +69,40 @@
     networks:
       - funkoapi-network
 
-  api:
-    image: funkoapi
+  mvc:
+    image: funkoapp-mvc:1.0
     build:
       context: .
-      dockerfile: FunkoApi.Back/Dockerfile
-    container_name: funkoapi-api
+      dockerfile: FunkoPop.Mvc/Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME:-funkoapp-des}-mvc
     ports:
-      - "5000:8080"
+      - "${MVC_BIND_ADDRESS:-127.0.0.1}:${MVC_PORT:-5000}:8080"
     env_file:
       - .env
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - DB_PROVIDER=postgres
-      - Api__Nombre=Funko EF Core API (Docker)
-      - Api__Mensaje=Desplegado en contenedor
-      - Jwt__Key=${Jwt__Key}
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Development}
+      - DOTNET_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Development}
+      - ASPNETCORE_URLS=http://+:8080
+      - Deployment__ProjectName=${COMPOSE_PROJECT_NAME:-funkoapp-des}
+      - Database__InitializeOnly=false
       - Postgres__Host=postgres
       - Postgres__Port=5432
-      - Postgres__Database=${POSTGRES_DB:-funkoapi}
+      - Postgres__Database=${POSTGRES_DB:-funkoWeb}
       - Postgres__User=${POSTGRES_USER:-admin}
-      - Postgres__Password=${Postgres__Password}
+      - Postgres__Password=${Postgres__Password:?Configura Postgres__Password en .env}
       - MongoDb__Host=mongodb
       - MongoDb__Port=27017
-      - MongoDb__Database=${MONGO_DB:-funkoapi}
+      - MongoDb__Database=${MONGO_DB:-funkoWeb}
       - MongoDb__User=${MONGO_ROOT_USER:-admin}
-      - MongoDb__Password=${MongoDb__Password}
+      - MongoDb__Password=${MongoDb__Password:?Configura MongoDb__Password en .env}
       - Redis__Host=redis
       - Redis__Port=6379
-      - Cache__RedisConfiguration=redis:6379
-      - Cache__RedisInstanceName="FunkoApi:"
+      - Redis__Password=
+      - "Redis__RedisInstanceName=FunkoWeb:"
+      - Storage__UploadPath=uploads
+      - Storage__Folders__Funkos=funkos
+    volumes:
+      - ${COMPOSE_PROJECT_NAME:-funkoapp-des}-uploads:/app/wwwroot/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -113,9 +119,26 @@ networks:
     driver: bridge
 
 volumes:
-  postgres-data:
-    driver: local
-  mongodb-data:
-    driver: local
-  redis-data:
-    driver: local
+  funkoapp-des-postgres-data:
+    name: ${DEV_POSTGRES_VOLUME:-funkoapp-des_postgres-data}
+    external: ${DEV_EXTERNAL_VOLUMES:-false}
+  funkoapp-des-mongodb-data:
+    name: ${DEV_MONGODB_VOLUME:-funkoapp-des_mongodb-data}
+    external: ${DEV_EXTERNAL_VOLUMES:-false}
+  funkoapp-des-redis-data:
+    name: ${DEV_REDIS_VOLUME:-funkoapp-des_redis-data}
+    external: ${DEV_EXTERNAL_VOLUMES:-false}
+  funkoapp-des-uploads:
+    name: funkoapp-des_uploads
+  funkoapp-prod-postgres-data:
+    name: ${PROD_POSTGRES_VOLUME:-funkoapp-prod_postgres-data}
+    external: ${PROD_EXTERNAL_VOLUMES:-false}
+  funkoapp-prod-mongodb-data:
+    name: ${PROD_MONGODB_VOLUME:-funkoapp-prod_mongodb-data}
+    external: ${PROD_EXTERNAL_VOLUMES:-false}
+  funkoapp-prod-redis-data:
+    name: ${PROD_REDIS_VOLUME:-funkoapp-prod_redis-data}
+    external: ${PROD_EXTERNAL_VOLUMES:-false}
+  funkoapp-prod-uploads:
+    name: ${PROD_UPLOADS_VOLUME:-funkoapp-prod_funko-uploads}
+    external: ${PROD_EXTERNAL_VOLUMES:-false}

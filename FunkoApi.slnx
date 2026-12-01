@@ -5,7 +5,6 @@
         <File Path="compose.yaml" />
     </Folder>
     <Project Path="FunkoPop.Mvc/FunkoPop.Mvc.csproj" />
-    <Project Path="FunkoPop.RazorPages/FunkoPop.RazorPages.csproj" />
     <Project Path="FunkoPop.Shared/FunkoPop.Shared.csproj" />
     <Project Path="FunkoPop.Tests/FunkoPop.Tests.csproj" />
 </Solution>

@@ -13,14 +13,13 @@
     <a class="skip" href="#main">Saltar al contenido</a>
     <header class="header">
         <div class="header-inner">
-            <!-- MVC es otra aplicación. Direcciones del perfil HTTP local. -->
-            <a class="brand" href="http://localhost:5009/Funkos" aria-label="FunkoPop, inicio">
+            <a class="brand" asp-controller="Funkos" asp-action="Index" aria-label="FunkoPop, inicio">
                 <img class="brand-logo" src="~/imagenes/logo-funkopop.png" alt="" width="58" height="58" />
                 <span>Funko<span class="brand-nook">Pop</span><small>tu colección de figuras</small></span>
             </a>
             <nav aria-label="Navegación principal">
-                <a href="http://localhost:5009/Funkos">Catálogo</a>
-                <a href="http://localhost:5009/Categorias">Categorías</a>
+                <a asp-controller="Funkos" asp-action="Index">Catálogo</a>
+                <a asp-controller="Categorias" asp-action="Index">Categorías</a>
                 <a asp-page="/AcercaDe">Acerca de</a>
             </nav>
         </div>

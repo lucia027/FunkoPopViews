@@ -5,6 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
 
 // Registrar la infraestructura, los servicios compartidos y los datos iniciales.
 builder.Services
@@ -58,6 +59,8 @@ app.MapStaticAssets();
 app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Funkos}/{action=Index}/{id?}")
+    .WithStaticAssets();
+app.MapRazorPages()
     .WithStaticAssets();
 
 

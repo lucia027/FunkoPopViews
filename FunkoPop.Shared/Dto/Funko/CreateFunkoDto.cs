@@ -18,8 +18,10 @@ public record CreateFunkoDto {
     [Range(0.01, 999999.99, ErrorMessage = "El precio debe estar entre 0,01 y 999.999,99")]
     public decimal Precio { get; init; }
 
+    
     /// <summary>Número de unidades disponibles al crear el funko.</summary>
-    [Range(1, int.MaxValue, ErrorMessage = "El stock debe ser mayor a 0")]
+    [Required(ErrorMessage = "El stock es obligatorio.")]    
+    [Range(1, int.MaxValue, ErrorMessage = "El stock debe ser un número entero mayor que 0")]
     public int Stock { get; init; }
     
     /// <summary>Archivo de imagen opcional; si no se aporta, el servicio utiliza la imagen predeterminada.</summary>

@@ -53,5 +53,23 @@
         return this.optional(element) || /^-?\d+$/.test(value);
     });
 
-    $.validator.unobtrusive.adapters.addBool("integer");
+    $(function () {
+        $("input[data-spanish-decimal='true']").each(function () {
+            $(this).rules("add", {
+                number: true,
+                messages: {
+                    number: "El precio debe usar formato español, por ejemplo 11,22."
+                }
+            });
+        });
+
+        $("input[data-client-integer='true']").each(function () {
+            $(this).rules("add", {
+                integer: true,
+                messages: {
+                    integer: "El stock debe ser un número entero."
+                }
+            });
+        });
+    });
 </script>

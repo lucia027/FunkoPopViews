@@ -19,7 +19,8 @@ public record UpdateFunkoDto {
     public decimal Precio { get; init; }
 
     /// <summary>Número de unidades que se almacenará tras la actualización.</summary>
-    [Range(0, int.MaxValue, ErrorMessage = "El stock debe ser 0 o mayor")]
+    [Required(ErrorMessage = "El stock es obligatorio.")]    
+    [Range(0, int.MaxValue, ErrorMessage = "El stock debe ser un número entero igual o mayor que 0")]
     public int Stock { get; init; }
     
     /// <summary>Imagen opcional de reemplazo; si no se aporta, se conserva la actual.</summary>

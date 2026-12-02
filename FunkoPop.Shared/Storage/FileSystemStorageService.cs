@@ -93,12 +93,19 @@ public class FileSystemStorageService : IStorageService {
     /// Devuelve sin cambios las rutas que Path.IsPathRooted reconoce como enraizadas.
     /// Para las demás, retira el prefijo de uploads si aparece y las combina con la raíz del almacenamiento.
     /// </remarks>
-    public string GetFullPath(string filename) {
-        if (Path.IsPathRooted(filename)) return filename;
-        var prefix = $"/{_uploadPath}/";
-        
-        if (filename.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) filename = filename[prefix.Length..];
-        return Path.Combine(_rootPath, filename);
+    public string GetFullPath(string filename)
+    {
+        filename = filename.Replace('\\', '/').TrimStart('/');
+
+        var prefix = $"{_uploadPath.Trim('/')}/";
+
+        if (filename.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            filename = filename[prefix.Length..];
+
+        var root = Path.GetFullPath(_rootPath);
+        var fullPath = Path.GetFullPath(Path.Combine(root, filename));
+
+        return fullPath;
     }
 
     /// <inheritdoc cref="IStorageService.GetRelativePath"/>

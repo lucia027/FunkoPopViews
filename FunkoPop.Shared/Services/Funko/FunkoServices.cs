@@ -258,7 +258,7 @@ public class FunkoServices(
         logger.LogInformation("Iniciando actualización para el Funko con ID {Key}", key);
         logger.LogInformation("DTO recibido: Proveedor='{Proveedor}' Categoria='{Categoria}' Imagen={HasImagen}",
             item.Proveedor, item.Categoria, item.Imagen is not null);
-       
+        
         var oldFunko = await cache.GetAsync<Models.Funko>( _funkoKey + key);
         if (oldFunko is null) {
             oldFunko = await funkoRepository.GetById(key);
@@ -283,7 +283,26 @@ public class FunkoServices(
             return FunkoError.FunkoAlreadyExists(item.Nombre);
         }
 
-        // Sin imagen nueva, solo se retira la actual si se solicita expresamente.
+        if (storage.IsEmpty(item.Imagen))
+        {
+            var resultNoImage = await UpdateNoImage(item, oldFunko);
+            if (resultNoImage.IsFailure) return resultNoImage.Error;
+            await cache.RemoveAsync(_funkoKey + key);
+            return resultNoImage.Value;
+        }
+        var resultWithImage = await UpdateWithImage(item, oldFunko);
+        if (resultWithImage.IsFailure) return resultWithImage.Error;
+        await cache.RemoveAsync(_funkoKey + key);
+        
+        logger.LogInformation("Funko con ID {Key} actualizado exitosamente", key);
+        return resultWithImage.Value;
+    }
+
+    /// <summary>
+    /// Actualiza los datos del Funko conservando su imagen actual.
+    /// </summary>
+    private async Task<Result<FunkoDto, DomainError>> UpdateNoImage(UpdateFunkoDto item, Models.Funko oldFunko)
+    {
         var updating = oldFunko with {
             Nombre = item.Nombre,
             Precio = item.Precio,
@@ -292,61 +311,39 @@ public class FunkoServices(
             ProveedorId = ObjectId.Parse(item.Proveedor),
             UpdatedAt = DateTime.UtcNow
         };
-
-        Result<Models.Funko, DomainError> result;
-
-        if (storage.IsEmpty(item.Imagen)) {
-            if (item.EliminarImagen) {
-                updating = updating with {
-                    Imagen = storage.GetRelativePath(_storageOptions.DefaultImage, _storageOptions.Folders["Funkos"])
-                };
-            }
-            result = await UpdateNoImage(updating);
-        } else {
-            result = await UpdateWithImage(item, updating, oldFunko.Imagen);
-        }
-
-        if (result.IsFailure) {
-            logger.LogWarning("Fallo en la actualización para el Funko ID {Key}", key);
-            return result.Error;
-        }
-
-        await cache.RemoveAsync(_funkoKey + key);
-        await cache.RemoveAsync(_funkoKey + oldFunko.Nombre);
-        logger.LogInformation("Funko con ID {Key} actualizado exitosamente", key);
-        return await ToDtoConProveedor(result.Value);
-    }
-
-    /// <summary>
-    /// Actualiza los datos del Funko conservando su imagen actual.
-    /// </summary>
-    private async Task<Result<Models.Funko, DomainError>> UpdateNoImage(Models.Funko updating) {
+        
         var updated = await funkoRepository.Update(updating);
 
         if (updated is null) {
             return FunkoError.FunkoNotFound(updating.Id);
         }
-
-        return updated;
+        return updated.ToDto();
     }
 
     /// <summary>
     /// Guarda una imagen nueva y actualiza el Funko mediante la transacción existente.
     /// </summary>
-    private async Task<Result<Models.Funko, DomainError>> UpdateWithImage(
-        UpdateFunkoDto item, Models.Funko updating, string oldImage) {
+    private async Task<Result<FunkoDto, DomainError>> UpdateWithImage(
+        UpdateFunkoDto item, Models.Funko oldFunko) {
+        
         var file = await storage.SaveFileAsync(item.Imagen!, _storageOptions.Folders["Funkos"]);
-
+        
         if (file.IsFailure) {
-            logger.LogWarning("Actualización fallida al guardar la nueva imagen para Funko ID {Key}", updating.Id);
+            logger.LogWarning("Actualización fallida al guardar la nueva imagen para Funko ID {Key}", oldFunko.Id);
             return file.Error;
         }
-
-        var updatingWithImage = updating with {
-            Imagen = file.Value
+        
+        var updating = oldFunko with {
+            Nombre = item.Nombre,
+            Precio = item.Precio,
+            Stock = item.Stock,
+            Imagen = file.Value,
+            CategoriaId = item.Categoria,
+            ProveedorId = ObjectId.Parse(item.Proveedor),
+            UpdatedAt = DateTime.UtcNow
         };
-
-        return await transactionsService.Update(updatingWithImage, file.Value, oldImage);
+        var result =  await transactionsService.Update(updating, file.Value, oldFunko.Imagen);
+        return result.IsFailure ? result.Error : result.Value.ToDto();
     }
 
     /// <inheritdoc cref="IFunkoService.GetAll" />

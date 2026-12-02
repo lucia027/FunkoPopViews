@@ -72,14 +72,18 @@
             
             <div class="field">
                 <label asp-for="Funko.Precio">Precio (€) <span class="required">*</span></label>
-                <input asp-for="Funko.Precio" type="text" inputmode="decimal" placeholder="16,95" data-val="false" />
+                <input asp-for="Funko.Precio" type="text" inputmode="decimal" placeholder="16,95" data-spanish-decimal="true" />
                 <small>Entre 0,01 € y 999.999,99 €.</small>
                 <span asp-validation-for="Funko.Precio" class="text-danger"></span>
             </div>
             
             <div class="field">
                 <label asp-for="Funko.Stock">Stock <span class="required">*</span></label>
-                <input asp-for="Funko.Stock" type="text" inputmode="numeric" placeholder="1" />
+                <input asp-for="Funko.Stock"
+                       type="text"
+                       inputmode="numeric"
+                       placeholder="1"
+                       data-val-integer="El stock debe ser un número entero." />
                 <small>Al crear, debe haber al menos 1 unidad.</small>
                 <span asp-validation-for="Funko.Stock" class="text-danger"></span>
             </div>

@@ -1,3 +1,57 @@
 ﻿<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+<script>
+    const spanishNumberPattern = /^-?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/;
+
+    function parseSpanishNumber(value) {
+        if (typeof value !== "string" || !spanishNumberPattern.test(value)) {
+            return NaN;
+        }
+
+        // Elimina separadores de miles y convierte la coma decimal al formato numérico de JavaScript.
+        return Number(value.replace(/\./g, "").replace(",", "."));
+    }
+
+    function parseValidationBound(value) {
+        const invariantNumber = Number(value);
+        return Number.isFinite(invariantNumber)
+            ? invariantNumber
+            : parseSpanishNumber(value);
+    }
+
+    const defaultNumberValidation = $.validator.methods.number;
+    const defaultRangeValidation = $.validator.methods.range;
+
+    // Apply Spanish number parsing only to marked price fields.
+    $.validator.methods.number = function (value, element) {
+        if (!element.hasAttribute("data-spanish-decimal")) {
+            return defaultNumberValidation.call(this, value, element);
+        }
+
+        return this.optional(element) || spanishNumberPattern.test(value);
+    };
+
+    // Preserve jQuery's standard range validation for all other fields.
+    $.validator.methods.range = function (value, element, parameters) {
+        if (!element.hasAttribute("data-spanish-decimal")) {
+            return defaultRangeValidation.call(this, value, element, parameters);
+        }
+
+        if (this.optional(element)) {
+            return true;
+        }
+
+        const number = parseSpanishNumber(value);
+        return Number.isFinite(number)
+            && number >= parseValidationBound(parameters[0])
+            && number <= parseValidationBound(parameters[1]);
+    };
+</script>
 <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    $.validator.addMethod("integer", function (value, element) {
+        return this.optional(element) || /^-?\d+$/.test(value);
+    });
+
+    $.validator.unobtrusive.adapters.addBool("integer");
+</script>

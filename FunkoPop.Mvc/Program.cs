@@ -1,5 +1,7 @@
+using System.Globalization;
 using FunkoPop.Shared.Infrastructure;
 using FunkoPop.Shared.Services.Email;
+using Microsoft.AspNetCore.Localization;
 using Serilog;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -36,6 +38,14 @@ try {
 
     builder.Services.AddControllersWithViews();
     builder.Services.AddRazorPages();
+
+    var spanishCulture = new CultureInfo("es-ES");
+    builder.Services.Configure<RequestLocalizationOptions>(options =>
+    {
+        options.DefaultRequestCulture = new RequestCulture(spanishCulture);
+        options.SupportedCultures = [spanishCulture];
+        options.SupportedUICultures = [spanishCulture];
+    });
 
     // Registrar la infraestructura, los servicios compartidos y los datos iniciales.
     builder.Services
@@ -75,6 +85,7 @@ try {
         app.UseHsts();
     }
 
+    app.UseRequestLocalization();
     app.UseSerilogRequestLogging();
     app.UseHttpsRedirection();
     // Publicar también las imágenes que se añadan a uploads durante la ejecución.

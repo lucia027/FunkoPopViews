@@ -15,7 +15,7 @@ public record CreateFunkoDto {
 
     /// <summary>Precio de venta, dentro del intervalo admitido por la validación.</summary>
     [Required(ErrorMessage = "El precio es obligatorio")]
-    [Range(0.01, 999999.99, ErrorMessage = "El precio debe estar entre 0.01 y 999999.99")]
+    [Range(0.01, 999999.99, ErrorMessage = "El precio debe estar entre 0,01 y 999.999,99")]
     public decimal Precio { get; init; }
 
     /// <summary>Número de unidades disponibles al crear el funko.</summary>

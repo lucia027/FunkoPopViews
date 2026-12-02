@@ -98,7 +98,7 @@
                        type="text"
                        inputmode="decimal"
                        placeholder="16,95"
-                       data-val="false" />
+                       data-spanish-decimal="true" />
 
                 <small>Entre 0,01 € y 999.999,99 €.</small>
 
@@ -114,7 +114,8 @@
                 <input asp-for="Funko.Stock"
                        type="text"
                        inputmode="numeric"
-                       placeholder="0" />
+                       placeholder="0"
+                       data-val-integer="El stock debe ser un número entero." />
 
                 <small>Puedes indicar 0 si no quedan existencias.</small>
 

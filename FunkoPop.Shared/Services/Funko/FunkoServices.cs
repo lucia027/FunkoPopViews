@@ -283,7 +283,7 @@ public class FunkoServices(
             return FunkoError.FunkoAlreadyExists(item.Nombre);
         }
 
-        // Si no llega una imagen nueva, conservar la que ya tiene el Funko.
+        // Sin imagen nueva, solo se retira la actual si se solicita expresamente.
         var updating = oldFunko with {
             Nombre = item.Nombre,
             Precio = item.Precio,
@@ -296,6 +296,11 @@ public class FunkoServices(
         Result<Models.Funko, DomainError> result;
 
         if (storage.IsEmpty(item.Imagen)) {
+            if (item.EliminarImagen) {
+                updating = updating with {
+                    Imagen = storage.GetRelativePath(_storageOptions.DefaultImage, _storageOptions.Folders["Funkos"])
+                };
+            }
             result = await UpdateNoImage(updating);
         } else {
             result = await UpdateWithImage(item, updating, oldFunko.Imagen);

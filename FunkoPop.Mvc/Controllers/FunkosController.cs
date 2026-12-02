@@ -227,6 +227,16 @@ public class FunkosController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(EditViewModel model)
     {
+        // La ruta original se recupera del servidor, también si se devuelve el formulario con errores.
+        var actual = await _funkoService.GetById(model.FunkoViejo);
+        if (actual.IsFailure)
+        {
+            TempData["Error"] = "Funko no encontrado";
+            return RedirectToAction(nameof(Index));
+        }
+
+        model.ImagenActual = actual.Value.Imagen;
+
         if (!ModelState.IsValid)
         {
             model.Categorias = (await _categoriaService.GetAll()).ToImmutableList();

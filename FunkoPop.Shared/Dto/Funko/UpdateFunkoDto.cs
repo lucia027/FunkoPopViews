@@ -26,6 +26,9 @@ public record UpdateFunkoDto {
     /// <summary>Imagen opcional de reemplazo; si no se aporta, se conserva la actual.</summary>
     public IFormFile? Imagen { get; init; }
 
+    /// <summary>Solicita sustituir la imagen actual por la predeterminada al guardar.</summary>
+    public bool EliminarImagen { get; init; }
+
     /// <summary>Identificador de la categoría que se asignará al funko.</summary>
     [Required(ErrorMessage = "La categoría es obligatoria")]
     public string Categoria { get; init; } = string.Empty;

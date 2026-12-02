@@ -157,6 +157,18 @@
                 </button>
             </div>
 
+            <div class="field full image-remove-field">
+                <label class="image-remove-option">
+                    <input asp-for="Funko.EliminarImagen" class="image-remove-input" aria-describedby="image-remove-hint" />
+                    <span class="image-remove-button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" /></svg>
+                        <span class="image-remove-label">Eliminar imagen actual</span>
+                        <span class="image-restore-label">Deshacer eliminación</span>
+                    </span>
+                </label>
+                <small id="image-remove-hint">Al guardar se usará la imagen por defecto. Si seleccionas una foto nueva, se usará esa foto.</small>
+            </div>
+
             <div class="form-actions">
                 <a class="button secondary"
                    asp-action="Details"
@@ -185,26 +197,28 @@
 
                     <img id="preview-image"
                          class="default-asset"
-                         src="@(string.IsNullOrEmpty(Model.ImagenActual)
-                                  ? Url.Content("~/imagenes/funko-sin-foto.png")
+                         data-default-src="@Url.Content("~/imagenes/funko-sin-foto.png")"
+                         data-original-src="@(string.IsNullOrEmpty(Model.ImagenActual)
+                                   ? Url.Content("~/imagenes/funko-sin-foto.png")
+                                    : Url.Content("~/" + Model.ImagenActual.TrimStart('/')))"
+                         src="@(Model.Funko.EliminarImagen || string.IsNullOrEmpty(Model.ImagenActual)
+                                   ? Url.Content("~/imagenes/funko-sin-foto.png")
                                    : Url.Content("~/" + Model.ImagenActual.TrimStart('/')))"
                          alt="@Model.Funko.Nombre" />
                 </div>
             </div>
 
-            <h3>@(Model.Funko.Nombre ?? "Sin nombre")</h3>
+            <h3 id="preview-name">@(string.IsNullOrWhiteSpace(Model.Funko.Nombre) ? "Sin nombre" : Model.Funko.Nombre)</h3>
 
-            <p>@(Model.Funko.Categoria ?? "Sin categoría")</p>
+            <p>Categoría: <span id="preview-category">@(Model.Categorias.FirstOrDefault(c => c.Id == Model.Funko.Categoria)?.Nombre ?? "Sin categoría")</span></p>
 
-            <p>@(Model.Funko.Proveedor ?? "Sin proveedor")</p>
+            <p>Proveedor: <span id="preview-supplier">@(Model.Proveedores.FirstOrDefault(p => p.Id == Model.Funko.Proveedor)?.Nombre ?? "Sin proveedor")</span></p>
 
-            <div class="preview-price">
-                @Model.Funko.Precio €
+            <div class="preview-price" id="preview-price">
+                @(Model.Funko.Precio > 0 ? Model.Funko.Precio.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("es-ES")) + " €" : "Sin precio")
             </div>
 
-            <div class="preview-price">
-                @Model.Funko.Stock unidades
-            </div>
+            <p>Stock: <span id="preview-stock">@(Model.Funko.Stock >= 0 ? Model.Funko.Stock + " unidades" : "Sin stock asignado")</span></p>
 
             <div style="margin-top:16px">
                 <span class="badge blue">Funko Pop!</span>
@@ -219,45 +233,67 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/funko-preview.js" asp-append-version="true"></script>
 
     <script>
         const imageInput = document.getElementById("image");
         const previewImage = document.getElementById("preview-image");
         const imageName = document.getElementById("image-name");
         const removeButton = document.getElementById("remove-image");
+        const deleteImageInput = document.getElementById("Funko_EliminarImagen");
 
         // Guardamos la imagen original.
-        const originalImage = previewImage.src;
+        const originalImage = previewImage.dataset.originalSrc;
+        const defaultImage = previewImage.dataset.defaultSrc;
+
+        function restorePreviewImage() {
+            previewImage.src = deleteImageInput.checked ? defaultImage : originalImage;
+            imageName.textContent = deleteImageInput.checked
+                ? "Se usará la imagen por defecto al guardar"
+                : "Sin nueva imagen seleccionada";
+        }
+
+        restorePreviewImage();
+
+        deleteImageInput.addEventListener("change", function () {
+            imageInput.value = "";
+            restorePreviewImage();
+        });
 
         // Cuando seleccionamos una imagen nueva.
         imageInput.addEventListener("change", function () {
             const file = this.files[0];
 
-            if (!file) return;
+            if (!file) {
+                restorePreviewImage();
+                return;
+            }
 
             // Comprobamos el formato.
             const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
             if (!allowedTypes.includes(file.type)) {
                 alert("Selecciona una imagen JPG, PNG o WebP.");
                 this.value = "";
-                previewImage.src = originalImage;
-                imageName.textContent = "Sin nueva imagen seleccionada";
+                restorePreviewImage();
                 return;
             }
 
             if (file.size > 4 * 1024 * 1024) {
                 alert("La imagen no puede superar los 4 MB.");
                 this.value = "";
-                previewImage.src = originalImage;
-                imageName.textContent = "Sin nueva imagen seleccionada";
+                restorePreviewImage();
                 return;
             }
 
             // Mostramos la nueva imagen.
+            deleteImageInput.checked = false;
             const reader = new FileReader();
 
             reader.onload = function (e) {
-                previewImage.src = e.target.result;
+                // Ignora lecturas pendientes si se ha quitado o cambiado la selección.
+                if (imageInput.files[0] === file && !deleteImageInput.checked) {
+                    previewImage.src = e.target.result;
+                }
             };
 
             reader.readAsDataURL(file);
@@ -268,8 +304,7 @@
         // Recuperamos la imagen original.
         removeButton.addEventListener("click", function () {
             imageInput.value = "";
-            previewImage.src = originalImage;
-            imageName.textContent = "Sin nueva imagen seleccionada";
+            restorePreviewImage();
         });
     </script>
 }

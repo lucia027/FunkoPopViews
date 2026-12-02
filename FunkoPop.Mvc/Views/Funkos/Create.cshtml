@@ -124,11 +124,11 @@
                          alt="@(Model.Funko.Nombre ?? "Tu nuevo Funko")"/>
                 </div>
             </div>
-            <h3>@(Model.Funko.Nombre ?? "No asigando")</h3>
-            <p>@(Model.Funko.Categoria ?? "No asignado")</p>
-            <p>@(Model.Funko.Proveedor ?? "No asignado")</p>
-            <div class="preview-price">@Model.Funko.Precio</div>
-            <div class="preview-price">@Model.Funko.Stock unidades</div>
+            <h3 id="preview-name">@(string.IsNullOrWhiteSpace(Model.Funko.Nombre) ? "Sin nombre" : Model.Funko.Nombre)</h3>
+            <p>Categoría: <span id="preview-category">@(Model.Categorias.FirstOrDefault(c => c.Id == Model.Funko.Categoria)?.Nombre ?? "Sin categoría")</span></p>
+            <p>Proveedor: <span id="preview-supplier">@(Model.Proveedores.FirstOrDefault(p => p.Id == Model.Funko.Proveedor)?.Nombre ?? "Sin proveedor")</span></p>
+            <div class="preview-price" id="preview-price">@(Model.Funko.Precio > 0 ? Model.Funko.Precio.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("es-ES")) + " €" : "Sin precio")</div>
+            <p>Stock: <span id="preview-stock">@(Model.Funko.Stock > 0 ? Model.Funko.Stock + " unidades" : "Sin stock asignado")</span></p>
             <div style="margin-top:16px"><span class="badge blue">Funko Pop!</span></div>
         </div>
         <p class="tip">La imagen es opcional. Al seleccionar una foto, la previsualización muestra cómo quedará el Funko antes de guardarlo.</p>
@@ -137,6 +137,7 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial"/>
+    <script src="~/js/funko-preview.js" asp-append-version="true"></script>
 
     <script>
         const imageInput = document.getElementById("image");

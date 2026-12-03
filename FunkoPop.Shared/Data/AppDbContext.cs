@@ -12,7 +12,7 @@ namespace FunkoPop.Shared.Data;
 /// Contexto de base de datos de Entity Framework Core.
 /// Gestiona las entidades de Funkos, categorías y proveedores.
 /// </summary>
-public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<AppUser, IdentityRole<long>, long>(options) {
+public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options) {
     /// <summary>Conjunto de funkos almacenados en la base de datos relacional.</summary>
     public DbSet<Funko> Funkos => Set<Funko>();
     /// <summary>Conjunto de categorías asociables a los funkos.</summary>

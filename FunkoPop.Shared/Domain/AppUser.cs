@@ -6,7 +6,7 @@ namespace FunkoPop.Shared.Domain;
 /// Usuario personalizado que hereda de IdentityUser.
 /// Los campos Nombre y Apellidos se usan en el JWT y en la API.
 /// </summary>
-public class AppUser : IdentityUser<long> {
+public class AppUser : IdentityUser<Guid> {
     /// <summary>Nombre del usuario utilizado en sus datos de perfil y en el JWT.</summary>
     public string Nombre { get; set; } = string.Empty;
 

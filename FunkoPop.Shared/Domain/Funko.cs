@@ -1,6 +1,7 @@
+using FunkoPop.Shared.Models;
 using MongoDB.Bson;
 
-namespace FunkoPop.Shared.Models;
+namespace FunkoPop.Shared.Domain;
 
 /// <summary>
 /// Modelo que representa un Funko en la base de datos,

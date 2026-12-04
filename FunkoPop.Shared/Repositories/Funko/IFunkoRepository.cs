@@ -6,20 +6,20 @@ namespace FunkoPop.Shared.Repositories.Funko;
 /// Interfaz que define las operaciones del repositorio de Funkos.
 /// Hereda las operaciones CRUD y añade consultas por nombre.
 /// </summary>
-public interface IFunkoRepository : ICrud<Models.Funko, long> {
+public interface IFunkoRepository : ICrud<Domain.Funko, long> {
     /// <summary>
     /// Obtiene un Funko por su nombre.
     /// </summary>
     /// <param name="name">Nombre del Funko que se desea buscar.</param>
     /// <returns>Funko encontrado o null si no existe.</returns>
-    Task<Models.Funko?> GetByName(string name);
+    Task<Domain.Funko?> GetByName(string name);
 
     /// <summary>
     /// Obtiene los funkos asociados a una categoría.
     /// </summary>
     /// <param name="key">Identificador de la categoría.</param>
     /// <returns>Funkos de la categoría o una colección vacía si no hay ninguno.</returns>
-    Task<IEnumerable<Models.Funko>> GetByCategoriaId(string key);
+    Task<IEnumerable<Domain.Funko>> GetByCategoriaId(string key);
 
     /// <summary>
     /// Comprueba si existe un Funko con el nombre indicado.

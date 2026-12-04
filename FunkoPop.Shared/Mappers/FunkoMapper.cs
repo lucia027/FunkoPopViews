@@ -1,3 +1,4 @@
+using FunkoPop.Shared.Domain;
 using FunkoPop.Shared.Dto.Categoria;
 using FunkoPop.Shared.Dto.Funko;
 using FunkoPop.Shared.Dtos.Proveedor;

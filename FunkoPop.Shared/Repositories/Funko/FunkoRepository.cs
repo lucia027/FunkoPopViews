@@ -12,7 +12,7 @@ namespace FunkoPop.Shared.Repositories.Funko;
 public class FunkoRepository(AppDbContext context, ILogger<FunkoRepository> logger) : IFunkoRepository {
     
     /// <inheritdoc cref="IFunkoRepository.Create" />
-    public async Task<Models.Funko> Create(Models.Funko item) {
+    public async Task<Domain.Funko> Create(Domain.Funko item) {
         logger.LogInformation("Creando Funko: {Nombre}", item.Nombre);
         var categoria = await context.Categorias.FindAsync(item.CategoriaId);
         item = item with { Categoria = categoria };
@@ -22,7 +22,7 @@ public class FunkoRepository(AppDbContext context, ILogger<FunkoRepository> logg
     }
 
     /// <inheritdoc cref="IFunkoRepository.GetById" />
-    public async Task<Models.Funko?> GetById(long key) {
+    public async Task<Domain.Funko?> GetById(long key) {
         logger.LogDebug("Obteniendo Funko por ID: {Key}", key);
         return await context.Funkos
             .AsNoTracking()
@@ -31,7 +31,7 @@ public class FunkoRepository(AppDbContext context, ILogger<FunkoRepository> logg
     }
 
     /// <inheritdoc cref="IFunkoRepository.HardDelete" />
-    public async Task<bool> HardDelete(Models.Funko item) {
+    public async Task<bool> HardDelete(Domain.Funko item) {
         logger.LogWarning("Realizando borrado físico de Funko ID: {Id}", item.Id);
         var existente = await context.Funkos.IgnoreQueryFilters().FirstOrDefaultAsync(f => f.Id == item.Id);
         if (existente == null) return false;
@@ -42,7 +42,7 @@ public class FunkoRepository(AppDbContext context, ILogger<FunkoRepository> logg
     }
 
     /// <inheritdoc cref="IFunkoRepository.Update" />
-    public async Task<Models.Funko?> Update(Models.Funko item) {
+    public async Task<Domain.Funko?> Update(Domain.Funko item) {
         logger.LogInformation("Actualizando Funko ID: {Id}", item.Id);
         // Consultar la BD aplica el filtro incluso si la entidad sigue rastreada
         // después de un borrado con ExecuteUpdateAsync.
@@ -66,7 +66,7 @@ public class FunkoRepository(AppDbContext context, ILogger<FunkoRepository> logg
     }
 
     /// <inheritdoc cref="IFunkoRepository.GetAll" />
-    public async Task<IEnumerable<Models.Funko>> GetAll() {
+    public async Task<IEnumerable<Domain.Funko>> GetAll() {
         logger.LogDebug("Obteniendo todos los Funkos");
         return await context.Funkos.OrderBy(f => f.Nombre)
             .AsNoTracking()
@@ -75,7 +75,7 @@ public class FunkoRepository(AppDbContext context, ILogger<FunkoRepository> logg
     }
 
     /// <inheritdoc cref="IFunkoRepository.GetByName" />
-    public async Task<Models.Funko?> GetByName(string name) {
+    public async Task<Domain.Funko?> GetByName(string name) {
         logger.LogDebug("Obteniendo Funko por nombre: {Name}", name);
         return await context.Funkos
             .AsNoTracking()
@@ -84,7 +84,7 @@ public class FunkoRepository(AppDbContext context, ILogger<FunkoRepository> logg
     }
 
     /// <inheritdoc cref="IFunkoRepository.GetByCategoriaId" />
-    public async Task<IEnumerable<Models.Funko>> GetByCategoriaId(string key) {
+    public async Task<IEnumerable<Domain.Funko>> GetByCategoriaId(string key) {
         logger.LogDebug("Obteniendo Funkos por categoría: {Key}", key);
         return await context.Funkos
             .AsNoTracking()

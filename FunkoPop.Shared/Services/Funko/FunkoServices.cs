@@ -79,7 +79,7 @@ public class FunkoServices(
     private async Task<Result<FunkoDto, DomainError>> CreateNoImage(CreateFunkoDto item, Models.Categoria categoria) {
         logger.LogDebug("Creando Funko sin imagen personalizada para '{Nombre}'", item.Nombre);
 
-        var model = new Models.Funko(
+        var model = new Domain.Funko(
             0,
             item.Nombre,
             item.Precio,
@@ -125,7 +125,7 @@ public class FunkoServices(
             return file.Error;
         }
 
-        var model = new Models.Funko(
+        var model = new Domain.Funko(
             0,
             item.Nombre,
             item.Precio,
@@ -163,7 +163,7 @@ public class FunkoServices(
     public async Task<Result<FunkoDto, DomainError>> GetById(long key) {
         logger.LogDebug("Consultando Funko por ID {Key}", key);
         
-        var funko = await cache.GetOrSetAsync<Models.Funko>(_funkoKey + key,
+        var funko = await cache.GetOrSetAsync<Domain.Funko>(_funkoKey + key,
             async () => await funkoRepository.GetById(key),
             _cacheOptions.DefaultExpiration);
             
@@ -179,7 +179,7 @@ public class FunkoServices(
     public async Task<Result<FunkoDto, DomainError>> GetByName(string name) {
         logger.LogDebug("Consultando Funko por nombre '{Name}'", name);
         
-        var funko = await cache.GetOrSetAsync<Models.Funko>(_funkoKey + name,
+        var funko = await cache.GetOrSetAsync<Domain.Funko>(_funkoKey + name,
             async () => await funkoRepository.GetByName(name),
             _cacheOptions.DefaultExpiration);
             
@@ -195,7 +195,7 @@ public class FunkoServices(
     public async Task<Result<bool, DomainError>> SoftDelete(long id) {
         logger.LogInformation("Iniciando borrado lógico (SoftDelete) para el Funko con ID {Id}", id);
         
-        var funko = await cache.GetAsync<Models.Funko>( _funkoKey + id);
+        var funko = await cache.GetAsync<Domain.Funko>( _funkoKey + id);
         if (funko is null) {
             funko = await funkoRepository.GetById(id);
             if (funko is null) {
@@ -226,7 +226,7 @@ public class FunkoServices(
     public async Task<Result<bool, DomainError>> HardDelete(long id) {
         logger.LogWarning("Iniciando borrado físico (HardDelete) para el Funko con ID {Id}", id);
         
-        var funko = await cache.GetAsync<Models.Funko>( _funkoKey + id);
+        var funko = await cache.GetAsync<Domain.Funko>( _funkoKey + id);
         if (funko is null) {
             funko = await funkoRepository.GetById(id);
             if (funko is null) {
@@ -259,7 +259,7 @@ public class FunkoServices(
         logger.LogInformation("DTO recibido: Proveedor='{Proveedor}' Categoria='{Categoria}' Imagen={HasImagen}",
             item.Proveedor, item.Categoria, item.Imagen is not null);
         
-        var oldFunko = await cache.GetAsync<Models.Funko>( _funkoKey + key);
+        var oldFunko = await cache.GetAsync<Domain.Funko>( _funkoKey + key);
         if (oldFunko is null) {
             oldFunko = await funkoRepository.GetById(key);
             if (oldFunko is null) {
@@ -301,7 +301,7 @@ public class FunkoServices(
     /// <summary>
     /// Actualiza los datos del Funko conservando su imagen actual.
     /// </summary>
-    private async Task<Result<FunkoDto, DomainError>> UpdateNoImage(UpdateFunkoDto item, Models.Funko oldFunko)
+    private async Task<Result<FunkoDto, DomainError>> UpdateNoImage(UpdateFunkoDto item, Domain.Funko oldFunko)
     {
         var updating = oldFunko with {
             Nombre = item.Nombre,
@@ -324,7 +324,7 @@ public class FunkoServices(
     /// Guarda una imagen nueva y actualiza el Funko mediante la transacción existente.
     /// </summary>
     private async Task<Result<FunkoDto, DomainError>> UpdateWithImage(
-        UpdateFunkoDto item, Models.Funko oldFunko) {
+        UpdateFunkoDto item, Domain.Funko oldFunko) {
         
         var file = await storage.SaveFileAsync(item.Imagen!, _storageOptions.Folders["Funkos"]);
         
@@ -360,7 +360,7 @@ public class FunkoServices(
     /// </summary>
     /// <param name="funko">Funko que se desea convertir.</param>
     /// <returns>DTO con el nombre del proveedor o una cadena vacía si no existe.</returns>
-    private async Task<FunkoDto> ToDtoConProveedor(Models.Funko funko) {
+    private async Task<FunkoDto> ToDtoConProveedor(Domain.Funko funko) {
         var proveedor = await proveedorRepository.GetById(funko.ProveedorId.ToString());
         return funko.ToDto(proveedor?.Nombre ?? string.Empty);
     }
@@ -374,7 +374,7 @@ public class FunkoServices(
     /// </remarks>
     /// <param name="funko">Entidad guardada cuyos datos se incluirán en el aviso.</param>
     /// <returns>Una tarea que representa el intento de enviar la notificación.</returns>
-    private async Task NotifyFunkoCreadoAsync(Models.Funko funko) {
+    private async Task NotifyFunkoCreadoAsync(Domain.Funko funko) {
         try {
             var notificacion = new {
                 FunkoId = funko.Id,

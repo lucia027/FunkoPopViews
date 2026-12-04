@@ -1,4 +1,5 @@
 using FunkoPop.Shared.Config;
+using FunkoPop.Shared.Domain;
 using FunkoPop.Shared.Models;
 using FunkoPop.Shared.Repositories.Proveedor;
 using Microsoft.EntityFrameworkCore;

@@ -26,7 +26,7 @@ public class FunkoTransactionsService(
     /// </summary>
     /// <param name="funko">Instancia del Funko a eliminar.</param>
     /// <returns>Un resultado que indica <c>true</c> si la operación fue exitosa, o un <see cref="DomainError"/> si falla.</returns>
-    public async Task<Result<bool, DomainError>> Delete(Models.Funko funko) {
+    public async Task<Result<bool, DomainError>> Delete(Domain.Funko funko) {
         logger.LogInformation("Iniciando proceso de borrado para el Funko con ID {Id}", funko.Id);
 
         var imagePath = funko.Imagen;
@@ -63,8 +63,8 @@ public class FunkoTransactionsService(
     /// <param name="newImage">Ruta o identificador de la nueva imagen cargada.</param>
     /// <param name="oldImage">Ruta o identificador de la imagen anterior que debe ser eliminada.</param>
     /// <returns>El Funko actualizado, o un <see cref="DomainError"/> si ocurre algún fallo durante el proceso.</returns>
-    public async Task<Result<Models.Funko, DomainError>> Update(
-        Models.Funko funkoToUpdate, 
+    public async Task<Result<Domain.Funko, DomainError>> Update(
+        Domain.Funko funkoToUpdate, 
         string newImage, 
         string oldImage)
     {
@@ -84,7 +84,7 @@ public class FunkoTransactionsService(
             await storage.DeleteFileAsync(newImage);
 
             logger.LogError(ex, "Error crítico al intentar actualizar el Funko {Id}", funkoToUpdate.Id);
-            return Result.Failure<Models.Funko, DomainError>(new BusinessRuleError($"Error en el proceso de actualización: {ex.Message}"));
+            return Result.Failure<Domain.Funko, DomainError>(new BusinessRuleError($"Error en el proceso de actualización: {ex.Message}"));
         }
     }
 }

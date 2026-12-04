@@ -36,6 +36,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             entity.HasIndex(p => p.Nombre).IsUnique();
             entity.Property(p => p.Precio).IsRequired().HasPrecision(18, 2);
             entity.Property(p => p.Stock).IsRequired();
+            
+            entity.Property(e => e.Version)
+                .HasColumnName("xmin")
+                .HasColumnType("xid")
+                .ValueGeneratedOnAddOrUpdate()
+                .IsConcurrencyToken();
 
             entity.Property(f => f.ProveedorId)
                 .HasConversion(

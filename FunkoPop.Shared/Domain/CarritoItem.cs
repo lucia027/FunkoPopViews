@@ -65,4 +65,7 @@ public record CarritoItem
     /// Fecha y hora en UTC de la última actualización del registro.
     /// </summary>
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    
+    /// <summary>Constructor sin parámetros requerido por Entity Framework Core.</summary>
+    public CarritoItem() { }
 }

@@ -31,19 +31,17 @@
             <div><dt>Proveedor</dt><dd>@(string.IsNullOrEmpty(Model.ProveedorNombre) ? "Proveedor no disponible" : Model.ProveedorNombre)</dd></div>
         </dl>
         <aside class="funko-visit-card" aria-label="Visitas y carrito de este Funko">
-            <!-- PENDIENTE MVC: mostrar contador de visitas de este Funko en esta sesión. -->
             <div class="visit-card-heading">
                 <span class="visit-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></span>
                 <div class="visit-card-copy">
                     <h2>Tus visitas</h2>
                 </div>
-                <span class="visit-card-value" aria-label="Número de visitas pendiente de conexión">[contador]</span>
+                <span class="visit-card-value" aria-label="Número de visitas en esta sesión">@ViewBag.Visitas</span>
             </div>
-            <!-- PENDIENTE MVC: conectar acción de añadir al carrito para este Funko. -->
             <div class="detail-cart-actions">
                 <button type="button" class="button primary" aria-describedby="add-cart-pending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>Añadir al carrito</button>
             </div>
-            <p class="mockup-note" id="add-cart-pending">Visitas y carrito pendientes de conexión.</p>
+            <p class="mockup-note" id="add-cart-pending">Carrito pendiente de conexión.</p>
         </aside>
         <div class="form-actions">
             <a class="button secondary" asp-action="Edit" asp-route-id="@Model.Id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg>Editar Funko</a>

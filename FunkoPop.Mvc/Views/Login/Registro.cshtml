@@ -1,0 +1,67 @@
+<!-- MAQUETA DE PRESENTACIÓN: sin conexión de registro. -->
+<div class="breadcrumb">
+    <a href="/Funkos">Catálogo</a><span aria-hidden="true">/</span><span>Crear cuenta</span>
+</div>
+<div class="page-intro">
+    <span class="eyebrow">UN HUEQUITO PARA TI</span>
+    <h1>Un sitio para tu colección.</h1>
+    <p>Crea tu cuenta y dale un lugar a tus pequeños tesoros.</p>
+</div>
+<section class="panel form-panel account-panel" aria-labelledby="registro-title">
+    <h2 id="registro-title">Crear cuenta</h2>
+    <p class="panel-description">Tus datos para empezar.</p>
+    <!-- PENDIENTE MVC: conectar formulario de registro. -->
+    <!-- Sin action ni botones submit; los campos no envían peticiones. -->
+    <form aria-labelledby="registro-title" aria-describedby="registro-pending">
+        <!-- PENDIENTE MVC: mostrar los errores generales del formulario cuando corresponda. -->
+        <div class="notice danger" id="registro-general-error" role="alert" hidden>Demostración: aquí irá el mensaje general del formulario.</div>
+        <div class="form-grid">
+            <div class="field">
+                <label for="registro-nombre">Nombre</label>
+                <input id="registro-nombre" type="text" autocomplete="given-name" aria-describedby="registro-nombre-error" />
+                <!-- PENDIENTE MVC: mostrar el error de nombre cuando corresponda. -->
+                <span class="error" id="registro-nombre-error"></span>
+            </div>
+            <div class="field">
+                <label for="registro-apellidos">Apellidos</label>
+                <input id="registro-apellidos" type="text" autocomplete="family-name" aria-describedby="registro-apellidos-error" />
+                <!-- PENDIENTE MVC: mostrar el error de apellidos cuando corresponda. -->
+                <span class="error" id="registro-apellidos-error"></span>
+            </div>
+            <div class="field full">
+                <label for="registro-correo">Correo electrónico</label>
+                <input id="registro-correo" type="email" autocomplete="email" aria-describedby="registro-correo-error" />
+                <!-- PENDIENTE MVC: mostrar el error de correo electrónico cuando corresponda. -->
+                <span class="error" id="registro-correo-error"></span>
+            </div>
+            <div class="field full">
+                <label for="registro-password">Contraseña</label>
+                <div class="password-control">
+                    <input id="registro-password" type="password" autocomplete="new-password" aria-describedby="registro-password-error" />
+                    <button class="text-button password-toggle" type="button" data-password-target="registro-password" aria-controls="registro-password" aria-pressed="false" aria-label="Mostrar contraseña">Mostrar</button>
+                </div>
+                <!-- PENDIENTE MVC: mostrar el error de contraseña cuando corresponda. -->
+                <span class="error" id="registro-password-error"></span>
+            </div>
+            <div class="field full">
+                <label for="registro-confirmacion">Confirmación de contraseña</label>
+                <div class="password-control">
+                    <input id="registro-confirmacion" type="password" autocomplete="new-password" aria-describedby="registro-confirmacion-error" />
+                    <button class="text-button password-toggle" type="button" data-password-target="registro-confirmacion" aria-controls="registro-confirmacion" aria-pressed="false" aria-label="Mostrar confirmación de contraseña">Mostrar</button>
+                </div>
+                <!-- PENDIENTE MVC: mostrar el error de confirmación de contraseña cuando corresponda. -->
+                <span class="error" id="registro-confirmacion-error"></span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="button primary" type="button">Crear cuenta</button>
+        </div>
+        <p class="mockup-note" id="registro-pending">Formulario pendiente de conexión.</p>
+    </form>
+    <hr class="form-divider" />
+    <p class="account-switch">¿Ya tienes tu rincón?
+        <!-- PENDIENTE MVC: conectar enlace a inicio de sesión. -->
+        <a class="text-button" role="link" aria-disabled="true" tabindex="0" aria-label="Ya tengo cuenta: pendiente de conexión">Ya tengo cuenta <span class="pending-label">(pendiente)</span></a>
+    </p>
+</section>
+<script src="/js/cuenta-presentacion.js" defer></script>

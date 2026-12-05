@@ -30,8 +30,21 @@
             <div><dt>Categoría</dt><dd>@Model.Categoria.Nombre</dd></div>
             <div><dt>Proveedor</dt><dd>@(string.IsNullOrEmpty(Model.ProveedorNombre) ? "Proveedor no disponible" : Model.ProveedorNombre)</dd></div>
         </dl>
+        <aside class="funko-visit-card" aria-label="Visitas y carrito de este Funko">
+            <div class="visit-card-heading">
+                <span class="visit-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></span>
+                <div class="visit-card-copy">
+                    <h2>Tus visitas</h2>
+                </div>
+                <span class="visit-card-value" aria-label="Número de visitas en esta sesión">@ViewBag.Visitas</span>
+            </div>
+            <div class="detail-cart-actions">
+                <button type="button" class="button primary" aria-describedby="add-cart-pending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>Añadir al carrito</button>
+            </div>
+            <p class="mockup-note" id="add-cart-pending">Carrito pendiente de conexión.</p>
+        </aside>
         <div class="form-actions">
-            <a class="button primary" asp-action="Edit" asp-route-id="@Model.Id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg>Editar Funko</a>
+            <a class="button secondary" asp-action="Edit" asp-route-id="@Model.Id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg>Editar Funko</a>
             <a class="button secondary" asp-action="Delete" asp-route-id="@Model.Id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>Eliminar</a>
             <a class="button secondary" asp-action="Index">Volver al catálogo</a>
         </div>

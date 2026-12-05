@@ -1,0 +1,46 @@
+<!-- MAQUETA DE PRESENTACIÓN: sin conexión de inicio de sesión. -->
+<div class="breadcrumb">
+    <a href="/Funkos">Catálogo</a><span aria-hidden="true">/</span><span>Iniciar sesión</span>
+</div>
+<div class="page-intro">
+    <span class="eyebrow">DE VUELTA A TU COLECCIÓN</span>
+    <h1>Qué alegría verte de nuevo.</h1>
+    <p>Entra en tu cuenta y vuelve a tu pequeño rincón.</p>
+</div>
+<section class="panel form-panel account-panel" aria-labelledby="login-title">
+    <h2 id="login-title">Iniciar sesión</h2>
+    <p class="panel-description">Tu correo y tu contraseña, y seguimos coleccionando sonrisas.</p>
+    <!-- PENDIENTE MVC: conectar formulario de inicio de sesión. -->
+    <!-- Sin action ni botones submit; los campos no envían peticiones. -->
+    <form aria-labelledby="login-title" aria-describedby="login-pending">
+        <!-- PENDIENTE MVC: mostrar los errores generales del formulario cuando corresponda. -->
+        <div class="notice danger" id="login-general-error" role="alert" hidden>Demostración: aquí irá el mensaje general del formulario.</div>
+        <div class="form-grid">
+            <div class="field full">
+                <label for="login-correo">Correo electrónico</label>
+                <input id="login-correo" type="email" autocomplete="email" aria-describedby="login-correo-error" />
+                <!-- PENDIENTE MVC: mostrar el error de correo electrónico cuando corresponda. -->
+                <span class="error" id="login-correo-error"></span>
+            </div>
+            <div class="field full">
+                <label for="login-password">Contraseña</label>
+                <div class="password-control">
+                    <input id="login-password" type="password" autocomplete="current-password" aria-describedby="login-password-error" />
+                    <button class="text-button password-toggle" type="button" data-password-target="login-password" aria-controls="login-password" aria-pressed="false" aria-label="Mostrar contraseña">Mostrar</button>
+                </div>
+                <!-- PENDIENTE MVC: mostrar el error de contraseña cuando corresponda. -->
+                <span class="error" id="login-password-error"></span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="button primary" type="button">Iniciar sesión</button>
+        </div>
+        <p class="mockup-note" id="login-pending">Formulario pendiente de conexión.</p>
+    </form>
+    <hr class="form-divider" />
+    <p class="account-switch">¿Aún no tienes cuenta?
+        <!-- PENDIENTE MVC: conectar enlace a registro. -->
+        <a class="text-button" role="link" aria-disabled="true" tabindex="0" aria-label="Crear cuenta: pendiente de conexión">Crear cuenta <span class="pending-label">(pendiente)</span></a>
+    </p>
+</section>
+<script src="/js/cuenta-presentacion.js" defer></script>

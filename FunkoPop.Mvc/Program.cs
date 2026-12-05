@@ -52,6 +52,7 @@ try {
         .AddDatabases(builder.Configuration)
         .AddRepositories(builder.Configuration)
         .AddCache(builder.Configuration)
+        .AddSessionState(".FunkoPop.Session")
         .AddStorage(builder.Configuration)
         .AddServices()
         .AddSeeders(builder.Configuration);
@@ -91,6 +92,7 @@ try {
     // Publicar también las imágenes que se añadan a uploads durante la ejecución.
     app.UseStaticFiles();
     app.UseRouting();
+    app.UseSession();
 
     app.MapStaticAssets();
 

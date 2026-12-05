@@ -106,6 +106,13 @@ public class FunkosController : Controller
             TempData["Error"] = "Funko no encontrado";
             return RedirectToAction(nameof(Index));
         }
+        
+        var clave = $"VisitasFunko_{id}";
+        var visitas = (HttpContext.Session.GetInt32(clave) ?? 0) + 1;
+        HttpContext.Session.SetInt32(clave, visitas);
+        
+        ViewBag.Visitas = visitas;
+        
         return View(result.Value);
     }
     

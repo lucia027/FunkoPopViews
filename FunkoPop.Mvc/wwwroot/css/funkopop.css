@@ -109,3 +109,96 @@ form.toolbar .input-wrap {
 .image-remove-input:checked + .image-remove-button .image-restore-label {
     display: inline;
 }
+
+/* Cuenta, carrito y contador: solo presentación; sin cambios en clases globales. */
+.account-panel { max-width: 700px; margin-inline: auto; }
+.account-character { display: block; object-fit: contain; margin: 0 auto 18px; }
+.account-switch { font-size: .85rem; color: var(--muted); }
+.account-switch .text-button { margin-left: 6px; }
+.mockup-note, .pending-label { font-size: .75rem; color: var(--muted); font-weight: 400; }
+.mockup-note { margin-top: 12px; }
+.account-panel .notice[hidden] { display: none; }
+.password-control { display: flex; align-items: center; gap: 12px; }
+.password-control input { min-width: 0; flex: 1; }
+.password-toggle { flex-shrink: 0; min-height: 44px; padding-inline: 5px; }
+.account-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.account-navigation a { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+.account-navigation .pending-label { font-size: .65rem; }
+.account-navigation button { font: inherit; }
+.account-user { color: var(--muted); overflow-wrap: anywhere; max-width: 230px; }
+.header nav:has(> .account-navigation) { flex-wrap: wrap; justify-content: flex-end; gap: 8px 22px; min-width: 0; }
+.funko-session-visits { font-size: .83rem; color: var(--muted); margin-top: 18px; }
+.funko-session-visits small { font-size: .75rem; }
+.visit-placeholder { font-weight: 700; }
+.cart-table-region { overflow-x: auto; }
+.cart-table-region:focus-visible { outline: 3px solid #5b93b5; outline-offset: -4px; }
+.cart-table { border-collapse: collapse; width: 100%; min-width: 620px; text-align: left; font-size: .88rem; }
+.cart-table th, .cart-table td { padding: 18px 22px; border-bottom: 1px solid var(--line); }
+.cart-table thead { background: #bedcf0; color: #3d647c; font-size: .75rem; }
+.cart-table tbody tr:nth-child(even) { background: #fff3ce; }
+.cart-table tbody th { font-weight: 700; }
+.cart-table small { display: block; font-size: .75rem; color: var(--muted); font-weight: 400; }
+.cart-table td:nth-child(2), .cart-table td:nth-child(4) { white-space: nowrap; }
+.cart-summary { padding: 22px; }
+.cart-total { grid-template-columns: 1fr; margin: 0; padding: 0; border: 0; text-align: right; }
+.cart-total dd { font-size: 1.65rem; color: #47758f; }
+@media (max-width: 1050px) {
+    .header-inner:has(.account-navigation) { flex-wrap: wrap; gap: 12px; }
+    .header nav:has(> .account-navigation) { flex: 1 1 620px; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+    .account-navigation { flex-basis: 100%; gap: 4px 16px; border-top: 1px solid var(--line); padding-top: 6px; }
+    .header nav:has(> .account-navigation) { gap: 4px 20px; }
+    .account-navigation a { padding-block: 8px; }
+    .cart-summary { padding: 20px; }
+    .cart-total { text-align: left; }
+}
+
+/* Ajustes solicitados: cuatro pestañas, visitas destacadas y carrito en cada fila. */
+.account-menu-link { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.header nav:has(> .account-menu-link) { flex-wrap: wrap; gap: 8px 26px; }
+.funko-visit-card { margin: 22px 0 0; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: #e7f2fb; box-shadow: var(--shadow); }
+.visit-card-heading { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.visit-card-heading h2 { font-size: .92rem; letter-spacing: -.2px; }
+.visit-card-copy p { margin-top: 4px; font-size: .76rem; color: var(--muted); line-height: 1.5; }
+.visit-card-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--blue); color: var(--blue-deep); }
+.visit-card-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.visit-card-value { padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: #f0f8ff; color: var(--blue-deep); font-size: .95rem; font-weight: 800; line-height: 1.4; }
+.detail-cart-actions { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.detail-cart-actions .button { width: 100%; min-height: 46px; white-space: normal; }
+.funko-visit-card .mockup-note { margin-top: 9px; text-align: center; font-size: .7rem; }
+/* El carrito hereda el mismo aspecto y hover de .icon-button que sus vecinos. */
+.product-row:has(.cart-add-icon), .panel:has(.cart-add-icon) > .list-head { grid-template-columns: minmax(240px, 1fr) 160px 95px 95px 160px; }
+.account-welcome { text-align: center; }
+.account-welcome .form-actions { justify-content: center; }
+.account-welcome .panel-description { margin-top: 12px; }
+.account-profile-heading { display: flex; align-items: center; gap: 15px; }
+.account-profile-heading img { object-fit: contain; flex-shrink: 0; }
+.account-profile-heading .mockup-note { margin-top: 5px; }
+.account-profile-facts { margin-bottom: 0; grid-template-columns: minmax(0, 1fr); }
+.account-profile-facts dd { overflow-wrap: anywhere; }
+.account-profile-email { grid-column: 1 / -1; }
+@media (max-width: 1050px) {
+    .product-row:has(.cart-add-icon), .panel:has(.cart-add-icon) > .list-head { grid-template-columns: minmax(200px, 1fr) 140px 85px 90px 160px; }
+}
+@media (max-width: 800px) {
+    .product-row:has(.cart-add-icon) { grid-template-columns: minmax(0, 1fr) 90px 160px; }
+    .header-inner:has(.account-menu-link) { flex-wrap: wrap; gap: 10px 24px; }
+}
+@media (max-width: 560px) {
+    .header nav:has(> .account-menu-link) { column-gap: 18px; row-gap: 0; }
+    .product-row:has(.cart-add-icon) { grid-template-columns: minmax(0, 1fr) auto; gap: 12px 10px; }
+    .product-row:has(.cart-add-icon) > .product-info { grid-column: 1 / -1; grid-row: 1; }
+    .product-row:has(.cart-add-icon) > .price { grid-column: 1; grid-row: 2; align-self: center; margin: 0; }
+    .product-row:has(.cart-add-icon) > .row-actions { grid-column: 2; grid-row: 2; align-self: center; margin: 0; gap: 6px; }
+    .row-actions:has(> .cart-add-icon) > .icon-button { width: 36px; height: 36px; }
+    .funko-visit-card { padding: 17px; }
+    .account-profile-heading { align-items: flex-start; }
+}
+
+@media (max-width: 560px) {
+    .section-heading > .button:has(> .pending-label) { flex-wrap: wrap; white-space: normal; }
+}
+
+/* Datos y formularios de cuenta en una única columna. */
+.account-panel .form-grid { grid-template-columns: minmax(0, 1fr); }

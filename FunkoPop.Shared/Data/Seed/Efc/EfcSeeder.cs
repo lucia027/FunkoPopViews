@@ -110,8 +110,19 @@ public class EfcSeeder(
 
         Funko Crear(string nombre, decimal precio, int stock, string imagen,
             Categoria categoria, ObjectId proveedor) =>
-            new(0, nombre, precio, stock, RutaImagen(imagen), categoria.Id, categoria,
-                proveedor, false, ahora, ahora);
+            new() {
+                Id = 0,
+                Nombre = nombre,
+                Precio = precio,
+                Stock = stock,
+                Imagen = RutaImagen(imagen),
+                CategoriaId = categoria.Id,
+                Categoria = categoria,
+                ProveedorId = proveedor,
+                IsDeleted = false,
+                CreatedAt = ahora,
+                UpdatedAt = ahora
+            };
 
         var funkos = new List<Funko> {
             Crear("Iron Man", 14.99m, 10, storageOptions.Value.DefaultImage,

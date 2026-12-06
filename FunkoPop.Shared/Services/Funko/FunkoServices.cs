@@ -79,19 +79,19 @@ public class FunkoServices(
     private async Task<Result<FunkoDto, DomainError>> CreateNoImage(CreateFunkoDto item, Models.Categoria categoria) {
         logger.LogDebug("Creando Funko sin imagen personalizada para '{Nombre}'", item.Nombre);
 
-        var model = new Domain.Funko(
-            0,
-            item.Nombre,
-            item.Precio,
-            item.Stock,
-            storage.GetRelativePath(_storageOptions.DefaultImage, _storageOptions.Folders["Funkos"]),
-            item.Categoria,
-            categoria,
-            ObjectId.Parse(item.Proveedor),
-            false,
-            DateTime.UtcNow,
-            DateTime.UtcNow
-        );
+        var model = new Domain.Funko {
+            Id = 0,
+            Nombre = item.Nombre,
+            Precio = item.Precio,
+            Stock = item.Stock,
+            Imagen = storage.GetRelativePath(_storageOptions.DefaultImage, _storageOptions.Folders["Funkos"]),
+            CategoriaId = item.Categoria,
+            Categoria = categoria,
+            ProveedorId = ObjectId.Parse(item.Proveedor),
+            IsDeleted = false,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
 
         try {
             var result = await funkoRepository.Create(model);
@@ -125,19 +125,20 @@ public class FunkoServices(
             return file.Error;
         }
 
-        var model = new Domain.Funko(
-            0,
-            item.Nombre,
-            item.Precio,
-            item.Stock,
-            file.Value,
-            item.Categoria,
-            categoria,
-            ObjectId.Parse(item.Proveedor),
-            false,
-            DateTime.UtcNow,
-            DateTime.UtcNow
-        );
+        var model = new Domain.Funko {
+            Id = 0,
+            Nombre = item.Nombre,
+            Precio = item.Precio,
+            Stock = item.Stock,
+            Imagen = file.Value,
+            CategoriaId = item.Categoria,
+            Categoria = categoria,
+            ProveedorId = ObjectId.Parse(item.Proveedor),
+            IsDeleted = false,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+        
         try {
             var result = await funkoRepository.Create(model);
             logger.LogInformation("Funko '{Nombre}' creado exitosamente con imagen con ID {Id}", item.Nombre, result.Id);

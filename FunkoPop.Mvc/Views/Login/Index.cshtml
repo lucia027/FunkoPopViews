@@ -1,22 +1,19 @@
 <!-- MAQUETA DE PRESENTACIÓN: Cuenta, variante principal de visitante. -->
 <!-- PENDIENTE MVC: mostrar esta variante cuando no se haya iniciado sesión; no combinar con la variante identificada. -->
-<div class="breadcrumb">
-    <a href="/Funkos">Catálogo</a><span aria-hidden="true">/</span><span>Cuenta</span>
+<div class="account-scene account-scene-welcome">
+    <section class="account-panel account-welcome" aria-labelledby="account-guest-title">
+        <div class="page-intro account-page-intro">
+            <h1>Tu pequeño rincón.</h1>
+            <p>Entra o crea una cuenta para tener tus datos a mano.</p>
+        </div>
+        <h2 id="account-guest-title">Qué alegría tenerte por aquí.</h2>
+        <p class="panel-description">Si ya tienes cuenta, puedes iniciar sesión. Si acabas de llegar, te guardamos un sitio.</p>
+        <div class="form-actions">
+            <a class="button primary" asp-controller="Login" asp-action="Login">Iniciar sesión</a>
+            <a class="button secondary" asp-controller="Login" asp-action="Registro">Crear cuenta</a>
+        </div>
+    </section>
+    <aside class="account-art" aria-hidden="true">
+        <img src="~/imagenes/p-c.png" alt="" width="1120" height="1400" />
+    </aside>
 </div>
-<div class="page-intro">
-    <span class="eyebrow">UN HUEQUITO PARA TI</span>
-    <h1>Tu pequeño rincón.</h1>
-    <p>Entra o crea una cuenta para tener tus datos a mano.</p>
-</div>
-<section class="panel form-panel account-panel account-welcome" aria-labelledby="account-guest-title">
-    <img class="account-character" src="/imagenes/cinnamoroll-icon.png" alt="" width="88" height="88" />
-    <h2 id="account-guest-title">Qué alegría tenerte por aquí.</h2>
-    <p class="panel-description">Si ya tienes cuenta, puedes iniciar sesión. Si acabas de llegar, te guardamos un sitio.</p>
-    <div class="form-actions">
-        <!-- PENDIENTE MVC: conectar enlace de inicio de sesión desde Cuenta. -->
-        <a class="button primary" role="link" aria-disabled="true" tabindex="0" aria-label="Iniciar sesión: pendiente de conexión">Iniciar sesión <span class="pending-label">(pendiente)</span></a>
-        <!-- PENDIENTE MVC: conectar enlace de registro desde Cuenta. -->
-        <a class="button secondary" role="link" aria-disabled="true" tabindex="0" aria-label="Crear cuenta: pendiente de conexión">Crear cuenta <span class="pending-label">(pendiente)</span></a>
-    </div>
-    <p class="mockup-note">Accesos pendientes de conexión.</p>
-</section>

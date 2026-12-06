@@ -50,6 +50,7 @@ try {
     // Registrar la infraestructura, los servicios compartidos y los datos iniciales.
     builder.Services
         .AddDatabases(builder.Configuration)
+        .AddIdentityConfiguration(builder.Configuration, builder.Environment)
         .AddRepositories(builder.Configuration)
         .AddCache(builder.Configuration)
         .AddSessionState(".FunkoPop.Session")
@@ -92,6 +93,8 @@ try {
     // Publicar también las imágenes que se añadan a uploads durante la ejecución.
     app.UseStaticFiles();
     app.UseRouting();
+    app.UseAuthentication();
+    app.UseAuthorization();
     app.UseSession();
 
     app.MapStaticAssets();

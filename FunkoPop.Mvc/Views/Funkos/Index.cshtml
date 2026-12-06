@@ -83,6 +83,8 @@
                         <a class="icon-button" asp-controller="Funkos" asp-action="Details" asp-route-id="@funko.Id" aria-label="Ver @funko.Nombre" title="Ver detalle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
                         <a class="icon-button" asp-controller="Funkos" asp-action="Edit" asp-route-id="@funko.Id" aria-label="Editar @funko.Nombre" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
                         <a class="icon-button delete" asp-controller="Funkos" asp-action="Delete" asp-route-id="@funko.Id" aria-label="Eliminar @funko.Nombre" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
+                        <!-- PENDIENTE MVC: conectar acción de añadir esta línea de Funko al carrito. -->
+                        <button class="icon-button cart-add-icon" type="button" aria-label="Añadir este Funko al carrito (pendiente de conexión)" title="Añadir al carrito (pendiente de conexión)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg></button>
                     </div>
                 </article>
             }

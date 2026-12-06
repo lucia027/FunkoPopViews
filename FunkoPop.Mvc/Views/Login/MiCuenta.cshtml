@@ -2,20 +2,41 @@
     ViewData["Title"] = "Mi cuenta";
 }
 
-<div class="page-intro">
-    <h1>Mi cuenta</h1>
-    <p>Tu pequeño rincón, ahora contigo dentro.</p>
-</div>
+<section class="my-account" aria-labelledby="my-account-title">
+    <div class="my-account-content">
+        <p class="my-account-eyebrow">Un rincón muy tuyo</p>
+        <h1 id="my-account-title">Mi cuenta</h1>
+        <p class="my-account-intro">Qué alegría tenerte por aquí.<br />Tu pequeño rincón, ahora contigo dentro.</p>
 
-<section class="panel form-panel account-panel">
-    <h2>Has iniciado sesión</h2>
-    <p class="panel-description">@User.Identity?.Name</p>
-
-    <form asp-controller="Login" asp-action="Salir" method="post">
-        <div class="form-actions">
-            <button class="button primary" type="submit">
-                Cerrar sesión
-            </button>
+        <div class="my-account-card">
+            <div class="my-account-card-heading">
+                <div>
+                    <h2>Este es tu sitio</h2>
+                    <p class="my-account-status"><span aria-hidden="true"></span>Sesión iniciada</p>
+                </div>
+            </div>
+            <dl class="my-account-details">
+                <dt>Tu correo electrónico</dt>
+                <dd>@User.Identity?.Name</dd>
+            </dl>
+            <form asp-controller="Login" asp-action="Salir" method="post" class="my-account-signout">
+                <button class="button secondary" type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M10 5H5v14h5M13 8l4 4-4 4M9 12h11" />
+                    </svg>
+                    Cerrar sesión
+                </button>
+            </form>
         </div>
-    </form>
+        <a class="my-account-back" asp-controller="Funkos" asp-action="Index">
+            <span aria-hidden="true">←</span> Volver al catálogo
+        </a>
+    </div>
+    <div class="my-account-art" aria-hidden="true">
+        <div class="my-account-art-halo"></div>
+        <span class="my-account-spark my-account-spark-one">✦</span>
+        <span class="my-account-spark my-account-spark-two">✧</span>
+        <img src="~/imagenes/tucuenta.png" alt="" width="1120" height="1400" asp-append-version="true" />
+        <p>Las cosas bonitas se disfrutan en compañía.</p>
+    </div>
 </section>

@@ -22,7 +22,7 @@
                 <a asp-controller="Categorias" asp-action="Index">Categorías</a>
                 <a asp-page="/AcercaDe">Acerca de</a>
                 <!-- PENDIENTE MVC: conectar el acceso a Cuenta. El menú es igual para visitante y usuario identificado. -->
-                <a class="account-menu-link" role="link" aria-disabled="true" tabindex="0" aria-label="Cuenta: pendiente de conexión">Cuenta <span class="pending-label">(pendiente)</span></a>
+                <a class="account-menu-link" asp-controller="Login" asp-action="Index">Cuenta</a>            
             </nav>
         </div>
     </header>

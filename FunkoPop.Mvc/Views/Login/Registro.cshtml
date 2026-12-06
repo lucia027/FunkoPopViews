@@ -1,12 +1,9 @@
 <!-- MAQUETA DE PRESENTACIÓN: sin conexión de registro. -->
-<div class="breadcrumb">
-    <a href="/Funkos">Catálogo</a><span aria-hidden="true">/</span><span>Crear cuenta</span>
-</div>
-<div class="page-intro">
-    <span class="eyebrow">UN HUEQUITO PARA TI</span>
+<div class="page-intro account-page-intro account-form-intro">
     <h1>Un sitio para tu colección.</h1>
     <p>Crea tu cuenta y dale un lugar a tus pequeños tesoros.</p>
 </div>
+<div class="account-scene account-scene-register">
 <section class="panel form-panel account-panel" aria-labelledby="registro-title">
     <h2 id="registro-title">Crear cuenta</h2>
     <p class="panel-description">Tus datos para empezar.</p>
@@ -60,8 +57,11 @@
     </form>
     <hr class="form-divider" />
     <p class="account-switch">¿Ya tienes tu rincón?
-        <!-- PENDIENTE MVC: conectar enlace a inicio de sesión. -->
-        <a class="text-button" role="link" aria-disabled="true" tabindex="0" aria-label="Ya tengo cuenta: pendiente de conexión">Ya tengo cuenta <span class="pending-label">(pendiente)</span></a>
+        <a class="text-button" asp-controller="Login" asp-action="Login">Ya tengo cuenta</a>
     </p>
 </section>
+    <aside class="account-art" aria-hidden="true">
+        <img src="~/imagenes/p.png" alt="" width="1120" height="1400" />
+    </aside>
+</div>
 <script src="/js/cuenta-presentacion.js" defer></script>

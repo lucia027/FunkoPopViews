@@ -66,5 +66,40 @@ public class LoginController(SignInManager<AppUser> signInManager, UserManager<A
     [HttpGet]
     [Authorize]
     public IActionResult MiCuenta() => View();  
-
+    
+    [HttpGet]
+    [Authorize]
+    public IActionResult ChangePassword() {
+        return View();
+    }
+    
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(string currentPassword, string newPassword, string confirmPassword) {
+        var usuario = await userManager.GetUserAsync(User);
+        if (usuario is null) return RedirectToAction(nameof(Login));
+        
+        if (string.IsNullOrWhiteSpace(currentPassword) || string.IsNullOrWhiteSpace(newPassword)) {
+            TempData["Error"] = "Todos los campos son obligatorios";
+            return View();
+        }
+        if (newPassword != confirmPassword) {
+            TempData["Error"] = "Las contraseñas no coinciden";
+            return View();
+        }
+        if (newPassword.Length < 8) {
+            TempData["Error"] = "La contraseña debe tener al menos 8 caracteres";
+            return View();
+        }
+        
+        var resultado = await userManager.ChangePasswordAsync(usuario, currentPassword, newPassword);
+        if (resultado.Succeeded) {
+            TempData["Success"] = "Contraseña cambiada correctamente";
+            return RedirectToAction(nameof(MiCuenta));
+        }
+        TempData["Error"] = "Error al cambiar la contraseña: " + string.Join(", ", resultado.Errors.Select(e => e.Description));        
+        
+        return View();
+    }
 }

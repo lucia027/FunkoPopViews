@@ -346,6 +346,8 @@ form.toolbar .input-wrap {
 .my-account-details dt { font-size: .75rem; color: var(--muted); }
 .my-account-details dd { margin: 5px 0 0; font-size: .96rem; font-weight: 700; overflow-wrap: anywhere; }
 .my-account-signout { margin-top: 20px; }
+.my-account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+.my-account-actions .my-account-signout { margin: 0; }
 .my-account-signout .button {
     display: inline-flex;
     align-items: center;

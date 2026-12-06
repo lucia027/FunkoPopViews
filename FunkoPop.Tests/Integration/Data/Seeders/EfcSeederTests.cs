@@ -2,6 +2,7 @@ using FluentAssertions;
 using FunkoPop.Shared.Data;
 using FunkoPop.Shared.Config;
 using FunkoPop.Shared.Data.Seed.Efc;
+using FunkoPop.Shared.Domain;
 using FunkoPop.Shared.Models;
 using FunkoPop.Shared.Repositories.Proveedor;
 using Microsoft.EntityFrameworkCore;
@@ -178,7 +179,7 @@ public class EfcSeederTests
         await _seeder.SeedAsync();
         _context.ChangeTracker.Clear();
         var categoria = await _context.Categorias.SingleAsync(c => c.Nombre == "Marvel");
-        var nuevo = new FunkoPop.Shared.Models.Funko(0, "Nuevo Funko", 20m, 2, "nueva.png", categoria.Id,
+        var nuevo = new Funko(0, "Nuevo Funko", 20m, 2, "nueva.png", categoria.Id,
             categoria, proveedores[0].Id, false, fecha, fecha);
 
         // Act

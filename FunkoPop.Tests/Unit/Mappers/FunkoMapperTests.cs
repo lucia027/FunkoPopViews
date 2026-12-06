@@ -1,4 +1,5 @@
 using FluentAssertions;
+using FunkoPop.Shared.Domain;
 using FunkoPop.Shared.Mappers;
 using FunkoPop.Shared.Models;
 using MongoDB.Bson;

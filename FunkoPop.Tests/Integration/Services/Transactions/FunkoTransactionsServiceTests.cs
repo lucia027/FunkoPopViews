@@ -24,7 +24,7 @@ using MongoDB.Bson;
 using Moq;
 using NUnit.Framework;
 using Testcontainers.PostgreSql;
-using FunkoModel = FunkoPop.Shared.Models.Funko;
+using FunkoModel = FunkoPop.Shared.Domain.Funko;
 
 namespace FunkoPop.Tests.Services.Transactions;
 

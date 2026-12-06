@@ -28,7 +28,7 @@ public class CategoriaServiceTests
         _repositoryMock = new Mock<ICategoriaRepository>();
         _funkoRepositoryMock = new Mock<IFunkoRepository>();
         _funkoRepositoryMock.Setup(r => r.GetByCategoriaId(It.IsAny<string>()))
-            .ReturnsAsync(Array.Empty<FunkoPop.Shared.Models.Funko>());
+            .ReturnsAsync(Array.Empty<Shared.Domain.Funko>());
         _cacheMock = new Mock<ICacheService>();
         _service = new CategoriaService(_repositoryMock.Object, _funkoRepositoryMock.Object, _cacheMock.Object);
     }
@@ -213,7 +213,7 @@ public class CategoriaServiceTests
         // Arrange
         var fecha = DateTime.UtcNow;
         var categoria = new Categoria("Marvel", false, fecha, fecha, Id);
-        var funkos = Enumerable.Range(1, cantidad).Select(i => new FunkoPop.Shared.Models.Funko(
+        var funkos = Enumerable.Range(1, cantidad).Select(i => new Shared.Domain.Funko(
             i, "Funko " + i, 15m, 1, "imagen.png", Id, categoria,
             MongoDB.Bson.ObjectId.Empty, false, fecha, fecha)).ToArray();
         _repositoryMock.Setup(r => r.GetById(Id)).ReturnsAsync(categoria);

@@ -5,6 +5,7 @@ using FunkoPop.Shared.Services.Categoria;
 using FunkoPop.Shared.Services.Funko;
 using FunkoPop.Shared.Services.Proveedor;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FunkoPop.Mvc.Controllers;
 
@@ -44,6 +45,7 @@ public class FunkosController : Controller
     /// Vista del formulario para crear un nuevo funko
     /// </summary>
     [HttpGet]
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> Create()
         => View(await CrearFormulario());
 
@@ -63,6 +65,7 @@ public class FunkosController : Controller
     /// </remarks>
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> Create(CreateViewModel model)
     {
         if (!ModelState.IsValid)
@@ -121,6 +124,7 @@ public class FunkosController : Controller
     /// </summary>
     /// <param name="id">Identifica al funko deseado</param>
     [HttpGet]
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> Delete(long id)
     {
         var result = await _funkoService.GetById(id);
@@ -151,6 +155,7 @@ public class FunkosController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> DeleteConfirmado(long id)
     {
         var result = await _funkoService.SoftDelete(id);
@@ -176,6 +181,7 @@ public class FunkosController : Controller
     /// <param name="id">Identificador del Funko que se desea editar.</param>
     /// <returns>Vista de edición con los datos del Funko.</returns>
     [HttpGet]
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> Edit(long id)
     {
         var result = await _funkoService.GetById(id);
@@ -232,6 +238,7 @@ public class FunkosController : Controller
     /// <returns>Vista de edición o redirección a los detalles del Funko.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = "RequireAdmin")]
     public async Task<IActionResult> Edit(EditViewModel model)
     {
         // La ruta original se recupera del servidor, también si se devuelve el formulario con errores.

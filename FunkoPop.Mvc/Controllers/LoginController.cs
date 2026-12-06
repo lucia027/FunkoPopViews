@@ -102,4 +102,7 @@ public class LoginController(SignInManager<AppUser> signInManager, UserManager<A
         
         return View();
     }
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult AccessDenied() => View();
 }

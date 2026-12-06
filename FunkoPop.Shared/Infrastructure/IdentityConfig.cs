@@ -51,6 +51,7 @@ public static class IdentityConfig {
             options.Cookie.Name = ".FunkoPop.Identity";
             options.Cookie.HttpOnly = true;
             options.LoginPath = "/Login/Login";
+            options.AccessDeniedPath = "/Login/AccessDenied";
             options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
             options.SlidingExpiration = true;
         });

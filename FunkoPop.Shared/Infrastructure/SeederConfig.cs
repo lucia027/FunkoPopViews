@@ -18,6 +18,7 @@ public static class SeederConfig {
         Log.Information("Registrando seeders...");
         
         services.AddScoped<EfcSeeder>();
+        services.AddScoped<UserSeeder>();
         services.AddScoped<MongoSeeder>();
 
         Log.Information("Seeders registrados correctamente.");

@@ -17,7 +17,7 @@ public record CarritoItem
     /// <summary>
     /// Identificador del usuario propietario del carrito (clave foránea hacia <see cref="AppUser"/>).
     /// </summary>
-    public long UsuarioId { get; set; }
+    public Guid UsuarioId { get; set; }
 
     /// <summary>
     /// Entidad de navegación al usuario propietario del carrito.

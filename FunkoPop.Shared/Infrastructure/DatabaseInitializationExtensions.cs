@@ -46,7 +46,10 @@ public static class DatabaseInitializationExtensions {
 
             Log.Information("[EF Core] Eliminando y recreando la base de datos...");
             await context.Database.EnsureDeletedAsync();
-            await context.Database.EnsureCreatedAsync();
+            await context.Database.MigrateAsync();
+
+            var userSeeder = scope.ServiceProvider.GetRequiredService<UserSeeder>();
+            await userSeeder.SeedAsync();
 
             var efSeeder = scope.ServiceProvider.GetRequiredService<EfcSeeder>();
             await efSeeder.SeedAsync();
@@ -56,7 +59,7 @@ public static class DatabaseInitializationExtensions {
         else if (env.IsProduction() && app.Configuration.GetValue<bool>("Database:InitializeOnly"))
         {
             var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            await context.Database.EnsureCreatedAsync();
+            await context.Database.MigrateAsync();
 
             // No completar semillas por nombre en un catálogo ya utilizado:
             // eso podría recuperar registros borrados o renombrados por las usuarias.
@@ -65,6 +68,9 @@ public static class DatabaseInitializationExtensions {
                 throw new InvalidOperationException(
                     "El catálogo ya contiene datos. Se cancela la carga inicial para conservarlos.");
             }
+
+            var userSeeder = scope.ServiceProvider.GetRequiredService<UserSeeder>();
+            await userSeeder.SeedAsync();
 
             app.Logger.LogInformation("Production: cargando proveedores y después categorías y Funkos.");
             var mongoSeeder = scope.ServiceProvider.GetRequiredService<MongoSeeder>();

@@ -1,7 +1,5 @@
 @model FunkoPop.Mvc.Models.LoginInput
 
-
-<!-- MAQUETA DE PRESENTACIÓN: sin conexión de inicio de sesión. -->
 <div class="page-intro account-page-intro account-form-intro">
     <h1>Qué alegría verte de nuevo.</h1>
     <p>Entra en tu cuenta y vuelve a tu pequeño rincón.</p>
@@ -13,9 +11,8 @@
 <section class="panel form-panel account-panel" aria-labelledby="login-title">
     <h2 id="login-title">Iniciar sesión</h2>
     <p class="panel-description">Tu correo y tu contraseña, y seguimos coleccionando sonrisas.</p>
-    <!-- PENDIENTE MVC: conectar formulario de inicio de sesión. -->
-    <!-- Sin action ni botones submit; los campos no envían peticiones. -->
-    <form aria-labelledby="login-title" aria-describedby="login-pending">
+    
+    <form asp-controller="Login" asp-action="Login" method="post" aria-labelledby="login-title">
         @if (!ViewData.ModelState.IsValid) {
             <div asp-validation-summary="All" class="notice danger" id="login-general-error" role="alert"></div>
         }
@@ -35,9 +32,8 @@
             </div>
         </div>
         <div class="form-actions">
-            <button class="button primary" type="button">Iniciar sesión</button>
+            <button class="button primary" type="submit">Iniciar sesión</button>
         </div>
-        <p class="mockup-note" id="login-pending">Formulario pendiente de conexión.</p>
     </form>
     <hr class="form-divider" />
     <p class="account-switch">¿Aún no tienes cuenta?

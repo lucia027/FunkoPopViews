@@ -1,19 +1,15 @@
-using System.Text;
-using FunkoPop.Shared.Config;
 using FunkoPop.Shared.Data;
 using FunkoPop.Shared.Domain;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.IdentityModel.Tokens;
 using Serilog;
 namespace FunkoPop.Shared.Infrastructure;
 
 /// <summary>
-/// Configuracion de Identity + JWT + Authorization.
+/// Configuración de Identity con cookies y autorización.
 /// </summary>
 public static class IdentityConfig {
     /// <summary>
-    /// Registra Identity, JWT Bearer y políticas de autorización.
+    /// Registra Identity, su cookie y las políticas de autorización.
     /// </summary>
     /// <param name="services">Colección de servicios.</param>
     /// <param name="configuration">Configuración de la app.</param>
@@ -23,15 +19,7 @@ public static class IdentityConfig {
         this IServiceCollection services,
         IConfiguration configuration,
         IWebHostEnvironment environment) {
-        Log.Information("Configurando Identity y JWT...");
-
-        // ── JWT Settings ─────────────────────────────────────────────────────
-        services.Configure<JwtSettings>(
-            configuration.GetSection(JwtSettings.SectionName));
-
-        var jwtSettings = configuration
-            .GetSection(JwtSettings.SectionName)
-            .Get<JwtSettings>() ?? new JwtSettings();
+        Log.Information("Configurando Identity con cookies...");
 
         // ── Identity ─────────────────────────────────────────────────────────
         // configuración manual de identity para AppUser especificando:
@@ -40,7 +28,7 @@ public static class IdentityConfig {
         //y se añade además: los roles, el servicio propio para registrarse (Sing in)
         //conecta el sistema de Identity con tu base de datos utilizando Entity Framework Core
         //registra los proveedores estándar encargados de generar tokens de un solo uso (OTP)
-        services.AddIdentityCore<AppUser>(options => {
+        services.AddIdentity<AppUser, IdentityRole<Guid>>(options => {
             // Password
             options.Password.RequiredLength = 8;
             options.Password.RequireDigit = true;
@@ -55,44 +43,16 @@ public static class IdentityConfig {
             // User
             options.User.RequireUniqueEmail = true;
         })
-        .AddRoles<IdentityRole<long>>()
-        .AddSignInManager()
         .AddEntityFrameworkStores<AppDbContext>()
         .AddDefaultTokenProviders();
-
-        // ── JWT Authentication ───────────────────────────────────────────────
-        //Se fuerza todos los esquemas a Bearer para que Identity sepa que es una API de manera que,
-        //en vez de redigir mande el código de response adecuado (401 o 403) mediante un json
-        services.AddAuthentication(options => {
-            options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultForbidScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-        .AddJwtBearer(options => {
-            options.TokenValidationParameters = new TokenValidationParameters {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                ValidIssuer = jwtSettings.Issuer,
-                ValidAudience = jwtSettings.Audience,
-                IssuerSigningKey = new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(jwtSettings.Key)),
-                ClockSkew = TimeSpan.Zero
-            };
-            options.Events = new JwtBearerEvents {
-                OnMessageReceived = context => {
-                    var accessToken = context.Request.Query["access_token"];
-                    var path = context.HttpContext.Request.Path;
-
-                    if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs/funkos")) {
-                        context.Token = accessToken;
-                    }
-
-                    return Task.CompletedTask;
-                }
-            };
+        
+        // Cookie de autenticación de la web MVC.
+        services.ConfigureApplicationCookie(options => {
+            options.Cookie.Name = ".FunkoPop.Identity";
+            options.Cookie.HttpOnly = true;
+            options.LoginPath = "/Login/Login";
+            options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+            options.SlidingExpiration = true;
         });
 
         // ── Authorization Policies ───────────────────────────────────────────
@@ -100,7 +60,7 @@ public static class IdentityConfig {
             .AddPolicy("RequireAdmin", policy => policy.RequireRole("ADMIN"))
             .AddPolicy("RequireUser", policy => policy.RequireRole("USER", "ADMIN"));
 
-        Log.Information("Identity y JWT configurados correctamente.");
+        Log.Information("Identity con cookies configurado correctamente.");
         return services;
     }
 }

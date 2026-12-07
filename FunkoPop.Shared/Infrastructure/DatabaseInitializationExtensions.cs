@@ -46,7 +46,7 @@ public static class DatabaseInitializationExtensions {
 
             Log.Information("[EF Core] Eliminando y recreando la base de datos...");
             await context.Database.EnsureDeletedAsync();
-            await context.Database.MigrateAsync();
+            await context.Database.EnsureCreatedAsync();
 
             var userSeeder = scope.ServiceProvider.GetRequiredService<UserSeeder>();
             await userSeeder.SeedAsync();
@@ -59,6 +59,7 @@ public static class DatabaseInitializationExtensions {
         else if (env.IsProduction() && app.Configuration.GetValue<bool>("Database:InitializeOnly"))
         {
             var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await context.Database.MigrateAsync();
             await context.Database.MigrateAsync();
 
             // No completar semillas por nombre en un catálogo ya utilizado:

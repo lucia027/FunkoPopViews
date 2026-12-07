@@ -9,11 +9,11 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace FunkoPop.Shared.Data.Migrations
+namespace FunkoPop.Shared.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261206205200_Inicial")]
-    partial class Inicial
+    [Migration("20261207202907_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

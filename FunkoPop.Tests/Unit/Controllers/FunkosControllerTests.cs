@@ -12,6 +12,7 @@ using FunkoPop.Shared.Services.Proveedor;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.OutputCaching;
 using Moq;
 using NUnit.Framework;
 
@@ -33,6 +34,7 @@ public class FunkosControllerTests {
     private List<FunkoDto> _funkos = null!;
     private List<ProveedorDto> _proveedores = null!;
     private Mock<ITempDataProvider> _tempDataProviderMock = null!;
+    private Mock<IOutputCacheStore> _outPutCacheStore = null!;
 
     /// <summary>
     /// Prepara datos deterministas, servicios simulados y un controlador nuevo para cada caso.
@@ -63,12 +65,14 @@ public class FunkosControllerTests {
         _categoriaServiceMock = new Mock<ICategoriaService>();
         _proveedorServiceMock = new Mock<IProveedorService>();
         _tempDataProviderMock = new Mock<ITempDataProvider>();
+        _tempDataProviderMock.Setup(p => p.LoadTempData(It.IsAny<HttpContext>()));
         _tempDataProviderMock.Setup(p => p.LoadTempData(It.IsAny<HttpContext>()))
             .Returns(new Dictionary<string, object>());
         _controller = new FunkosController(
             _funkoServiceMock.Object,
             _categoriaServiceMock.Object,
-            _proveedorServiceMock.Object) {
+            _proveedorServiceMock.Object,
+            _outPutCacheStore.Object) {
             ControllerContext = new ControllerContext {
                 HttpContext = new DefaultHttpContext()
             }

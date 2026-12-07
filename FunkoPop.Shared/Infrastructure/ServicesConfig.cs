@@ -1,5 +1,6 @@
 using FunkoPop.Shared.Cache;
 using FunkoPop.Shared.Data;
+using FunkoPop.Shared.Services.Carrito;
 using FunkoPop.Shared.Services.Categoria;
 using FunkoPop.Shared.Services.Funko;
 using FunkoPop.Shared.Services.Funko.Transactions;
@@ -22,6 +23,7 @@ public static class ServicesConfig {
     public static IServiceCollection AddServices(this IServiceCollection services) {
         Log.Information("Registrando servicios...");
 
+        services.AddScoped<ICarritoService, CarritoService>();
         services.AddScoped<IFunkoService, FunkoServices>();
         services.AddScoped<ICategoriaService, CategoriaService>();
         services.AddScoped<IProveedorService, ProveedorService>();

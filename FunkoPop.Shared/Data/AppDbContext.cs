@@ -10,7 +10,7 @@ namespace FunkoPop.Shared.Data;
 
 /// <summary>
 /// Contexto de base de datos de Entity Framework Core.
-/// Gestiona las entidades de Funkos, categorías, ítems de carrito y usuarios de Identity.
+/// Gestiona las entidades de Funkos, categorías y usuarios de Identity.
 /// </summary>
 public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options) {
     /// <summary>Conjunto de funkos almacenados en la base de datos relacional.</summary>
@@ -18,9 +18,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
     /// <summary>Conjunto de categorías asociables a los funkos.</summary>
     public DbSet<Categoria> Categorias => Set<Categoria>();
-
-    /// <summary>Conjunto de elementos añadidos a los carritos de compra de los usuarios.</summary>
-    public DbSet<CarritoItem> CarritoItems => Set<CarritoItem>();
 
     /// <summary>
     /// Configura el modelo de datos y sus mapeos mediante Fluent API.
@@ -70,38 +67,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             entity.Property(e => e.UpdatedAt);
             entity.Property(e => e.IsDeleted);
             entity.HasQueryFilter(c => !c.IsDeleted);
-        });
-
-        modelBuilder.Entity<CarritoItem>(entity => {
-            entity.HasKey(e => e.Id);
-
-            entity.Property(e => e.Precio)
-                .IsRequired()
-                .HasPrecision(18, 2);
-
-            entity.Property(e => e.Cantidad)
-                .IsRequired();
-            
-            entity.HasOne(e => e.Usuario)
-                .WithMany()
-                .HasForeignKey(e => e.UsuarioId)
-                .OnDelete(DeleteBehavior.Cascade);
-            
-            entity.HasOne(e => e.Funko)
-                .WithMany()
-                .HasForeignKey(e => e.ProductoId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            // Concurrencia optimista en PostgreSQL usando la columna del sistema xmin
-            entity.Property(e => e.Version)
-                .HasColumnName("xmin")
-                .HasColumnType("xid")
-                .ValueGeneratedOnAddOrUpdate()
-                .IsConcurrencyToken();
-
-            entity.Property(e => e.CreatedAt);
-            entity.Property(e => e.UpdatedAt);
-            entity.Property(e => e.IsDeleted);
         });
     }
 }

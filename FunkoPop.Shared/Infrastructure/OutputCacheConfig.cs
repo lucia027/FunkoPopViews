@@ -1,0 +1,34 @@
+﻿namespace FunkoPop.Shared.Infrastructure;
+
+/// <summary>
+/// Configura la caché de salida del catálogo.
+/// </summary>
+public static class OutputCacheConfig {
+    /// <summary>
+    /// Registra la política funkos con 60 segundos de caducidad,
+    /// etiqueta de invalidación y variación por la cabecera Cookie.
+    /// </summary>
+    /// <param name="services">Colección de servicios de la aplicación.</param>
+    /// <returns>La colección de servicios para encadenar la configuración.</returns>
+    public static IServiceCollection AddOutputCacheConfig(this IServiceCollection services) {
+        services.AddOutputCache(options => {
+            options.AddPolicy("funkos", politica => politica
+                .Expire(TimeSpan.FromSeconds(60))
+                .Tag("funkos")
+                .SetVaryByHeader(new[] { "Cookie" }));
+        });
+
+        return services;
+    }
+
+    /// <summary>
+    /// Incorpora la caché de salida al conducto HTTP.
+    /// Debe colocarse después del enrutamiento y antes de los endpoints.
+    /// </summary>
+    /// <param name="app">Aplicación cuyo conducto HTTP se configura.</param>
+    /// <returns>La aplicación para encadenar la configuración.</returns>
+    public static IApplicationBuilder UseOutputCacheConfig(this IApplicationBuilder app) {
+        app.UseOutputCache();
+        return app;
+    }
+}

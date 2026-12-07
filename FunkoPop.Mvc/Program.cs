@@ -59,6 +59,8 @@ try {
         .AddCache(builder.Configuration)
         // Registrar Gzip con nivel Fastest, también para HTTPS.
         .AddResponseCompressionConfig()
+        // Registrar la política de caché de salida del catálogo.
+        .AddOutputCacheConfig()
         .AddSessionState(".FunkoPop.Session")
         .AddStorage(builder.Configuration)
         .AddServices()
@@ -107,6 +109,10 @@ try {
     app.UseRouting();
     app.UseAuthentication();
     app.UseAuthorization();
+
+    // Activar la caché después de comprobar la identidad y los permisos.
+    app.UseOutputCacheConfig();
+
     // Habilitar la sesión antes de ejecutar controladores y páginas.
     app.UseSession();
 

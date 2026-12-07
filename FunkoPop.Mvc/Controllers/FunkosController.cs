@@ -6,6 +6,7 @@ using FunkoPop.Shared.Services.Funko;
 using FunkoPop.Shared.Services.Proveedor;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace FunkoPop.Mvc.Controllers;
 
@@ -17,20 +18,25 @@ public class FunkosController : Controller
     private readonly IFunkoService _funkoService;
     private readonly ICategoriaService _categoriaService;
     private readonly IProveedorService _proveedorService;
+    private readonly IOutputCacheStore _outputCacheStore;
 
     public FunkosController(IFunkoService funkoService,
         ICategoriaService categoriaService,
-        IProveedorService proveedorService)
+        IProveedorService proveedorService,
+        IOutputCacheStore outputCacheStore)
     {
         _funkoService = funkoService;
         _categoriaService = categoriaService;
         _proveedorService = proveedorService;
+        _outputCacheStore = outputCacheStore;
     }
-
+    
     /// <summary>
     /// Muestra la vista de inicio del catálogo de Funkos.
     /// </summary>
+    [OutputCache(PolicyName = "funkos", VaryByQueryKeys = new[] { "nombre", "categoria" })]
     public async Task<IActionResult> Index(string? nombre, string? categoria) {
+        Serilog.Log.Information("Ejecutando Index: generando el catálogo");
         var funkos = await _funkoService.GetAll();
         var categorias = await _categoriaService.GetAll();
         
@@ -80,6 +86,9 @@ public class FunkosController : Controller
             TempData["Error"] = result.Error.Message;
             return View(await CrearFormulario(model.Funko));
         }
+        
+        // El catálogo ha cambiado: eliminar las respuestas cacheadas de Funkos.
+        await _outputCacheStore.EvictByTagAsync("funkos", CancellationToken.None);
 
         TempData["Success"] = "Producto creado exitosamente";
 
@@ -167,8 +176,12 @@ public class FunkosController : Controller
                 nameof(Details), new { id = id }
             );
         }
+        
+        // El catálogo ha cambiado: eliminar las respuestas cacheadas de Funkos.
+        await _outputCacheStore.EvictByTagAsync("funkos", CancellationToken.None);
 
         TempData["Success"] = "Funko eliminado correctamente";
+        
         return RedirectToAction(nameof(Index));
     }
     
@@ -270,6 +283,9 @@ public class FunkosController : Controller
 
             return View(model);
         }
+        
+        // El catálogo ha cambiado: eliminar las respuestas cacheadas de Funkos.
+        await _outputCacheStore.EvictByTagAsync("funkos", CancellationToken.None);
 
         TempData["Success"] = "Producto actualizado correctamente";
 

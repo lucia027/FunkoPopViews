@@ -409,3 +409,112 @@ form.toolbar .input-wrap {
     .my-account-spark-one { top: 25px; right: 38px; font-size: 23px; }
     .my-account-spark-two { bottom: 58px; left: 14px; font-size: 19px; }
 }
+
+/* Carrito: mismas piezas del catálogo (list-head + product-row + icon-button).
+   Se cambia el resumen a tarjeta crema para que no quede todo azul y el total mande. */
+.cart-line-data { display: contents; }
+.cart-qty {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid #ecd9a0;
+    border-radius: 999px;
+    background: #fffdf4;
+    color: #735a29;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.cart-subtotal {
+    font-size: .95rem;
+    font-weight: 800;
+    white-space: nowrap;
+    color: #47758f;
+}
+.cart-line .row-actions { gap: 4px; }
+
+/* Etiqueta de columna: oculta en escritorio (ya la dice la cabecera) y visible en móvil. */
+.cart-cell-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.cart-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px 26px;
+    margin-top: 22px;
+    padding: 24px 26px;
+    border: 1px solid #f0e2b4;
+    border-radius: var(--radius);
+    background: linear-gradient(120deg, #fff9e7, #fff2c6);
+    box-shadow: var(--shadow);
+}
+.cart-summary .cart-total {
+    grid-template-columns: auto auto;
+    gap: 12px 36px;
+    text-align: left;
+}
+.cart-summary .cart-total dt {
+    font-size: .73rem;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #8a7038;
+}
+.cart-summary .cart-total dd {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #47758f;
+}
+.cart-summary .cart-total > div:first-child dd {
+    font-size: 1.1rem;
+    color: #5d7f91;
+}
+.cart-summary .form-actions { margin-top: 0; }
+
+@media (max-width: 800px) {
+    .cart-line { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 15px; }
+    .cart-line > .product-info { grid-column: 1 / -1; grid-row: 1; }
+    .cart-line > .cart-line-data {
+        display: flex;
+        grid-column: 1;
+        grid-row: 2;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+    }
+    .cart-line > .row-actions { grid-column: 2; grid-row: 2; align-self: center; margin: 0; }
+    .cart-cell-label {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0 4px 0 0;
+        overflow: visible;
+        clip-path: none;
+        font-size: .7rem;
+        font-weight: 700;
+        color: var(--muted);
+    }
+}
+
+@media (max-width: 560px) {
+    .cart-line .icon-button { width: 36px; height: 36px; }
+    .cart-line .icon-button svg { width: 17px; height: 17px; }
+    .cart-line .cart-line-data .price { font-size: .87rem; }
+    .cart-summary { padding: 20px; gap: 16px; }
+    .cart-summary .cart-total { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .cart-summary .form-actions { width: 100%; }
+    .cart-summary .form-actions > * { flex: 1; }
+    .cart-summary .form-actions .button { width: 100%; font-size: .8rem; white-space: normal; }
+}

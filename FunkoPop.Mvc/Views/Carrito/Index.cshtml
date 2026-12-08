@@ -19,6 +19,12 @@
     <span class="eyebrow">UN LUGAR PARA TUS FAVORITOS</span>
     <h1>Tu carrito.</h1>
     <p>Un huequito para esos Funkos que te hacen sonreír.</p>
+    @if (Model.Items.Any())
+    {
+        <div class="hero-tags">
+            <span class="tag yellow">✦ @Model.TotalItems @(Model.TotalItems == 1 ? "artículo" : "artículos")</span>
+        </div>
+    }
 </div>
 
 @if (!Model.Items.Any())
@@ -43,83 +49,96 @@
 }
 else
 {
-    <!-- Líneas del carrito con el aspecto de la maqueta .cart-table -->
-    <div class="cart-table-region" tabindex="0" role="region" aria-label="Líneas del carrito">
-        <table class="cart-table">
-            <thead>
-                <tr>
-                    <th scope="col">Producto</th>
-                    <th scope="col">Precio</th>
-                    <th scope="col">Cantidad</th>
-                    <th scope="col">Subtotal</th>
-                    <th scope="col">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var linea in Model.Items)
-                {
-                    var subtotal = linea.Precio * linea.Cantidad;
+    <!-- Líneas con las mismas piezas del catálogo: cabecera + fila + iconos de acción. -->
+    <section class="panel" aria-label="Líneas del carrito">
+        <div class="list-head" aria-hidden="true">
+            <span>FUNKO</span>
+            <span>PRECIO</span>
+            <span>CANTIDAD</span>
+            <span>SUBTOTAL</span>
+            <span></span>
+        </div>
 
-                    <tr>
-                        <th scope="row">
+        @foreach (var linea in Model.Items)
+        {
+            var subtotal = linea.Precio * linea.Cantidad;
+
+            <article class="product-row cart-line">
+                <div class="product-info">
+                    <div>
+                        <a class="product-title"
+                           asp-controller="Funkos"
+                           asp-action="Details"
+                           asp-route-id="@linea.FunkoId">
                             @linea.Nombre
-                            <small>Código @linea.FunkoId</small>
-                        </th>
+                        </a>
+                        <p class="product-meta">Funko Pop! · #@linea.FunkoId</p>
+                    </div>
+                </div>
 
-                        <td>@linea.Precio.ToString("N2") €</td>
+                <div class="cart-line-data">
+                    <span class="price">
+                        <span class="cart-cell-label">Precio</span>@linea.Precio.ToString("N2") €
+                    </span>
 
-                        <td>@linea.Cantidad uds.</td>
+                    <span class="cart-qty">
+                        <span class="sr-only">Cantidad: </span>@linea.Cantidad uds
+                    </span>
 
-                        <td>@subtotal.ToString("N2") €</td>
+                    <span class="cart-subtotal">
+                        <span class="cart-cell-label">Subtotal</span>@subtotal.ToString("N2") €
+                    </span>
+                </div>
 
-                        <td>
-                            <div class="row-actions">
-                                <form asp-controller="Carrito"
-                                      asp-action="Anadir"
-                                      method="post">
-                                    <input type="hidden"
-                                           name="id"
-                                           value="@linea.FunkoId" />
+                <div class="row-actions">
+                    <form asp-controller="Carrito"
+                          asp-action="Anadir"
+                          method="post">
+                        <input type="hidden"
+                               name="id"
+                               value="@linea.FunkoId" />
 
-                                    <button type="submit"
-                                            class="button secondary"
-                                            aria-label="Añadir una unidad más de @linea.Nombre"
-                                            title="Añadir una unidad más">
-                                        +
-                                    </button>
-                                </form>
+                        <button type="submit"
+                                class="icon-button"
+                                aria-label="Añadir una unidad más de @linea.Nombre"
+                                title="Añadir una unidad más">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                        </button>
+                    </form>
 
-                                <a class="button secondary"
-                                   asp-controller="Funkos"
-                                   asp-action="Details"
-                                   asp-route-id="@linea.FunkoId">
-                                    Ver detalles
-                                </a>
+                    <a class="icon-button"
+                       asp-controller="Funkos"
+                       asp-action="Details"
+                       asp-route-id="@linea.FunkoId"
+                       aria-label="Ver detalles de @linea.Nombre"
+                       title="Ver detalles">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+                    </a>
 
-                                <form asp-controller="Carrito"
-                                      asp-action="Quitar"
-                                      method="post">
-                                    <input type="hidden"
-                                           name="id"
-                                           value="@linea.FunkoId" />
+                    <form asp-controller="Carrito"
+                          asp-action="Quitar"
+                          method="post">
+                        <input type="hidden"
+                               name="id"
+                               value="@linea.FunkoId" />
 
-                                    <button type="submit" class="button secondary">
-                                        Eliminar línea
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                        <button type="submit"
+                                class="icon-button delete"
+                                aria-label="Eliminar la línea de @linea.Nombre"
+                                title="Eliminar línea">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
+                        </button>
+                    </form>
+                </div>
+            </article>
+        }
+    </section>
 
-    <!-- Resumen: unidades, total y acciones del carrito -->
-    <section class="panel cart-summary">
+    <!-- Resumen: totales a la izquierda, acciones a la derecha, en tarjeta crema. -->
+    <section class="cart-summary" aria-label="Resumen del carrito">
         <dl class="facts cart-total">
             <div>
-                <dt>Artículos en el carrito</dt>
+                <dt>Artículos</dt>
                 <dd>@Model.TotalItems</dd>
             </div>
             <div>
@@ -132,13 +151,15 @@ else
             <a class="button primary"
                asp-controller="Funkos"
                asp-action="Index">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
                 Volver al catálogo
             </a>
 
             <form asp-controller="Carrito"
                   asp-action="Vaciar"
                   method="post">
-                <button type="submit" class="button secondary">
+                <button type="submit" class="button danger">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
                     Vaciar carrito
                 </button>
             </form>

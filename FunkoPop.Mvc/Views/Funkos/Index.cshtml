@@ -1,16 +1,21 @@
 @model IndexViewModel
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+
 @{
     ViewData["Title"] = "Catálogo de Funkos";
 }
 
-@if (TempData["Success"] is string exito)
+@if (Context.Request.Cookies.ContainsKey(CookieTempDataProvider.CookieName))
 {
-    <div class="notice" role="status">@exito</div>
-}
+    if (TempData["Success"] is string exito)
+    {
+        <div class="notice" role="status">@exito</div>
+    }
 
-@if (TempData["Error"] is string error)
-{
-    <div class="notice danger" role="alert">@error</div>
+    if (TempData["Error"] is string error)
+    {
+        <div class="notice danger" role="alert">@error</div>
+    }
 }
 
 <section class="hero">

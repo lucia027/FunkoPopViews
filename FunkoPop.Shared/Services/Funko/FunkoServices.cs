@@ -308,6 +308,9 @@ public class FunkoServices(
             Nombre = item.Nombre,
             Precio = item.Precio,
             Stock = item.Stock,
+            Imagen = item.EliminarImagen
+                ? storage.GetRelativePath(_storageOptions.DefaultImage, _storageOptions.Folders["Funkos"])
+                : oldFunko.Imagen,
             CategoriaId = item.Categoria,
             ProveedorId = ObjectId.Parse(item.Proveedor),
             UpdatedAt = DateTime.UtcNow

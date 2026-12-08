@@ -20,7 +20,13 @@
             <nav aria-label="Navegación principal">
                 <a asp-controller="Funkos" asp-action="Index">Catálogo</a>
                 <a asp-controller="Categorias" asp-action="Index">Categorías</a>
-                <a asp-controller="Carrito" asp-action="Index">Carrito</a>
+                @if (User.Identity?.IsAuthenticated == false) {
+                    <a class="account-menu-link"
+                       asp-controller="Login" asp-action="Index">Carrito</a>
+                } 
+                @if (User.IsInRole("USER")) {
+                    <a asp-controller="Carrito" asp-action="Index">Carrito</a>
+                }
                 <a asp-page="/AcercaDe">Acerca de</a>
                 @if (User.Identity?.IsAuthenticated == true) {
                     <a class="account-menu-link"

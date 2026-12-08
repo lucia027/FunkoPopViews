@@ -1,5 +1,14 @@
 @model CarritoViewModel
 
+@if (TempData["Exito"] is string ok)
+{
+    <div class="notice" role="status">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="notice danger" role="alert">@err</div>
+}
+
 <div class="breadcrumb">
     <a asp-controller="Funkos" asp-action="Index">Catálogo</a>
     <span aria-hidden="true">/</span>
@@ -15,7 +24,6 @@
 @if (!Model.Items.Any())
 {
     <section class="empty" aria-labelledby="empty-cart-title">
-
         <img class="account-character"
              src="/imagenes/cinnamoroll-icon.png"
              alt=""
@@ -31,59 +39,94 @@
            asp-action="Index">
             Explorar el catálogo
         </a>
-
     </section>
 }
 else
 {
-    <section class="empty">
+    <!-- Líneas del carrito con el aspecto de la maqueta .cart-table -->
+    <div class="cart-table-region" tabindex="0" role="region" aria-label="Líneas del carrito">
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col">Cantidad</th>
+                    <th scope="col">Subtotal</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var linea in Model.Items)
+                {
+                    var subtotal = linea.Precio * linea.Cantidad;
 
-        <img class="account-character"
-             src="/imagenes/cinnamoroll-icon.png"
-             alt=""
-             width="88"
-             height="88" />
+                    <tr>
+                        <th scope="row">
+                            @linea.Nombre
+                            <small>Código @linea.FunkoId</small>
+                        </th>
 
-        <ul class="simple-category-list">
+                        <td>@linea.Precio.ToString("N2") €</td>
 
-            @foreach (var linea in Model.Items)
-            {
-                var subtotal = linea.Precio * linea.Cantidad;
+                        <td>@linea.Cantidad uds.</td>
 
-                <li>
-                    <a asp-controller="Funkos"
-                       asp-action="Details"
-                       asp-route-id="@linea.FunkoId">
-                        @linea.Nombre
-                    </a>
+                        <td>@subtotal.ToString("N2") €</td>
 
-                    <span>@linea.Precio</span>
+                        <td>
+                            <div class="row-actions">
+                                <a class="button secondary"
+                                   asp-controller="Funkos"
+                                   asp-action="Details"
+                                   asp-route-id="@linea.FunkoId">
+                                    Ver detalles
+                                </a>
 
-                    <span>@linea.Cantidad uds.</span>
+                                <form asp-controller="Carrito"
+                                      asp-action="Quitar"
+                                      method="post">
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@linea.FunkoId" />
 
-                    <span>@subtotal</span>
+                                    <button type="submit" class="button secondary">
+                                        Eliminar línea
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 
-                    <form asp-controller="Carrito"
-                          asp-action="Quitar"
-                          method="post">
+    <!-- Resumen: unidades, total y acciones del carrito -->
+    <section class="panel cart-summary">
+        <dl class="facts cart-total">
+            <div>
+                <dt>Artículos en el carrito</dt>
+                <dd>@Model.TotalItems</dd>
+            </div>
+            <div>
+                <dt>Total a pagar</dt>
+                <dd>@Model.PrecioTotal.ToString("N2") €</dd>
+            </div>
+        </dl>
 
-                        <input type="hidden"
-                               name="id"
-                               value="@linea.FunkoId" />
+        <div class="form-actions">
+            <a class="button primary"
+               asp-controller="Funkos"
+               asp-action="Index">
+                Volver al catálogo
+            </a>
 
-                        <button type="submit" class="button secondary">
-                            Quitar
-                        </button>
-
-                    </form>
-                </li>
-            }
-
-        </ul>
-
-        <h2>Unidades totales: @Model.TotalItems</h2>
-
-        <h2>Precio total: @Model.Price</h2>
-
+            <form asp-controller="Carrito"
+                  asp-action="Vaciar"
+                  method="post">
+                <button type="submit" class="button secondary">
+                    Vaciar carrito
+                </button>
+            </form>
+        </div>
     </section>
 }

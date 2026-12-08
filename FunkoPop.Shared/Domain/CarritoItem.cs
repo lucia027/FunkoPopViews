@@ -16,7 +16,7 @@ public record CarritoItem
     /// <summary>
     /// El nombre del funko.
     /// </summary>
-    public string Nombre { get; set; }
+    public string Nombre { get; set; } = string.Empty;
 
     /// <summary>
     /// Precio unitario del Funko en el momento en que se añadió al carrito,

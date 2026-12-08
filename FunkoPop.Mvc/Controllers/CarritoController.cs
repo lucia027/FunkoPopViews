@@ -16,11 +16,12 @@ namespace FunkoPop.Mvc.Controllers;
 public class CarritoController(ICarritoService carrito, IFunkoService servicio) : Controller
 {
     /// <summary>
-    /// Vista del carrito con sus líneas.
+    /// Vista del carrito con sus líneas y los totales del resumen.
     /// </summary>
-    /// <returns>Vista con las líneas que hay ahora en la sesión.</returns>
+    /// <returns>Vista con las líneas y los totales leídos de la sesión.</returns>
     [HttpGet]
-    public IActionResult Index() => View(new CarritoViewModel(carrito.GetLines(), carrito.TotalUnits, carrito.TotalPrice));
+    public IActionResult Index()
+        => View(new CarritoViewModel(carrito.GetLines(), carrito.TotalPrice, carrito.TotalUnits));
 
     /// <summary>
     /// Añade una unidad del producto. En el formulario solo viaja el identificador:

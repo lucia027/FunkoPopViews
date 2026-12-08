@@ -29,7 +29,6 @@
             <a class="button primary" asp-controller="Funkos" asp-action="Create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Nuevo Funko</a>
         }
     </div>
-    @* La búsqueda y el filtrado se conectarán después a la acción Index. *@
     <form class="toolbar" asp-controller="Funkos" asp-action="Index" method="get">
         <div class="input-wrap">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
@@ -87,10 +86,26 @@
                             <a class="icon-button" asp-controller="Funkos" asp-action="Edit" asp-route-id="@funko.Id" aria-label="Editar @funko.Nombre" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
                             <a class="icon-button delete" asp-controller="Funkos" asp-action="Delete" asp-route-id="@funko.Id" aria-label="Eliminar @funko.Nombre" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
                         }
+                        @if (User.Identity?.IsAuthenticated == true) {
                         <form asp-controller="Carrito" asp-action="Anadir" method="post">
                             <input type="hidden" name="id" value="@funko.Id" />
                             <button type="submit" class="icon-button cart-add-icon" asp-controller="Carrito" asp-action="Anadir" asp-route-id="@funko.Id"  aria-label="Añadir este Funko al carrito" title="Añadir al carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg></button>
                         </form>
+                        } else {
+                            <a class="icon-button cart-add-icon"
+                               asp-controller="Login"
+                               asp-action="Index"
+                               aria-label="Inicia sesión para añadir al carrito"
+                               title="Inicia sesión para añadir al carrito">
+
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 4h2l2 12h12l2-8H6" />
+                                    <circle cx="9" cy="20" r="1" />
+                                    <circle cx="18" cy="20" r="1" />
+                                </svg>
+
+                            </a>
+                        }
                     </div>
                 </article>
             }

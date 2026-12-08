@@ -34,4 +34,9 @@ public interface ICarritoService
     /// Suma de unidades de todas las líneas, para el contador del layout.
     /// </summary>
     int TotalUnits { get; }
+    
+    /// <summary>
+    /// Suma de los precios * cantidades.
+    /// </summary>
+    decimal TotalPrice { get; }
 }

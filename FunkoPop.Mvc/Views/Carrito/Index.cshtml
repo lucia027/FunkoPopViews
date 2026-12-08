@@ -1,16 +1,89 @@
-<!-- MAQUETA DE PRESENTACIÓN: variante principal, carrito vacío. -->
+@model CarritoViewModel
+
 <div class="breadcrumb">
-    <a href="/Funkos">Catálogo</a><span aria-hidden="true">/</span><span>Carrito</span>
+    <a asp-controller="Funkos" asp-action="Index">Catálogo</a>
+    <span aria-hidden="true">/</span>
+    <span>Carrito</span>
 </div>
+
 <div class="page-intro">
     <span class="eyebrow">UN LUGAR PARA TUS FAVORITOS</span>
     <h1>Tu carrito.</h1>
     <p>Un huequito para esos Funkos que te hacen sonreír.</p>
 </div>
-<!-- PENDIENTE MVC: mostrar este estado cuando el carrito esté vacío. -->
-<section class="empty" aria-labelledby="empty-cart-title">
-    <img class="account-character" src="/imagenes/cinnamoroll-icon.png" alt="" width="88" height="88" />
-    <h2 id="empty-cart-title">Tu carrito aún está vacío.</h2>
-    <p>El catálogo está lleno de pequeños amigos esperando encontrar su sitio.</p>
-    <a class="button primary" href="/Funkos">Explorar el catálogo</a>
-</section>
+
+@if (!Model.Items.Any())
+{
+    <section class="empty" aria-labelledby="empty-cart-title">
+
+        <img class="account-character"
+             src="/imagenes/cinnamoroll-icon.png"
+             alt=""
+             width="88"
+             height="88" />
+
+        <h2 id="empty-cart-title">Tu carrito aún está vacío.</h2>
+
+        <p>El catálogo está lleno de pequeños amigos esperando encontrar su sitio.</p>
+
+        <a class="button primary"
+           asp-controller="Funkos"
+           asp-action="Index">
+            Explorar el catálogo
+        </a>
+
+    </section>
+}
+else
+{
+    <section class="empty">
+
+        <img class="account-character"
+             src="/imagenes/cinnamoroll-icon.png"
+             alt=""
+             width="88"
+             height="88" />
+
+        <ul class="simple-category-list">
+
+            @foreach (var linea in Model.Items)
+            {
+                var subtotal = linea.Precio * linea.Cantidad;
+
+                <li>
+                    <a asp-controller="Funkos"
+                       asp-action="Details"
+                       asp-route-id="@linea.FunkoId">
+                        @linea.Nombre
+                    </a>
+
+                    <span>@linea.Precio</span>
+
+                    <span>@linea.Cantidad uds.</span>
+
+                    <span>@subtotal</span>
+
+                    <form asp-controller="Carrito"
+                          asp-action="Quitar"
+                          method="post">
+
+                        <input type="hidden"
+                               name="id"
+                               value="@linea.FunkoId" />
+
+                        <button type="submit" class="button secondary">
+                            Quitar
+                        </button>
+
+                    </form>
+                </li>
+            }
+
+        </ul>
+
+        <h2>Unidades totales: @Model.TotalItems</h2>
+
+        <h2>Precio total: @Model.Price</h2>
+
+    </section>
+}

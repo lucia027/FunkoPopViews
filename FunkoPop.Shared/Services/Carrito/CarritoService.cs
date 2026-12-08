@@ -38,7 +38,7 @@ public class CarritoService(IHttpContextAccessor accessor) : ICarritoService
         CarritoItem linea;
         if (existente is null)
         {
-            linea = new CarritoItem {FunkoId = funko.Id, Nombre = funko.Nombre, Precio = funko.Precio, Cantidad = funko.Stock};
+            linea = new CarritoItem {FunkoId = funko.Id, Nombre = funko.Nombre, Precio = funko.Precio, Cantidad = 1};
             lineas.Add(linea);
         }
         else
@@ -69,4 +69,7 @@ public class CarritoService(IHttpContextAccessor accessor) : ICarritoService
 
     /// <inheritdoc />
     public int TotalUnits => GetLines().Sum(l => l.Cantidad);
+    
+    /// <inheritdoc />
+    public decimal TotalPrice => GetLines().Sum(l => l.Cantidad * l.Precio);
 }

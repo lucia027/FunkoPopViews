@@ -1,3 +1,4 @@
+using FunkoPop.Mvc.Models;
 using FunkoPop.Shared.Services.Carrito;
 using FunkoPop.Shared.Services.Funko;
 using Microsoft.AspNetCore.Mvc;
@@ -19,7 +20,7 @@ public class CarritoController(ICarritoService carrito, IFunkoService servicio) 
     /// </summary>
     /// <returns>Vista con las líneas que hay ahora en la sesión.</returns>
     [HttpGet]
-    public IActionResult Index() => View(carrito.GetLines());
+    public IActionResult Index() => View(new CarritoViewModel(carrito.GetLines(), carrito.TotalUnits, carrito.TotalPrice));
 
     /// <summary>
     /// Añade una unidad del producto. En el formulario solo viaja el identificador:

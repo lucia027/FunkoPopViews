@@ -74,6 +74,21 @@ else
 
                         <td>
                             <div class="row-actions">
+                                <form asp-controller="Carrito"
+                                      asp-action="Anadir"
+                                      method="post">
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@linea.FunkoId" />
+
+                                    <button type="submit"
+                                            class="button secondary"
+                                            aria-label="Añadir una unidad más de @linea.Nombre"
+                                            title="Añadir una unidad más">
+                                        +
+                                    </button>
+                                </form>
+
                                 <a class="button secondary"
                                    asp-controller="Funkos"
                                    asp-action="Details"

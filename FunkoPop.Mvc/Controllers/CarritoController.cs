@@ -1,6 +1,7 @@
 using FunkoPop.Mvc.Models;
 using FunkoPop.Shared.Services.Carrito;
 using FunkoPop.Shared.Services.Funko;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FunkoPop.Mvc.Controllers;
@@ -13,6 +14,7 @@ namespace FunkoPop.Mvc.Controllers;
 /// </summary>
 /// <param name="carrito">Carrito en sesión.</param>
 /// <param name="servicio">Catálogo: sirve para mirar si el producto existe antes de añadirlo.</param>
+[Authorize(Policy = "RequireUser")]
 public class CarritoController(ICarritoService carrito, IFunkoService servicio) : Controller
 {
     /// <summary>

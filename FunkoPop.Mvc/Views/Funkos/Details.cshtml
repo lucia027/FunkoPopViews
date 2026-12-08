@@ -39,12 +39,14 @@
                 <span class="visit-card-value" aria-label="Número de visitas en esta sesión">@ViewBag.Visitas</span>
             </div>
             <div class="detail-cart-actions">
-                @if (User.Identity?.IsAuthenticated == true) {
+                @if (User.IsInRole("USER")) {
                     <form asp-controller="Carrito" asp-action="Anadir" method="post">
                         <input type="hidden" name="id" value="@Model.Id" />
                         <button type="submit" class="button primary" asp-controller="Carrito" asp-action="Anadir" asp-route-id="@Model.Id"  aria-label="Añadir este Funko al carrito" title="Añadir al carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg></button>
                     </form>
-                } else {
+                }
+                @if (User.Identity?.IsAuthenticated == false)
+                {
                     <a class="button primary" asp-controller="Login" asp-action="Index" aria-describedby="add-cart-pending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>Añadir al carrito</a>
                 }
             </div>

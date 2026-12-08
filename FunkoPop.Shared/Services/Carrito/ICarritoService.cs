@@ -1,5 +1,7 @@
+using CSharpFunctionalExtensions;
 using FunkoPop.Shared.Domain;
 using FunkoPop.Shared.Dto.Funko;
+using FunkoPop.Shared.Errors;
 
 namespace FunkoPop.Shared.Services.Carrito;
 
@@ -15,8 +17,8 @@ public interface ICarritoService
     /// Añade una unidad del producto; si ya estaba, sube la cantidad en vez de repetir la línea.
     /// </summary>
     /// <param name="producto">Producto que se añade, con su precio del momento.</param>
-    /// <returns>La línea resultante, con la cantidad actualizada.</returns>
-    CarritoItem Add(FunkoDto producto);
+    /// <returns>La línea resultante, con la cantidad actualizada o un error de dominio.</returns>
+    Result<CarritoItem, DomainError> Add(FunkoDto producto);
 
     /// <summary>
     /// Quita la línea entera del producto indicado.

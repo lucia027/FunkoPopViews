@@ -1,5 +1,7 @@
+using CSharpFunctionalExtensions;
 using FunkoPop.Shared.Domain;
 using FunkoPop.Shared.Dto.Funko;
+using FunkoPop.Shared.Errors;
 using FunkoPop.Shared.Utils;
 
 namespace FunkoPop.Shared.Services.Carrito;
@@ -30,7 +32,7 @@ public class CarritoService(IHttpContextAccessor accessor) : ICarritoService
         Session.GetJson<List<CarritoItem>>(CartKey) ?? [];
 
     /// <inheritdoc />
-    public CarritoItem Add(FunkoDto funko)
+    public Result<CarritoItem, DomainError> Add(FunkoDto funko)
     {
         var lineas = GetLines().ToList();
         var existente = lineas.FirstOrDefault(l => l.FunkoId == funko.Id);
@@ -44,6 +46,7 @@ public class CarritoService(IHttpContextAccessor accessor) : ICarritoService
         else
         {
             linea = existente with { Cantidad = existente.Cantidad + 1 };
+            if (linea.Cantidad > funko.Stock) return CarritoItemError.StockInsuficente(linea.Nombre);
             lineas[lineas.IndexOf(existente)] = linea;
         }
 

@@ -41,7 +41,8 @@ public class CarritoController(ICarritoService carrito, IFunkoService servicio) 
         }
 
         var linea = carrito.Add(funko.Value);
-        TempData["Exito"] = $"\"{linea.Nombre}\" se ha añadido al carrito";
+        if(linea.IsFailure)  TempData["Error"] = $"{linea.Error.Message}";
+        else TempData["Exito"] = $"\"{linea.Value.Nombre}\" se ha añadido al carrito";
         return RedirectToAction(nameof(Index));
     }
 

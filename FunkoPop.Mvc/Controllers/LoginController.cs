@@ -51,6 +51,13 @@ public class LoginController(SignInManager<AppUser> signInManager, UserManager<A
             foreach (var error in resultado.Errors) ModelState.AddModelError(string.Empty, error.Description);
             return View(input);
         }
+        
+        var resultadoRol = await userManager.AddToRoleAsync(usuario, "USER");                                                                                                       
+        if (!resultadoRol.Succeeded)
+        {
+            foreach (var error in resultadoRol.Errors) ModelState.AddModelError(string.Empty, error.Description);
+            return View(input);
+        }
 
         await signInManager.SignInAsync(usuario, isPersistent: false);
         return RedirectToAction("Index", "Funkos");

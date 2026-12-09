@@ -39,7 +39,7 @@ public class CategoriaRepositoryTests
         _provider = null;
         _context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql(_container.GetConnectionString()).Options);
-        await _context.Database.EnsureCreatedAsync();
+        await _context.Database.MigrateAsync();
         _databaseCreated = true;
         var servicios = new ServiceCollection();
         servicios.AddSingleton(_context);

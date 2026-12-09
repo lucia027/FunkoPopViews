@@ -54,7 +54,7 @@ public class FunkoTransactionsServiceTests
         _databaseCreated = false;
         _context = null!;
         _context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(_container.GetConnectionString()).Options);
-        await _context.Database.EnsureCreatedAsync();
+        await _context.Database.MigrateAsync();
         _databaseCreated = true;
         _storageMock = new Mock<IStorageService>();
         _cacheMock = new Mock<ICacheService>();

@@ -7,6 +7,7 @@ using FunkoPop.Shared.Models;
 using FunkoPop.Shared.Repositories.Proveedor;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using Moq;
@@ -41,7 +42,7 @@ public class EfcSeederTests
         _context = null!;
         _context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql(_container.GetConnectionString()).Options);
-        await _context.Database.EnsureCreatedAsync();
+        await _context.Database.MigrateAsync();
         _databaseCreated = true;
         _proveedorRepositoryMock = new Mock<IProveedorRepository>();
         var storageOptions = Options.Create(new StorageSettings
@@ -49,7 +50,7 @@ public class EfcSeederTests
             UploadPath = "uploads", DefaultImage = "DefaultImage.png",
             Folders = new Dictionary<string, string> { ["Funkos"] = "funkos" }
         });
-        _seeder = new EfcSeeder(_context, new Mock<ILogger<EfcSeeder>>().Object, _proveedorRepositoryMock.Object, storageOptions);
+        _seeder = new EfcSeeder(_context, NullLogger<EfcSeeder>.Instance, _proveedorRepositoryMock.Object, storageOptions);
     }
 
     [TearDown]
@@ -141,7 +142,7 @@ public class EfcSeederTests
     [TestCase("Funko Corp", true)]
     [TestCase("Toy Master", true)]
     [TestCase("Geek Toys", true)]
-    public async Task SeedAsync_ProveedorAusenteOEliminado_NoInsertaFunkosNiPropagaError(string nombre, bool eliminado)
+    public async Task SeedAsync_ProveedorAusenteOEliminado_PropagaErrorSinInsertarFunkos(string nombre, bool eliminado)
     {
         // Arrange
         var fecha = DateTime.UtcNow;
@@ -153,12 +154,13 @@ public class EfcSeederTests
         }.Where(p => eliminado || p.Nombre != nombre)
             .Select(p => p with { IsDeleted = eliminado && p.Nombre == nombre }).ToArray();
         _proveedorRepositoryMock.Setup(r => r.GetAll()).ReturnsAsync(proveedores);
-        Func<Task> accion = () => _seeder.SeedAsync();
 
         // Act
-        await accion.Should().NotThrowAsync();
+        Func<Task> accion = () => _seeder.SeedAsync();
 
         // Assert
+        await accion.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("Deben existir los proveedores activos Funko Corp, Toy Master y Geek Toys en MongoDB antes de sembrar los Funkos.");
         (await _context.Categorias.CountAsync()).Should().Be(6);
         (await _context.Funkos.CountAsync()).Should().Be(0);
         _proveedorRepositoryMock.Verify(r => r.GetAll(), Times.Once);
@@ -199,7 +201,7 @@ public class EfcSeederTests
     [TestCase("Sanrio")]
     [TestCase("Princesas")]
     [TestCase("Terror")]
-    public async Task SeedAsync_CategoriaExistenteEliminada_NoLaDuplicaNiCreaFunkos(string nombre)
+    public async Task SeedAsync_CategoriaExistenteEliminada_PropagaErrorSinDuplicarlaNiCrearFunkos(string nombre)
     {
         // Arrange
         var fecha = DateTime.UtcNow;
@@ -208,9 +210,11 @@ public class EfcSeederTests
         await _context.SaveChangesAsync();
 
         // Act
-        await _seeder.SeedAsync();
+        Func<Task> accion = () => _seeder.SeedAsync();
 
         // Assert
+        await accion.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage($"Debe existir la categoría activa {nombre} antes de sembrar los Funkos.");
         var persistida = await _context.Categorias.IgnoreQueryFilters().AsNoTracking().SingleAsync(c => c.Nombre == nombre);
         persistida.Id.Should().Be(categoria.Id);
         persistida.IsDeleted.Should().BeTrue();
@@ -221,16 +225,18 @@ public class EfcSeederTests
     }
 
     [Test]
-    public async Task SeedAsync_ErrorEnRepositorio_NoPropagaError()
+    public async Task SeedAsync_ErrorEnRepositorio_PropagaElErrorSinInsertarFunkos()
     {
         // Arrange
-        _proveedorRepositoryMock.Setup(r => r.GetAll()).ThrowsAsync(new InvalidOperationException("Sin conexión"));
-        Func<Task> accion = () => _seeder.SeedAsync();
+        var error = new InvalidOperationException("Sin conexión");
+        _proveedorRepositoryMock.Setup(r => r.GetAll()).ThrowsAsync(error);
 
         // Act
-        await accion.Should().NotThrowAsync();
+        Func<Task> accion = () => _seeder.SeedAsync();
 
         // Assert
+        (await accion.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("Sin conexión")).Which.Should().BeSameAs(error);
         (await _context.Funkos.CountAsync()).Should().Be(0);
         _proveedorRepositoryMock.Verify(r => r.GetAll(), Times.Once);
     }

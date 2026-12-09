@@ -289,11 +289,13 @@ public class FunkoServices(
             var resultNoImage = await UpdateNoImage(item, oldFunko);
             if (resultNoImage.IsFailure) return resultNoImage.Error;
             await cache.RemoveAsync(_funkoKey + key);
+            await cache.RemoveAsync(_funkoKey + oldFunko.Nombre);
             return resultNoImage.Value;
         }
         var resultWithImage = await UpdateWithImage(item, oldFunko);
         if (resultWithImage.IsFailure) return resultWithImage.Error;
         await cache.RemoveAsync(_funkoKey + key);
+        await cache.RemoveAsync(_funkoKey + oldFunko.Nombre);
         
         logger.LogInformation("Funko con ID {Key} actualizado exitosamente", key);
         return resultWithImage.Value;
@@ -321,7 +323,7 @@ public class FunkoServices(
         if (updated is null) {
             return FunkoError.FunkoNotFound(updating.Id);
         }
-        return updated.ToDto();
+        return await ToDtoConProveedor(updated);
     }
 
     /// <summary>
@@ -347,7 +349,8 @@ public class FunkoServices(
             UpdatedAt = DateTime.UtcNow
         };
         var result =  await transactionsService.Update(updating, file.Value, oldFunko.Imagen);
-        return result.IsFailure ? result.Error : result.Value.ToDto();
+        if (result.IsFailure) return result.Error;
+        return await ToDtoConProveedor(result.Value);
     }
 
     /// <inheritdoc cref="IFunkoService.GetAll" />

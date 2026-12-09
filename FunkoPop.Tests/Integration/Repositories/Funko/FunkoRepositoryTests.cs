@@ -42,7 +42,7 @@ public class FunkoRepositoryTests
         _context = null!;
         _context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql(_container.GetConnectionString()).Options);
-        await _context.Database.EnsureCreatedAsync();
+        await _context.Database.MigrateAsync();
         _databaseCreated = true;
         _repository = new FunkoRepository(_context, new Mock<ILogger<FunkoRepository>>().Object);
     }
@@ -134,8 +134,15 @@ public class FunkoRepositoryTests
         var created = await _repository.Create(funko);
 
         // Assert
-        created.Should().Be(funko);
-        (await _context.Funkos.CountAsync()).Should().Be(1);
+        // PostgreSQL genera xmin al insertar: no tiene por qué seguir en cero.
+        created.Version.Should().BeGreaterThan(0u);
+        created.Should().BeEquivalentTo(funko with { Version = created.Version });
+        await using var lectura = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(_container.GetConnectionString()).Options);
+        var persistido = await lectura.Funkos.AsNoTracking().Include(f => f.Categoria).SingleAsync();
+        persistido.Should().BeEquivalentTo(created,
+            o => o.Using<DateTime>(c => c.Subject.Should().BeCloseTo(c.Expectation,
+                TimeSpan.FromMilliseconds(1))).WhenTypeIs<DateTime>());
     }
 
     [Test]
@@ -198,7 +205,7 @@ public class FunkoRepositoryTests
             ObjectId.Parse("000000000000000000000001"), false, fecha, fecha);
         await _context.Categorias.AddAsync(categoria);
         await _context.SaveChangesAsync();
-        await _repository.Create(funko);
+        var creado = await _repository.Create(funko);
 
         // Act
         var result = await _repository.GetById(1);
@@ -207,7 +214,8 @@ public class FunkoRepositoryTests
         result.Should().NotBeNull();
         // La lectura materializa una entidad nueva desde PostgreSQL, incluido el constructor de EF.
         result.Should().NotBeSameAs(funko);
-        result.Should().BeEquivalentTo(funko,
+        creado.Version.Should().BeGreaterThan(0u);
+        result.Should().BeEquivalentTo(creado,
             o => o.Using<DateTime>(c => c.Subject.Should().BeCloseTo(c.Expectation,
                 TimeSpan.FromMilliseconds(1))).WhenTypeIs<DateTime>());
     }

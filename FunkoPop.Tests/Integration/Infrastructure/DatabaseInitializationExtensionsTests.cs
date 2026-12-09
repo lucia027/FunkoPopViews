@@ -8,6 +8,7 @@ using FunkoPop.Shared.Models;
 using FunkoPop.Shared.Repositories.Proveedor;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
@@ -51,11 +52,16 @@ public class DatabaseInitializationExtensionsTests
         repositorioMock.Setup(r => r.GetAll()).ReturnsAsync(proveedores);
         await using var contexto = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql(_container.GetConnectionString()).Options);
-        await contexto.Database.EnsureCreatedAsync();
+        await contexto.Database.MigrateAsync();
         await contexto.Categorias.AddAsync(new Categoria("Antigua", false, fecha, fecha, "antigua0001"));
         await contexto.SaveChangesAsync();
         contexto.ChangeTracker.Clear();
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Development" });
+        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?> {
+            ["Admin:Email"] = "admin@example.test", ["Admin:Password"] = "Admin123!"
+        });
+        builder.Services.AddIdentityConfiguration(builder.Configuration, builder.Environment);
+        builder.Services.AddScoped<UserSeeder>();
         var mongoClientMock = new Mock<IMongoClient>();
         var mongoDatabaseMock = new Mock<IMongoDatabase>();
         mongoDatabaseMock.Setup(d => d.Client).Returns(mongoClientMock.Object);

@@ -64,6 +64,7 @@ public class FunkosControllerTests {
         _funkoServiceMock = new Mock<IFunkoService>();
         _categoriaServiceMock = new Mock<ICategoriaService>();
         _proveedorServiceMock = new Mock<IProveedorService>();
+        _outPutCacheStore = new Mock<IOutputCacheStore>();
         _tempDataProviderMock = new Mock<ITempDataProvider>();
         _tempDataProviderMock.Setup(p => p.LoadTempData(It.IsAny<HttpContext>()));
         _tempDataProviderMock.Setup(p => p.LoadTempData(It.IsAny<HttpContext>()))
@@ -74,7 +75,7 @@ public class FunkosControllerTests {
             _proveedorServiceMock.Object,
             _outPutCacheStore.Object) {
             ControllerContext = new ControllerContext {
-                HttpContext = new DefaultHttpContext()
+                HttpContext = new DefaultHttpContext { Session = new FunkoPop.Tests.TestDoubles.FakeSession() }
             }
         };
         _controller.TempData = new TempDataDictionary(
@@ -85,7 +86,7 @@ public class FunkosControllerTests {
     /// Libera el controlador creado para la prueba.
     /// </summary>
     [TearDown]
-    public void TearDown() => _controller.Dispose();
+    public void TearDown() => _controller?.Dispose();
 
     /// <summary>
     /// Comprueba la búsqueda parcial, las mayúsculas, los filtros vacíos y su combinación.
@@ -326,6 +327,8 @@ public class FunkosControllerTests {
         _proveedorServiceMock.Verify(s => s.GetAll(), exito ? Times.Never() : Times.Once());
         _funkoServiceMock.Verify(s => s.Update(It.IsAny<UpdateFunkoDto>(), It.IsAny<long>()), Times.Never);
         _tempDataProviderMock.Verify(p => p.LoadTempData(_controller.HttpContext), Times.Once);
+        _outPutCacheStore.Verify(s => s.EvictByTagAsync("funkos", CancellationToken.None),
+            exito ? Times.Once() : Times.Never());
     }
 
     [TestCase(true)]
@@ -337,6 +340,8 @@ public class FunkosControllerTests {
             Categoria = funko.Categoria.Id, Proveedor = funko.Proveedor };
         var model = new EditViewModel { FunkoViejo = funko.Id, ImagenActual = funko.Imagen, Funko = dto };
         var error = CategoriaError.CategoriaBadRequest(dto.Categoria);
+        _funkoServiceMock.Setup(s => s.GetById(funko.Id))
+            .ReturnsAsync(Result.Success<FunkoDto, DomainError>(funko));
         _funkoServiceMock.Setup(s => s.Update(dto, funko.Id)).ReturnsAsync(exito
             ? Result.Success<FunkoDto, DomainError>(funko with { Precio = dto.Precio })
             : Result.Failure<FunkoDto, DomainError>(error));
@@ -368,6 +373,129 @@ public class FunkosControllerTests {
         _categoriaServiceMock.Verify(s => s.GetAll(), exito ? Times.Never() : Times.Once());
         _proveedorServiceMock.Verify(s => s.GetAll(), exito ? Times.Never() : Times.Once());
         _funkoServiceMock.Verify(s => s.Create(It.IsAny<CreateFunkoDto>()), Times.Never);
+        _funkoServiceMock.Verify(s => s.GetById(funko.Id), Times.Once);
+        _outPutCacheStore.Verify(s => s.EvictByTagAsync("funkos", CancellationToken.None),
+            exito ? Times.Once() : Times.Never());
         _tempDataProviderMock.Verify(p => p.LoadTempData(_controller.HttpContext), Times.Once);
+    }
+
+    [Test]
+    public async Task Create_Get_CargaOpcionesSinGuardar() {
+        // Arrange
+        _categoriaServiceMock.Setup(s => s.GetAll()).ReturnsAsync(_categorias);
+        _proveedorServiceMock.Setup(s => s.GetAll()).ReturnsAsync(_proveedores);
+        // Act
+        var resultado = await _controller.Create();
+        // Assert
+        var modelo = resultado.Should().BeOfType<ViewResult>().Subject.Model.Should().BeOfType<CreateViewModel>().Subject;
+        modelo.Funko.Should().NotBeNull();
+        modelo.Categorias.Should().Equal(_categorias);
+        modelo.Proveedores.Should().Equal(_proveedores);
+        _categoriaServiceMock.Verify(s => s.GetAll(), Times.Once);
+        _proveedorServiceMock.Verify(s => s.GetAll(), Times.Once);
+        _funkoServiceMock.Verify(s => s.Create(It.IsAny<CreateFunkoDto>()), Times.Never);
+        _outPutCacheStore.Verify(s => s.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Test]
+    public async Task Create_ModeloInvalido_ConservaFormularioSinGuardarNiInvalidarCache() {
+        // Arrange
+        var dto = new CreateFunkoDto { Nombre = "introducido" };
+        _controller.ModelState.AddModelError("Precio", "Precio inválido");
+        _categoriaServiceMock.Setup(s => s.GetAll()).ReturnsAsync(_categorias);
+        _proveedorServiceMock.Setup(s => s.GetAll()).ReturnsAsync(_proveedores);
+        // Act
+        var resultado = await _controller.Create(new CreateViewModel { Funko = dto });
+        // Assert
+        var modelo = resultado.Should().BeOfType<ViewResult>().Subject.Model.Should().BeOfType<CreateViewModel>().Subject;
+        modelo.Funko.Should().BeSameAs(dto);
+        modelo.Categorias.Should().Equal(_categorias);
+        modelo.Proveedores.Should().Equal(_proveedores);
+        _controller.ModelState.IsValid.Should().BeFalse();
+        _funkoServiceMock.Verify(s => s.Create(It.IsAny<CreateFunkoDto>()), Times.Never);
+        _categoriaServiceMock.Verify(s => s.GetAll(), Times.Once);
+        _proveedorServiceMock.Verify(s => s.GetAll(), Times.Once);
+        _outPutCacheStore.Verify(s => s.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Test]
+    public async Task Edit_ModeloInvalido_RecuperaImagenDelServidorYNoActualiza() {
+        // Arrange
+        var funko = _funkos[0];
+        var modelo = new EditViewModel { FunkoViejo = funko.Id, ImagenActual = "manipulada.png",
+            Funko = new UpdateFunkoDto { Nombre = "introducido" } };
+        _controller.ModelState.AddModelError("Precio", "Precio inválido");
+        _funkoServiceMock.Setup(s => s.GetById(funko.Id)).ReturnsAsync(Result.Success<FunkoDto, DomainError>(funko));
+        _categoriaServiceMock.Setup(s => s.GetAll()).ReturnsAsync(_categorias);
+        _proveedorServiceMock.Setup(s => s.GetAll()).ReturnsAsync(_proveedores);
+        // Act
+        var resultado = await _controller.Edit(modelo);
+        // Assert
+        resultado.Should().BeOfType<ViewResult>().Which.Model.Should().BeSameAs(modelo);
+        modelo.ImagenActual.Should().Be(funko.Imagen);
+        modelo.Funko.Nombre.Should().Be("introducido");
+        modelo.Categorias.Should().Equal(_categorias);
+        modelo.Proveedores.Should().Equal(_proveedores);
+        _funkoServiceMock.Verify(s => s.GetById(funko.Id), Times.Once);
+        _funkoServiceMock.Verify(s => s.Update(It.IsAny<UpdateFunkoDto>(), It.IsAny<long>()), Times.Never);
+        _categoriaServiceMock.Verify(s => s.GetAll(), Times.Once);
+        _proveedorServiceMock.Verify(s => s.GetAll(), Times.Once);
+        _outPutCacheStore.Verify(s => s.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Test]
+    public async Task Edit_PostInexistente_NoActualizaNiCargaOpciones() {
+        // Arrange
+        var modelo = new EditViewModel { FunkoViejo = 99 };
+        _funkoServiceMock.Setup(s => s.GetById(99)).ReturnsAsync(Result.Failure<FunkoDto, DomainError>(FunkoError.FunkoNotFound(99)));
+        // Act
+        var resultado = await _controller.Edit(modelo);
+        // Assert
+        resultado.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("Index");
+        _controller.TempData["Error"].Should().Be("Funko no encontrado");
+        _funkoServiceMock.Verify(s => s.GetById(99), Times.Once);
+        _funkoServiceMock.Verify(s => s.Update(It.IsAny<UpdateFunkoDto>(), It.IsAny<long>()), Times.Never);
+        _categoriaServiceMock.Verify(s => s.GetAll(), Times.Never);
+        _proveedorServiceMock.Verify(s => s.GetAll(), Times.Never);
+        _outPutCacheStore.Verify(s => s.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task DeleteConfirmado_ResultadoDelServicio_InvalidaCacheSoloEnExito(bool exito) {
+        // Arrange
+        var error = FunkoError.FunkoNotFound(1);
+        _funkoServiceMock.Setup(s => s.SoftDelete(1)).ReturnsAsync(exito
+            ? Result.Success<bool, DomainError>(true) : Result.Failure<bool, DomainError>(error));
+        // Act
+        var resultado = await _controller.DeleteConfirmado(1);
+        // Assert
+        var redirect = resultado.Should().BeOfType<RedirectToActionResult>().Subject;
+        redirect.ActionName.Should().Be(exito ? "Index" : "Details");
+        if (exito) _controller.TempData["Success"].Should().Be("Funko eliminado correctamente");
+        else {
+            redirect.RouteValues!["id"].Should().Be(1L);
+            _controller.TempData["Error"].Should().Be(error.Message);
+        }
+        _funkoServiceMock.Verify(s => s.SoftDelete(1), Times.Once);
+        _funkoServiceMock.Verify(s => s.HardDelete(It.IsAny<long>()), Times.Never);
+        _outPutCacheStore.Verify(s => s.EvictByTagAsync("funkos", CancellationToken.None), exito ? Times.Once() : Times.Never());
+    }
+
+    [TestCase(0)]
+    [TestCase(4)]
+    public async Task Details_Visita_IncrementeSoloElContadorDelFunko(int anteriores) {
+        // Arrange
+        _controller.HttpContext.Session.SetInt32("VisitasFunko_1", anteriores);
+        _controller.HttpContext.Session.SetInt32("VisitasFunko_2", 9);
+        _funkoServiceMock.Setup(s => s.GetById(1)).ReturnsAsync(Result.Success<FunkoDto, DomainError>(_funkos[0]));
+        // Act
+        await _controller.Details(1);
+        // Assert
+        ((int)_controller.ViewBag.Visitas).Should().Be(anteriores + 1);
+        _controller.HttpContext.Session.GetInt32("VisitasFunko_1").Should().Be(anteriores + 1);
+        _controller.HttpContext.Session.GetInt32("VisitasFunko_2").Should().Be(9);
+        _funkoServiceMock.Verify(s => s.GetById(1), Times.Once);
+        _outPutCacheStore.Verify(s => s.EvictByTagAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

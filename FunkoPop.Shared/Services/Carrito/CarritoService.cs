@@ -40,6 +40,7 @@ public class CarritoService(IHttpContextAccessor accessor) : ICarritoService
         CarritoItem linea;
         if (existente is null)
         {
+            if (funko.Stock < 1) return CarritoItemError.StockInsuficente(funko.Nombre);
             linea = new CarritoItem {FunkoId = funko.Id, Nombre = funko.Nombre, Precio = funko.Precio, Cantidad = 1};
             lineas.Add(linea);
         }

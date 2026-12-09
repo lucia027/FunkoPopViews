@@ -11,6 +11,7 @@ using NUnit.Framework;
 namespace FunkoPop.Tests.Storage;
 
 [TestFixture]
+[Category("Integration")]
 public class FileSystemStorageServiceTests
 {
     private string _directorio = null!;
@@ -219,17 +220,16 @@ public class FileSystemStorageServiceTests
     }
 
     [Test]
-    public void GetFullPath_RutaConBarraInicial_SeConsideraEnraizadaYNoSeModifica()
+    public void GetFullPath_RutaPublica_ResuelveDentroDeUploads()
     {
-        // En Windows, Path.IsPathRooted reconoce "/uploads/..." como ruta enraizada
-        // (cuelga de la unidad actual), por lo que se devuelve sin cambios.
+        // Arrange
         const string entrada = "/uploads/funkos/imagen.png";
 
         // Act
         var resultado = _service.GetFullPath(entrada);
 
         // Assert
-        resultado.Should().Be(entrada);
+        resultado.Should().Be(Path.GetFullPath(Path.Combine(_directorio, "uploads", "funkos", "imagen.png")));
     }
 
     [Test]

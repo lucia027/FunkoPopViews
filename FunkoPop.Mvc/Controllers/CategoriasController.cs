@@ -1,6 +1,7 @@
 using FunkoPop.Mvc.Models;
 using FunkoPop.Shared.Services.Categoria;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace FunkoPop.Mvc.Controllers;
 
@@ -25,6 +26,8 @@ public class CategoriasController : Controller {
     /// Obtiene las categorías y prepara el modelo para la vista del listado.
     /// </summary>
     /// <returns>Una tarea cuyo resultado es la vista Index con las categorías disponibles.</returns>
+    [HttpGet]
+    [OutputCache(PolicyName = "categorias")]
     public async Task<IActionResult> Index() {
         var categorias = await _categoriaService.GetAll();
         return View(new CategoriasViewModel(categorias.ToList()));

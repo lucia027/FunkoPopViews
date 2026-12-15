@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="TuColeccion" xml:space="preserve">
+        <value>나만의 컬렉션</value>
+    </data>
+    <data name="SubtituloColeccion" xml:space="preserve">
+        <value>하루를 특별하게 만드는 작은 보물들.</value>
+    </data>
+    <data name="BuscarPorNombre" xml:space="preserve">
+        <value>이름으로 검색</value>
+    </data>
+    <data name="BuscarPlaceholder" xml:space="preserve">
+        <value>작은 보물을 찾아보세요…</value>
+    </data>
+    <data name="FiltrarPorCategoria" xml:space="preserve">
+        <value>카테고리별 필터</value>
+    </data>
+    <data name="TodasLasCategorias" xml:space="preserve">
+        <value>모든 카테고리</value>
+    </data>
+    <data name="Buscar" xml:space="preserve">
+        <value>검색</value>
+    </data>
+    <data name="ColumnaFunko" xml:space="preserve">
+        <value>펀코</value>
+    </data>
+    <data name="ColumnaCategoria" xml:space="preserve">
+        <value>카테고리</value>
+    </data>
+    <data name="ColumnaPrecio" xml:space="preserve">
+        <value>가격</value>
+    </data>
+    <data name="ColumnaStock" xml:space="preserve">
+        <value>재고</value>
+    </data>
+    <data name="ColumnaAcciones" xml:space="preserve">
+        <value>작업</value>
+    </data>
+    <data name="CatalogoVacio" xml:space="preserve">
+        <value>표시할 펀코가 없습니다.</value>
+    </data>
+    <data name="TituloCatalogo" xml:space="preserve">
+        <value>펀코 카탈로그</value>
+    </data>
+    <data name="Idioma" xml:space="preserve">
+        <value>언어</value>
+    </data>
+    <data name="Bienvenida" xml:space="preserve">
+        <value>나만의 작은 공간에 오신 것을 환영합니다</value>
+    </data>
+    <data name="ColeccionaCosas" xml:space="preserve">
+        <value>좋아하는 것을 모으세요.</value>
+    </data>
+    <data name="GuardaSonrisas" xml:space="preserve">
+        <value>미소를 간직하세요.</value>
+    </data>
+    <data name="DescripcionInicio" xml:space="preserve">
+        <value>좋아하는 펀코를 가지런히 모아</value>
+    </data>
+    <data name="DescripcionTernura" xml:space="preserve">
+        <value>세상의 모든 귀여움을 담아보세요.</value>
+    </data>
+    <data name="ColeccionMuyTuya" xml:space="preserve">
+        <value>나만의 특별한 컬렉션</value>
+    </data>
+    <data name="ImagenInicio" xml:space="preserve">
+        <value>구름 속 카페에서 푸딩을 나눠 먹는 시나모롤과 폼폼푸린</value>
+    </data>
+    <data name="NuevoFunko" xml:space="preserve">
+        <value>새 펀코 등록</value>
+    </data>
+    <data name="PistaCatalogo" xml:space="preserve">
+        <value>펀코 팝 피규어 · 내 취향대로 꾸미는 컬렉션</value>
+    </data>
+    <data name="FunkosEncontrados" xml:space="preserve">
+        <value>개의 펀코를 찾았습니다</value>
+    </data>
+    <data name="Unidades" xml:space="preserve">
+        <value>개</value>
+    </data>
+    <data name="Ver" xml:space="preserve">
+        <value>보기:</value>
+    </data>
+    <data name="VerDetalle" xml:space="preserve">
+        <value>상세 보기</value>
+    </data>
+    <data name="AnadirEsteFunko" xml:space="preserve">
+        <value>이 펀코를 장바구니에 담기</value>
+    </data>
+    <data name="AnadirAlCarrito" xml:space="preserve">
+        <value>장바구니에 담기</value>
+    </data>
+    <data name="IniciaSesionCarrito" xml:space="preserve">
+        <value>장바구니에 담으려면 로그인하세요</value>
+    </data>
+    <data name="Editar" xml:space="preserve">
+        <value>수정</value>
+    </data>
+    <data name="Eliminar" xml:space="preserve">
+        <value>삭제</value>
+    </data>
+    <data name="NotaFinal" xml:space="preserve">
+        <value>귀여운 것을 위한 자리는 언제나 있어요</value>
+    </data>
+</root>

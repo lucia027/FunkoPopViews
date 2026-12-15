@@ -1,0 +1,125 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+
+    <data name="TuColeccion" xml:space="preserve">
+      <value>Your collection</value>
+    </data>
+
+    <data name="SubtituloColeccion" xml:space="preserve">
+        <value>Little treasures that make great days.</value>
+    </data>
+    <data name="BuscarPorNombre" xml:space="preserve">
+        <value>Search by name</value>
+    </data>
+    <data name="BuscarPlaceholder" xml:space="preserve">
+        <value>Find a little treasure…</value>
+    </data>
+    <data name="FiltrarPorCategoria" xml:space="preserve">
+        <value>Filter by category</value>
+    </data>
+    <data name="TodasLasCategorias" xml:space="preserve">
+        <value>All categories</value>
+    </data>
+    <data name="Buscar" xml:space="preserve">
+        <value>Search</value>
+    </data>
+    <data name="ColumnaFunko" xml:space="preserve">
+        <value>FUNKO</value>
+    </data>
+    <data name="ColumnaCategoria" xml:space="preserve">
+        <value>CATEGORY</value>
+    </data>
+    <data name="ColumnaPrecio" xml:space="preserve">
+        <value>PRICE</value>
+    </data>
+    <data name="ColumnaStock" xml:space="preserve">
+        <value>STOCK</value>
+    </data>
+    <data name="ColumnaAcciones" xml:space="preserve">
+        <value>ACTIONS</value>
+    </data>
+    <data name="CatalogoVacio" xml:space="preserve">
+        <value>No Funkos to display.</value>
+    </data>
+    <data name="TituloCatalogo" xml:space="preserve">
+        <value>Funko catalogue</value>
+    </data>
+    <data name="Idioma" xml:space="preserve">
+        <value>Language</value>
+    </data>
+    <data name="Bienvenida" xml:space="preserve">
+        <value>WELCOME TO YOUR LITTLE CORNER</value>
+    </data>
+    <data name="ColeccionaCosas" xml:space="preserve">
+        <value>Collect things.</value>
+    </data>
+    <data name="GuardaSonrisas" xml:space="preserve">
+        <value>Keep smiles.</value>
+    </data>
+    <data name="DescripcionInicio" xml:space="preserve">
+        <value>Your favourite Funkos, a little organisation</value>
+    </data>
+    <data name="DescripcionTernura" xml:space="preserve">
+        <value>and all the cuteness in the world.</value>
+    </data>
+    <data name="ColeccionMuyTuya" xml:space="preserve">
+        <value>A collection all your own</value>
+    </data>
+    <data name="ImagenInicio" xml:space="preserve">
+        <value>Cinnamoroll and Pompompurin share a pudding in a café among the clouds</value>
+    </data>
+    <data name="NuevoFunko" xml:space="preserve">
+        <value>New Funko</value>
+    </data>
+    <data name="PistaCatalogo" xml:space="preserve">
+        <value>Funko Pop figures · Your collection, your way</value>
+    </data>
+    <data name="FunkosEncontrados" xml:space="preserve">
+        <value>Funkos found</value>
+    </data>
+    <data name="Unidades" xml:space="preserve">
+        <value>units</value>
+    </data>
+    <data name="Ver" xml:space="preserve">
+        <value>View</value>
+    </data>
+    <data name="VerDetalle" xml:space="preserve">
+        <value>View details</value>
+    </data>
+    <data name="AnadirEsteFunko" xml:space="preserve">
+        <value>Add this Funko to the cart</value>
+    </data>
+    <data name="AnadirAlCarrito" xml:space="preserve">
+        <value>Add to cart</value>
+    </data>
+    <data name="IniciaSesionCarrito" xml:space="preserve">
+        <value>Sign in to add to the cart</value>
+    </data>
+    <data name="Editar" xml:space="preserve">
+        <value>Edit</value>
+    </data>
+    <data name="Eliminar" xml:space="preserve">
+        <value>Delete</value>
+    </data>
+    <data name="NotaFinal" xml:space="preserve">
+        <value>There is always room for a little more cuteness</value>
+    </data>
+</root>

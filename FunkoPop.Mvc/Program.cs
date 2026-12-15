@@ -1,7 +1,5 @@
-using System.Globalization;
 using FunkoPop.Shared.Infrastructure;
 using FunkoPop.Shared.Services.Email;
-using Microsoft.AspNetCore.Localization;
 using Serilog;
 
 // Punto de entrada: registra los servicios compartidos, inicializa los datos
@@ -38,18 +36,16 @@ try {
             "Configuración incompatible: usa funkoapp-des con Development o funkoapp-prod con Production.");
     }
 
-    // Alojar controladores con vistas MVC y páginas Razor en la misma aplicación.
-    builder.Services.AddControllersWithViews();
-    builder.Services.AddRazorPages();
+    // Registrar la localización y la carpeta de recursos.
+    builder.Services.AddAppLocalization();
 
-    // Usar los formatos españoles de números y fechas en las peticiones.
-    var spanishCulture = new CultureInfo("es-ES");
-    builder.Services.Configure<RequestLocalizationOptions>(options =>
-    {
-        options.DefaultRequestCulture = new RequestCulture(spanishCulture);
-        options.SupportedCultures = [spanishCulture];
-        options.SupportedUICultures = [spanishCulture];
-    });
+    // Alojar MVC y Razor Pages con localización de vistas.
+    builder.Services.AddControllersWithViews()
+        .AddViewLocalization()
+        .AddDataAnnotationsLocalization();
+    builder.Services.AddRazorPages()
+        .AddViewLocalization()
+        .AddDataAnnotationsLocalization();
 
     // Registrar la infraestructura, los servicios compartidos y los datos iniciales.
     builder.Services
@@ -100,7 +96,8 @@ try {
         app.UseHsts();
     }
 
-    app.UseRequestLocalization();
+    // Fijar la cultura de la petición antes del enrutamiento y las vistas.
+    app.UseAppLocalization();
     app.UseSerilogRequestLogging();
     app.UseHttpsRedirection();
     // Publicar también las imágenes que se añadan a uploads durante la ejecución.

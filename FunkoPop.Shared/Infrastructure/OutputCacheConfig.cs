@@ -15,7 +15,7 @@ public static class OutputCacheConfig {
             options.AddPolicy("funkos", politica => politica
                 .Expire(TimeSpan.FromSeconds(60))
                 .Tag("funkos")
-                .SetVaryByHeader(new[] { "Cookie" }));
+                .SetVaryByHeader(new[] { "Cookie", "Accept-Language" }));
         });
 
         return services;

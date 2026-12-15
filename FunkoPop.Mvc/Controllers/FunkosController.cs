@@ -34,7 +34,7 @@ public class FunkosController : Controller
     /// <summary>
     /// Muestra la vista de inicio del catálogo de Funkos.
     /// </summary>
-    [OutputCache(PolicyName = "funkos", VaryByQueryKeys = new[] { "nombre", "categoria" })]
+    [OutputCache(PolicyName = "funkos", VaryByQueryKeys = new[] { "nombre", "categoria", "lang" })]
     public async Task<IActionResult> Index(string? nombre, string? categoria) {
         Serilog.Log.Information("Ejecutando Index: generando el catálogo");
         var funkos = await _funkoService.GetAll();

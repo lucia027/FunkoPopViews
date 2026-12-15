@@ -410,6 +410,34 @@ form.toolbar .input-wrap {
     .my-account-spark-two { bottom: 58px; left: 14px; font-size: 19px; }
 }
 
+/* Selector de idioma del catálogo: desplegable nativo sin JavaScript. */
+.header-inner:has(.language-toolbar) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; max-width: none; }
+.language-toolbar { display: flex; justify-content: flex-end; padding-left: 24px; border-left: 1px solid #aacbdc; }
+.language-selector { position: relative; }
+.language-selector > summary { list-style: none; cursor: pointer; gap: 12px; user-select: none; -webkit-user-select: none; caret-color: transparent; }
+.language-selector > summary::-webkit-details-marker { display: none; }
+.language-selector > summary:focus-visible { outline: 3px solid #5b93b5; outline-offset: 4px; }
+.language-chevron { transition: transform .15s ease; }
+.language-selector[open] .language-chevron { transform: rotate(180deg); }
+.language-options { position: absolute; top: calc(100% + 8px); right: 0; z-index: 10; display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 150px; margin: 0; padding: 8px; border: 1px solid #a9cddd; border-radius: 14px; background: #f0f8ff; box-shadow: 0 8px 24px #365f7926; }
+.language-options > a { display: block; padding: 9px 14px; border: 0; border-radius: 9px; color: #365f79; }
+.language-options > a:hover, .language-options > a[aria-current="true"] { background: #daedfc; }
+.language-options > a[aria-current="true"] { font-weight: 800; }
+.language-options > a:focus-visible { outline-offset: -3px; }
+
+@media (max-width: 1050px) {
+    .header-inner:has(.language-toolbar) { grid-template-columns: minmax(0, 1fr) auto; gap: 18px; }
+    .header-inner:has(.language-toolbar) > .brand { grid-column: 1; grid-row: 1; }
+    .header-inner:has(.language-toolbar) > nav { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; justify-content: flex-start; margin-top: 0; }
+    .language-toolbar { grid-column: 2; grid-row: 1; padding-left: 16px; }
+}
+
+@media (max-width: 560px) {
+    .header-inner:has(.language-toolbar) { padding-bottom: 16px; gap: 16px 10px; }
+    .language-toolbar { padding-left: 10px; }
+    .language-selector > summary { padding: 9px 12px; font-size: .8rem; gap: 6px; }
+}
+
 /* Carrito: mismas piezas del catálogo (list-head + product-row + icon-button).
    Se cambia el resumen a tarjeta crema para que no quede todo azul y el total mande. */
 .cart-line-data { display: contents; }

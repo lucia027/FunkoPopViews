@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="@(ViewData["IdiomaCatalogo"] ?? "es")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#edf6fc" />
-    <title>FunkoPop · Tu pequeño rincón feliz</title>
+    <title>@(ViewData["IdiomaCatalogo"] is not null ? $"FunkoPop · {ViewData["Title"]}" : "FunkoPop · Tu pequeño rincón feliz")</title>
     <link rel="icon" type="image/png" href="~/imagenes/logo-funkopop.png" />
     <link rel="apple-touch-icon" href="~/imagenes/logo-funkopop.png" />
     <link rel="stylesheet" href="~/css/funkopop.css" asp-append-version="true" />
@@ -36,6 +36,7 @@
                        asp-controller="Login" asp-action="Index">Cuenta</a>
                 }
             </nav>
+            @await RenderSectionAsync("HeaderActions", required: false)
         </div>
     </header>
     <main id="main" tabindex="-1">

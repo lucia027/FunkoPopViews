@@ -1,8 +1,30 @@
 @model IndexViewModel
-@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<SharedResource> Localizador
 
 @{
-    ViewData["Title"] = "Catálogo de Funkos";
+    ViewData["Title"] = Localizador["TituloCatalogo"].Value;
+    ViewData["IdiomaCatalogo"] = CultureInfo.CurrentUICulture.Name;
+}
+
+@section HeaderActions {
+<div class="language-toolbar">
+    <details class="language-selector">
+        <summary class="button secondary">@Localizador["Idioma"] <span class="language-chevron" aria-hidden="true">▾</span></summary>
+        <nav class="language-options" aria-label="@Localizador["Idioma"]">
+            <a asp-controller="Idioma" asp-action="Index" asp-route-lang="es-ES"
+               asp-route-nombre="@Model.Nombre" asp-route-categoria="@Model.CategoriaSeleccionada"
+               lang="es" aria-current="@(CultureInfo.CurrentUICulture.Name == "es-ES" ? "true" : "false")">es-ES</a>
+            <a asp-controller="Idioma" asp-action="Index" asp-route-lang="en-US"
+               asp-route-nombre="@Model.Nombre" asp-route-categoria="@Model.CategoriaSeleccionada"
+               lang="en" aria-current="@(CultureInfo.CurrentUICulture.Name == "en-US" ? "true" : "false")">en-US</a>
+            <a asp-controller="Idioma" asp-action="Index" asp-route-lang="ko-KR"
+               asp-route-nombre="@Model.Nombre" asp-route-categoria="@Model.CategoriaSeleccionada"
+               lang="ko" aria-current="@(CultureInfo.CurrentUICulture.Name == "ko-KR" ? "true" : "false")">ko-KR</a>
+        </nav>
+    </details>
+</div>
 }
 
 @if (Context.Request.Cookies.ContainsKey(CookieTempDataProvider.CookieName))
@@ -20,29 +42,32 @@
 
 <section class="hero">
     <div class="hero-copy">
-        <span class="eyebrow">BIENVENIDA A TU PEQUEÑO RINCÓN</span>
-        <h1>Colecciona cosas.<br /><em>Guarda sonrisas.</em></h1>
-        <p>Tus Funkos favoritos, un poquito de orden<br />y toda la ternura del mundo.</p>
-        <div class="hero-tags"><span class="tag blue">☁ Cinnamoroll</span><span class="tag yellow">✦ Pompompurin</span><span class="tag white">Una colección muy tuya</span></div>
+        <span class="eyebrow">@Localizador["Bienvenida"]</span>
+        <h1>@Localizador["ColeccionaCosas"]<br /><em>@Localizador["GuardaSonrisas"]</em></h1>
+        <p>@Localizador["DescripcionInicio"]<br />@Localizador["DescripcionTernura"]</p>
+        <div class="hero-tags"><span class="tag blue">☁ Cinnamoroll</span><span class="tag yellow">✦ Pompompurin</span><span class="tag white">@Localizador["ColeccionMuyTuya"]</span></div>
     </div>
-    <img class="hero-art" src="~/imagenes/ilustracion-inicio.png" alt="Cinnamoroll y Pompompurin comparten un pudding en una cafetería entre nubes" />
+    <img class="hero-art" src="~/imagenes/ilustracion-inicio.png" alt="@Localizador["ImagenInicio"]" />
 </section>
 <section aria-labelledby="catalog-title">
     <div class="section-heading">
-        <div><h2 id="catalog-title">Tu colección</h2><p>Pequeños tesoros que hacen grandes días.</p></div>
+        <div><h2 id="catalog-title">@Localizador["TuColeccion"]</h2>
+            <p>@Localizador["SubtituloColeccion"]</p>
+        </div>
         @if (User.IsInRole("ADMIN")) {
-            <a class="button primary" asp-controller="Funkos" asp-action="Create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Nuevo Funko</a>
+            <a class="button primary" asp-controller="Funkos" asp-action="Create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>@Localizador["NuevoFunko"]</a>
         }
     </div>
     <form class="toolbar" asp-controller="Funkos" asp-action="Index" method="get">
+        <input type="hidden" name="lang" value="@CultureInfo.CurrentUICulture.Name" />
         <div class="input-wrap">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
-            <label class="sr-only" for="search">Buscar por nombre</label>
-            <input id="search" name="nombre" value="@Model.Nombre" type="search" placeholder="Busca un pequeño tesoro…" />
+            <label class="sr-only" for="search">@Localizador["BuscarPorNombre"]</label>
+            <input id="search" name="nombre" value="@Model.Nombre" type="search" placeholder="@Localizador["BuscarPlaceholder"]" />
         </div>
-        <label class="sr-only" for="filter-category">Filtrar por categoría</label>
+        <label class="sr-only" for="filter-category">@Localizador["FiltrarPorCategoria"]</label>
         <select id="filter-category" name="categoria">
-            <option value="">Todas las categorías</option>
+            <option value="">@Localizador["TodasLasCategorias"]</option>
             @foreach (var categoria in Model.Categorias) {
                 @if (categoria.Id == Model.CategoriaSeleccionada) {
                     <option value="@categoria.Id" selected>@categoria.Nombre</option>
@@ -56,14 +81,14 @@
                 <circle cx="10.5" cy="10.5" r="6.5" />
                 <path d="m16 16 4 4" />
             </svg>
-            Buscar
+            @Localizador["Buscar"]
         </button>
     </form>
-    <div class="filters-row"><span class="catalog-hint">Figuras Funko Pop · Tu colección, a tu gusto</span><span class="results-count">@Model.Funkos.Count Funkos encontrados</span></div>
+    <div class="filters-row"><span class="catalog-hint">@Localizador["PistaCatalogo"]</span><span class="results-count">@Model.Funkos.Count @Localizador["FunkosEncontrados"]</span></div>
     <div class="panel">
-        <div class="list-head" aria-hidden="true"><span>FUNKO</span><span>CATEGORÍA</span><span>PRECIO</span><span>STOCK</span><span style="text-align:right">ACCIONES</span></div>
+        <div class="list-head" aria-hidden="true"><span>@Localizador["ColumnaFunko"]</span><span>@Localizador["ColumnaCategoria"]</span><span>@Localizador["ColumnaPrecio"]</span><span>@Localizador["ColumnaStock"]</span><span style="text-align:right">@Localizador["ColumnaAcciones"]</span></div>
         @if (Model.Funkos.Count == 0) {
-            <p class="empty">No hay Funkos para mostrar.</p>
+            <p class="empty">@Localizador["CatalogoVacio"]</p>
         } else {
             @foreach (var funko in Model.Funkos) {
                 <article class="product-row">
@@ -74,7 +99,7 @@
                                      src="@(string.IsNullOrEmpty(funko.Imagen)
                                                 ? Url.Content("~/imagenes/funko-sin-foto.png")
                                                 : Url.Content("~/" + funko.Imagen.TrimStart('/')))"
-                                     alt="" />
+                                     alt="" loading="lazy" />
                             </div>
                         </a>
                         <div>
@@ -83,15 +108,15 @@
                         </div>
                     </div>
                     <span class="product-category">@funko.Categoria.Nombre</span>
-                    <span class="price">@funko.Precio.ToString("0.00") €</span>
-                    <span class="stock">@funko.Stock unidades</span>
+                    <span class="price">@funko.Precio.ToString("C2", CultureInfo.CurrentCulture)</span>
+                    <span class="stock">@funko.Stock @Localizador["Unidades"]</span>
                     <div class="row-actions">
-                        <a class="icon-button" asp-controller="Funkos" asp-action="Details" asp-route-id="@funko.Id" aria-label="Ver @funko.Nombre" title="Ver detalle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
+                        <a class="icon-button" asp-controller="Funkos" asp-action="Details" asp-route-id="@funko.Id" aria-label="@Localizador["Ver"] @funko.Nombre" title="@Localizador["VerDetalle"]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
                         @if (User.IsInRole("USER"))
                         {
                             <form asp-controller="Carrito" asp-action="Anadir" method="post">
                                 <input type="hidden" name="id" value="@funko.Id"/>
-                                <button type="submit" class="icon-button cart-add-icon" asp-controller="Carrito" asp-action="Anadir" asp-route-id="@funko.Id" aria-label="Añadir este Funko al carrito" title="Añadir al carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></button>
+                                <button type="submit" class="icon-button cart-add-icon" asp-controller="Carrito" asp-action="Anadir" asp-route-id="@funko.Id" aria-label="@Localizador["AnadirEsteFunko"]" title="@Localizador["AnadirAlCarrito"]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></button>
                             </form>
                         }
                         
@@ -100,8 +125,8 @@
                             <a class="icon-button cart-add-icon"
                                asp-controller="Login"
                                asp-action="Index"
-                               aria-label="Inicia sesión para añadir al carrito"
-                               title="Inicia sesión para añadir al carrito">
+                               aria-label="@Localizador["IniciaSesionCarrito"]"
+                               title="@Localizador["IniciaSesionCarrito"]">
 
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M3 4h2l2 12h12l2-8H6" />
@@ -113,13 +138,13 @@
                         }
 
                         @if (User.IsInRole("ADMIN")) {
-                            <a class="icon-button" asp-controller="Funkos" asp-action="Edit" asp-route-id="@funko.Id" aria-label="Editar @funko.Nombre" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
-                            <a class="icon-button delete" asp-controller="Funkos" asp-action="Delete" asp-route-id="@funko.Id" aria-label="Eliminar @funko.Nombre" title="Eliminar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
+                            <a class="icon-button" asp-controller="Funkos" asp-action="Edit" asp-route-id="@funko.Id" aria-label="@Localizador["Editar"] @funko.Nombre" title="@Localizador["Editar"]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
+                            <a class="icon-button delete" asp-controller="Funkos" asp-action="Delete" asp-route-id="@funko.Id" aria-label="@Localizador["Eliminar"] @funko.Nombre" title="@Localizador["Eliminar"]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
                         }
                     </div>
                 </article>
             }
         }
     </div>
-    <p class="bottom-note"><span>✧</span> Siempre hay sitio para un poquito más de ternura <span>✧</span></p>
+    <p class="bottom-note"><span>✧</span> @Localizador["NotaFinal"] <span>✧</span></p>
 </section>

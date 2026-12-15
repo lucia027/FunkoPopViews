@@ -13,6 +13,10 @@ compartida en **.NET 10**.
 - MVC registra la infraestructura compartida y muestra el catálogo con sus
   categorías en `/`. La búsqueda y el filtrado todavía están pendientes.
 - MVC aloja también las páginas de `Pages/`, incluida `/AcercaDe`, en el mismo puerto.
+- `AcercaDe` se mantiene en Razor Pages con su propio `_ViewImports`, `_ViewStart`
+  y layout en `Pages/Shared`, siguiendo el apartado 12.3 del tema 3.
+  Los errores se atienden únicamente en MVC mediante la ruta explícita `/Error`;
+  no se conserva una segunda página Razor para esa dirección.
 - El hub no está publicado y el correo de MVC se procesa en memoria, sin SMTP.
 - Se mantienen las pruebas unitarias y de integración de la lógica compartida.
 - Hay pruebas unitarias de los listados MVC de Funkos y categorías. No renderizan

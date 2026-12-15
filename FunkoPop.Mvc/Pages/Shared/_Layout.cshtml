@@ -7,7 +7,7 @@
     <title>@ViewData["Title"] · FunkoPop</title>
     <link rel="icon" type="image/png" href="~/imagenes/logo-funkopop.png" />
     <link rel="apple-touch-icon" href="~/imagenes/logo-funkopop.png" />
-    <link rel="stylesheet" href="~/css/funkopop.css" />
+    <link rel="stylesheet" href="~/css/funkopop.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip" href="#main">Saltar al contenido</a>
@@ -20,6 +20,13 @@
             <nav aria-label="Navegación principal">
                 <a asp-controller="Funkos" asp-action="Index">Catálogo</a>
                 <a asp-controller="Categorias" asp-action="Index">Categorías</a>
+                @if (User.Identity?.IsAuthenticated == false) {
+                    <a class="account-menu-link"
+                       asp-controller="Login" asp-action="Index">Carrito</a>
+                }
+                @if (User.IsInRole("USER")) {
+                    <a asp-controller="Carrito" asp-action="Index">Carrito</a>
+                }
                 <a asp-page="/AcercaDe">Acerca de</a>
                 @if (User.Identity?.IsAuthenticated == true) {
                     <a class="account-menu-link"
@@ -29,6 +36,7 @@
                        asp-controller="Login" asp-action="Index">Cuenta</a>
                 }
             </nav>
+            @await RenderSectionAsync("HeaderActions", required: false)
         </div>
     </header>
     <main id="main" tabindex="-1">

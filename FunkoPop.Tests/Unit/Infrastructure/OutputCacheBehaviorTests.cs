@@ -15,29 +15,51 @@ namespace FunkoPop.Tests.Unit.Infrastructure;
 [Category("Unit")]
 public class OutputCacheBehaviorTests
 {
-    [Test]
-    public async Task Get_MismaConsulta_RespondeDesdeCacheLaSegundaVez()
+    [TestCase("funkos")]
+    [TestCase("categorias")]
+    [TestCase("acerca")]
+    public async Task Get_MismaConsulta_RespondeDesdeCacheLaSegundaVez(string politica)
     {
         // Arrange
         using var conducto = new Conducto();
         // Act
-        var primera = await conducto.Peticion();
-        var segunda = await conducto.Peticion();
+        var primera = await conducto.Peticion(politica: politica);
+        var segunda = await conducto.Peticion(politica: politica);
         // Assert
         conducto.Llegadas.Should().Be(1);
         primera.Should().BeEmpty();
         segunda.Should().NotBeEmpty();
     }
 
-    [Test]
-    public async Task Get_CookiesDistintas_NoComparteLaRespuesta()
+    [TestCase("funkos")]
+    [TestCase("categorias")]
+    [TestCase("acerca")]
+    public async Task Get_CookiesDistintas_NoComparteLaRespuesta(string politica)
     {
         // Arrange
         using var conducto = new Conducto();
         // Act
-        await conducto.Peticion(cookie: "vista=tabla");
-        await conducto.Peticion(cookie: "vista=fichas");
-        var repetida = await conducto.Peticion(cookie: "vista=tabla");
+        await conducto.Peticion(cookie: "vista=tabla", politica: politica);
+        await conducto.Peticion(cookie: "vista=fichas", politica: politica);
+        var repetida = await conducto.Peticion(cookie: "vista=tabla", politica: politica);
+        // Assert
+        conducto.Llegadas.Should().Be(2);
+        repetida.Should().NotBeEmpty();
+    }
+
+    [TestCase("funkos")]
+    [TestCase("categorias")]
+    [TestCase("acerca")]
+    public async Task Get_IdiomasDistintos_NoComparteLaRespuesta(string politica)
+    {
+        // Arrange
+        using var conducto = new Conducto();
+
+        // Act
+        await conducto.Peticion(politica: politica, idioma: "es-ES");
+        await conducto.Peticion(politica: politica, idioma: "en-US");
+        var repetida = await conducto.Peticion(politica: politica, idioma: "es-ES");
+
         // Assert
         conducto.Llegadas.Should().Be(2);
         repetida.Should().NotBeEmpty();
@@ -45,6 +67,7 @@ public class OutputCacheBehaviorTests
 
     [TestCase("?nombre=goku", "?nombre=iron")]
     [TestCase("?categoria=marvel", "?categoria=anime")]
+    [TestCase("?lang=es-ES", "?lang=en-US")]
     public async Task Get_FiltrosDistintos_ConservaEntradasSeparadas(string una, string otra)
     {
         // Arrange
@@ -58,12 +81,22 @@ public class OutputCacheBehaviorTests
         repetida.Should().NotBeEmpty();
     }
 
-    [TestCase("POST", false, false, 200)]
-    [TestCase("GET", true, false, 200)]
-    [TestCase("GET", false, true, 200)]
-    [TestCase("GET", false, false, 404)]
-    [TestCase("GET", false, false, 500)]
-    public async Task Peticion_NoCacheable_LlegaSiempreAlTerminal(string metodo, bool cookieRespuesta, bool autenticado, int estado)
+    [TestCase("funkos", "POST", false, false, 200)]
+    [TestCase("funkos", "GET", true, false, 200)]
+    [TestCase("funkos", "GET", false, true, 200)]
+    [TestCase("funkos", "GET", false, false, 404)]
+    [TestCase("funkos", "GET", false, false, 500)]
+    [TestCase("categorias", "POST", false, false, 200)]
+    [TestCase("categorias", "GET", true, false, 200)]
+    [TestCase("categorias", "GET", false, true, 200)]
+    [TestCase("categorias", "GET", false, false, 404)]
+    [TestCase("categorias", "GET", false, false, 500)]
+    [TestCase("acerca", "POST", false, false, 200)]
+    [TestCase("acerca", "GET", true, false, 200)]
+    [TestCase("acerca", "GET", false, true, 200)]
+    [TestCase("acerca", "GET", false, false, 404)]
+    [TestCase("acerca", "GET", false, false, 500)]
+    public async Task Peticion_NoCacheable_LlegaSiempreAlTerminal(string politica, string metodo, bool cookieRespuesta, bool autenticado, int estado)
     {
         // Arrange
         using var conducto = new Conducto(c =>
@@ -72,22 +105,24 @@ public class OutputCacheBehaviorTests
             if (cookieRespuesta) c.Response.Headers.SetCookie = "sesion=prueba";
         });
         // Act
-        await conducto.Peticion(metodo, autenticado: autenticado);
-        var segunda = await conducto.Peticion(metodo, autenticado: autenticado);
+        await conducto.Peticion(metodo, autenticado: autenticado, politica: politica);
+        var segunda = await conducto.Peticion(metodo, autenticado: autenticado, politica: politica);
         // Assert
         conducto.Llegadas.Should().Be(2);
         segunda.Should().BeEmpty();
     }
 
-    [Test]
-    public async Task EvictByTagAsync_CatalogoModificado_ObligaARegenerarLaRespuesta()
+    [TestCase("funkos")]
+    [TestCase("categorias")]
+    [TestCase("acerca")]
+    public async Task EvictByTagAsync_EtiquetaInvalidada_ObligaARegenerarLaRespuesta(string politica)
     {
         // Arrange
         using var conducto = new Conducto();
-        await conducto.Peticion();
+        await conducto.Peticion(politica: politica);
         // Act
-        await conducto.Almacen.EvictByTagAsync("funkos", CancellationToken.None);
-        var siguiente = await conducto.Peticion();
+        await conducto.Almacen.EvictByTagAsync(politica, CancellationToken.None);
+        var siguiente = await conducto.Peticion(politica: politica);
         // Assert
         siguiente.Should().BeEmpty();
         conducto.Llegadas.Should().Be(2);
@@ -112,17 +147,24 @@ public class OutputCacheBehaviorTests
             _conducto = app.Build();
         }
 
-        public async Task<string> Peticion(string metodo = "GET", string? cookie = null, string query = "", bool autenticado = false)
+        public async Task<string> Peticion(string metodo = "GET", string? cookie = null,
+            string query = "", bool autenticado = false, string politica = "funkos", string? idioma = null)
         {
             var c = new DefaultHttpContext { RequestServices = _proveedor };
             c.Request.Method = metodo;
-            c.Request.Path = "/Funkos";
+            c.Request.Path = politica switch
+            {
+                "categorias" => "/Categorias",
+                "acerca" => "/AcercaDe",
+                _ => "/Funkos"
+            };
             c.Request.QueryString = new QueryString(query);
             if (cookie is not null) c.Request.Headers.Cookie = cookie;
+            if (idioma is not null) c.Request.Headers.AcceptLanguage = idioma;
             if (autenticado) c.User = new ClaimsPrincipal(new ClaimsIdentity("pruebas"));
             c.SetEndpoint(new Endpoint(_ => Task.CompletedTask,
                 new EndpointMetadataCollection(new OutputCacheAttribute
-                    { PolicyName = "funkos", VaryByQueryKeys = ["nombre", "categoria"] }), null));
+                    { PolicyName = politica, VaryByQueryKeys = ["nombre", "categoria", "lang"] }), null));
             await _conducto(c);
             return c.Response.Headers.Age.ToString();
         }

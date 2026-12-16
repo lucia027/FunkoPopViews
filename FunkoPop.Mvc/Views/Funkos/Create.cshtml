@@ -74,7 +74,7 @@
             
             <div class="field">
                 <label asp-for="Funko.Precio">Precio (€) <span class="required">*</span></label>
-                <input asp-for="Funko.Precio" type="text" inputmode="decimal" placeholder="16,95" data-spanish-decimal="true" data-validation="create-precio" />
+                <input asp-for="Funko.Precio" type="text" inputmode="decimal" placeholder="16,95" data-decimal="true" data-culture="@System.Globalization.CultureInfo.CurrentCulture.Name" data-validation="create-precio" />
                 <small>Entre 0,01 € y 999.999,99 €.</small>
                 <span asp-validation-for="Funko.Precio" class="text-danger" data-validation="create-precio-error"></span>
             </div>
@@ -130,7 +130,7 @@
             <h3 id="preview-name" data-validation="create-preview-name">@(string.IsNullOrWhiteSpace(Model.Funko.Nombre) ? "Sin nombre" : Model.Funko.Nombre)</h3>
             <p>Categoría: <span id="preview-category" data-validation="create-preview-category">@(Model.Categorias.FirstOrDefault(c => c.Id == Model.Funko.Categoria)?.Nombre ?? "Sin categoría")</span></p>
             <p>Proveedor: <span id="preview-supplier" data-validation="create-preview-supplier">@(Model.Proveedores.FirstOrDefault(p => p.Id == Model.Funko.Proveedor)?.Nombre ?? "Sin proveedor")</span></p>
-            <div class="preview-price" id="preview-price" data-validation="create-preview-price">@(Model.Funko.Precio > 0 ? Model.Funko.Precio.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("es-ES")) + " €" : "Sin precio")</div>
+            <div class="preview-price" id="preview-price" data-validation="create-preview-price">@(Model.Funko.Precio > 0 ? Model.Funko.Precio.ToString("N2", System.Globalization.CultureInfo.CurrentCulture) + " €" : "Sin precio")</div>
             <p>Stock: <span id="preview-stock" data-validation="create-preview-stock">@(Model.Funko.Stock > 0 ? Model.Funko.Stock + " unidades" : "Sin stock asignado")</span></p>
             <div style="margin-top:16px"><span class="badge blue">Funko Pop!</span></div>
         </div>

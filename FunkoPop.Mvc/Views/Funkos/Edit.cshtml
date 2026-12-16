@@ -98,7 +98,9 @@
                        type="text"
                        inputmode="decimal"
                        placeholder="16,95"
-                       data-spanish-decimal="true" />
+                       value="@(ViewData.ModelState["Funko.Precio"]?.AttemptedValue ?? Model.Funko.Precio.ToString("0.00", System.Globalization.CultureInfo.CurrentCulture))"
+                       data-decimal="true"
+                       data-culture="@System.Globalization.CultureInfo.CurrentCulture.Name" />
 
                 <small>Entre 0,01 € y 999.999,99 €.</small>
 
@@ -215,7 +217,7 @@
             <p>Proveedor: <span id="preview-supplier">@(Model.Proveedores.FirstOrDefault(p => p.Id == Model.Funko.Proveedor)?.Nombre ?? "Sin proveedor")</span></p>
 
             <div class="preview-price" id="preview-price">
-                @(Model.Funko.Precio > 0 ? Model.Funko.Precio.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("es-ES")) + " €" : "Sin precio")
+                @(Model.Funko.Precio > 0 ? Model.Funko.Precio.ToString("N2", System.Globalization.CultureInfo.CurrentCulture) + " €" : "Sin precio")
             </div>
 
             <p>Stock: <span id="preview-stock">@(Model.Funko.Stock >= 0 ? Model.Funko.Stock + " unidades" : "Sin stock asignado")</span></p>

@@ -24,7 +24,7 @@ $(function () {
         } else if (input === supplierInput) {
             previewSupplier.textContent = input.options[input.selectedIndex].text;
         } else if (input === priceInput) {
-            previewPrice.textContent = parseSpanishNumber(input.value).toLocaleString("es-ES", {
+            previewPrice.textContent = parseDecimal(input.value).toLocaleString(input.dataset.culture || undefined, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             }) + " €";

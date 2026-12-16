@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using FunkoPop.Shared.Utils;
+using Microsoft.AspNetCore.Mvc;
 
 namespace FunkoPop.Shared.Dto.Funko;
 
@@ -16,6 +18,7 @@ public record CreateFunkoDto {
     /// <summary>Precio de venta, dentro del intervalo admitido por la validación.</summary>
     [Required(ErrorMessage = "El precio es obligatorio")]
     [Range(0.01, 999999.99, ErrorMessage = "El precio debe estar entre 0,01 y 999.999,99")]
+    [ModelBinder(typeof(PrecioModelBinder))]
     public decimal Precio { get; init; }
 
     

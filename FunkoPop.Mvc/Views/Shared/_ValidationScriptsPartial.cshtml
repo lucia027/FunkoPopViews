@@ -1,39 +1,45 @@
 ﻿<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
 <script>
-    const spanishNumberPattern = /^-?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/;
+    // Mismo patrón que PrecioModelBinder en el servidor: punto o coma como decimal,
+    // hasta dos decimales y sin separadores de miles (serían ambiguos entre idiomas).
+    const decimalPattern = /^\d+(?:[.,]\d{1,2})?$/;
 
-    function parseSpanishNumber(value) {
-        if (typeof value !== "string" || !spanishNumberPattern.test(value)) {
+    function parseDecimal(value) {
+        if (typeof value !== "string") {
             return NaN;
         }
 
-        // Elimina separadores de miles y convierte la coma decimal al formato numérico de JavaScript.
-        return Number(value.replace(/\./g, "").replace(",", "."));
+        const text = value.trim();
+        if (!decimalPattern.test(text)) {
+            return NaN;
+        }
+
+        return Number(text.replace(",", "."));
     }
 
     function parseValidationBound(value) {
         const invariantNumber = Number(value);
         return Number.isFinite(invariantNumber)
             ? invariantNumber
-            : parseSpanishNumber(value);
+            : parseDecimal(value);
     }
 
     const defaultNumberValidation = $.validator.methods.number;
     const defaultRangeValidation = $.validator.methods.range;
 
-    // Apply Spanish number parsing only to marked price fields.
+    // Aplica el formato de precio solo a los campos marcados con data-decimal.
     $.validator.methods.number = function (value, element) {
-        if (!element.hasAttribute("data-spanish-decimal")) {
+        if (!element.hasAttribute("data-decimal")) {
             return defaultNumberValidation.call(this, value, element);
         }
 
-        return this.optional(element) || spanishNumberPattern.test(value);
+        return this.optional(element) || decimalPattern.test(value.trim());
     };
 
-    // Preserve jQuery's standard range validation for all other fields.
+    // Conserva la validación de rango estándar de jQuery para el resto de campos.
     $.validator.methods.range = function (value, element, parameters) {
-        if (!element.hasAttribute("data-spanish-decimal")) {
+        if (!element.hasAttribute("data-decimal")) {
             return defaultRangeValidation.call(this, value, element, parameters);
         }
 
@@ -41,7 +47,7 @@
             return true;
         }
 
-        const number = parseSpanishNumber(value);
+        const number = parseDecimal(value);
         return Number.isFinite(number)
             && number >= parseValidationBound(parameters[0])
             && number <= parseValidationBound(parameters[1]);
@@ -54,11 +60,11 @@
     });
 
     $(function () {
-        $("input[data-spanish-decimal='true']").each(function () {
+        $("input[data-decimal='true']").each(function () {
             $(this).rules("add", {
                 number: true,
                 messages: {
-                    number: "El precio debe usar formato español, por ejemplo 11,22."
+                    number: "El precio debe ser un número con hasta dos decimales, por ejemplo 11,22 o 11.22."
                 }
             });
         });

@@ -122,4 +122,11 @@
     <data name="NotaFinal" xml:space="preserve">
         <value>There is always room for a little more cuteness</value>
     </data>
+  <data name="MenuCarrito" xml:space="preserve"><value>Cart</value></data>
+  <data name="CarritoConProductos" xml:space="preserve"><value>Contains items</value></data>
+  <data name="RolAdmin" xml:space="preserve"><value>Admin</value></data>
+  <data name="MostrarEliminados" xml:space="preserve"><value>Show deleted</value></data>
+  <data name="EstadoEliminado" xml:space="preserve"><value>Deleted</value></data>
+  <data name="EliminadosSoloVista" xml:space="preserve"><value>Presentation only: the checkbox shows deleted items if included in the list. Fetching and restoring them are not connected yet.</value></data>
+  <data name="RestaurarPendiente" xml:space="preserve"><value>Restore Funko (not connected yet)</value></data>
 </root>

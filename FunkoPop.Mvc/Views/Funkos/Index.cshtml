@@ -49,7 +49,7 @@
     </div>
     <img class="hero-art" src="~/imagenes/ilustracion-inicio.png" alt="@Localizador["ImagenInicio"]" />
 </section>
-<section aria-labelledby="catalog-title">
+<section class="catalog-section" aria-labelledby="catalog-title">
     <div class="section-heading">
         <div><h2 id="catalog-title">@Localizador["TuColeccion"]</h2>
             <p>@Localizador["SubtituloColeccion"]</p>
@@ -76,6 +76,13 @@
                 }
             }
         </select>
+        @if (User.IsInRole("ADMIN")) {
+            @* Control exclusivamente visual: no envía parámetros ni consulta eliminados. *@
+            <label class="deleted-filter" for="show-deleted">
+                <input id="show-deleted" type="checkbox" aria-describedby="deleted-filter-help" />
+                <span>@Localizador["MostrarEliminados"]</span>
+            </label>
+        }
         <button type="submit" class="button primary search-button" data-validation="catalog-search-submit">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="6.5" />
@@ -84,14 +91,20 @@
             @Localizador["Buscar"]
         </button>
     </form>
-    <div class="filters-row"><span class="catalog-hint">@Localizador["PistaCatalogo"]</span><span class="results-count" data-validation="catalog-results-count">@Model.Funkos.Count @Localizador["FunkosEncontrados"]</span></div>
+    <div class="filters-row">
+        <span class="catalog-hint">@Localizador["PistaCatalogo"]</span>
+        <span class="results-count" data-validation="catalog-results-count">@Model.Funkos.Count @Localizador["FunkosEncontrados"]</span>
+    </div>
+    @if (User.IsInRole("ADMIN")) {
+        <p id="deleted-filter-help" class="deleted-filter-help">@Localizador["EliminadosSoloVista"]</p>
+    }
     <div class="panel" data-validation="catalog-list">
         <div class="list-head" aria-hidden="true"><span>@Localizador["ColumnaFunko"]</span><span>@Localizador["ColumnaCategoria"]</span><span>@Localizador["ColumnaPrecio"]</span><span>@Localizador["ColumnaStock"]</span><span style="text-align:right">@Localizador["ColumnaAcciones"]</span></div>
         @if (Model.Funkos.Count == 0) {
             <p class="empty" data-validation="catalog-empty">@Localizador["CatalogoVacio"]</p>
         } else {
             @foreach (var funko in Model.Funkos) {
-                <article class="product-row" data-validation="catalog-item" data-funko-id="@funko.Id">
+                <article class="product-row @(funko.IsDeleted ? "product-row-deleted" : "")" data-validation="catalog-item" data-funko-id="@funko.Id">
                     <div class="product-info">
                         <a asp-controller="Funkos" asp-action="Details" asp-route-id="@funko.Id" tabindex="-1" aria-hidden="true" data-validation="catalog-item-image">
                             <div class="figure default">
@@ -105,6 +118,9 @@
                         <div>
                             <a class="product-title" asp-controller="Funkos" asp-action="Details" asp-route-id="@funko.Id" data-validation="catalog-item-name">@funko.Nombre</a>
                             <p class="product-meta">Funko Pop! · #@funko.Id</p>
+                            @if (funko.IsDeleted) {
+                                <span class="deleted-badge">@Localizador["EstadoEliminado"]</span>
+                            }
                         </div>
                     </div>
                     <span class="product-category" data-validation="catalog-item-category">@funko.Categoria.Nombre</span>
@@ -112,7 +128,7 @@
                     <span class="stock" data-validation="catalog-item-stock">@funko.Stock @Localizador["Unidades"]</span>
                     <div class="row-actions">
                         <a class="icon-button" asp-controller="Funkos" asp-action="Details" asp-route-id="@funko.Id" aria-label="@Localizador["Ver"] @funko.Nombre" title="@Localizador["VerDetalle"]" data-validation="catalog-item-details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></a>
-                        @if (User.IsInRole("USER"))
+                        @if (User.IsInRole("USER") && !funko.IsDeleted)
                         {
                             <form asp-controller="Carrito" asp-action="Anadir" method="post" data-validation="catalog-add-form">
                                 <input type="hidden" name="id" value="@funko.Id"/>
@@ -120,7 +136,7 @@
                             </form>
                         }
                         
-                        @if (User.Identity?.IsAuthenticated == false)
+                        @if (User.Identity?.IsAuthenticated == false && !funko.IsDeleted)
                         {
                             <a class="icon-button cart-add-icon"
                                asp-controller="Login"
@@ -140,7 +156,15 @@
 
                         @if (User.IsInRole("ADMIN")) {
                             <a class="icon-button" asp-controller="Funkos" asp-action="Edit" asp-route-id="@funko.Id" aria-label="@Localizador["Editar"] @funko.Nombre" title="@Localizador["Editar"]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5zM13 6l5 5" /></svg></a>
-                            <a class="icon-button delete" asp-controller="Funkos" asp-action="Delete" asp-route-id="@funko.Id" aria-label="@Localizador["Eliminar"] @funko.Nombre" title="@Localizador["Eliminar"]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
+                            @if (funko.IsDeleted) {
+                                <span class="restore-action" tabindex="0" role="group" aria-label="@Localizador["RestaurarPendiente"]" title="@Localizador["RestaurarPendiente"]">
+                                    <button class="icon-button restore" type="button" disabled aria-label="@Localizador["RestaurarPendiente"]">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6" /></svg>
+                                    </button>
+                                </span>
+                            } else {
+                                <a class="icon-button delete" asp-controller="Funkos" asp-action="Delete" asp-route-id="@funko.Id" aria-label="@Localizador["Eliminar"] @funko.Nombre" title="@Localizador["Eliminar"]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg></a>
+                            }
                         }
                     </div>
                 </article>

@@ -5,7 +5,11 @@
 <section class="my-account" aria-labelledby="my-account-title" data-validation="account-page">
     <div class="my-account-content">
         <p class="my-account-eyebrow">Un rincón muy tuyo</p>
-        <h1 id="my-account-title">Mi cuenta</h1>
+        <h1 id="my-account-title">Mi cuenta
+            @if (User.IsInRole("ADMIN")) {
+                <svg class="admin-account-icon" viewBox="0 0 24 24" role="img" aria-label="Administrador"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6" /></svg>
+            }
+        </h1>
         <p class="my-account-intro">Qué alegría tenerte por aquí.<br />Tu pequeño rincón, ahora contigo dentro.</p>
         @if (TempData["Success"] is string mensaje) {
             <div class="notice" role="status" data-validation="account-success">

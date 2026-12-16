@@ -122,5 +122,12 @@
     <data name="NotaFinal" xml:space="preserve">
         <value>Siempre hay sitio para un poquito más de ternura</value>
     </data>
+  <data name="MenuCarrito" xml:space="preserve"><value>Carrito</value></data>
+  <data name="CarritoConProductos" xml:space="preserve"><value>Contiene productos</value></data>
+  <data name="RolAdmin" xml:space="preserve"><value>Admin</value></data>
+  <data name="MostrarEliminados" xml:space="preserve"><value>Mostrar eliminados</value></data>
+  <data name="EstadoEliminado" xml:space="preserve"><value>Eliminado</value></data>
+  <data name="EliminadosSoloVista" xml:space="preserve"><value>Solo presentación: la casilla muestra los eliminados si vienen en el listado. Su consulta y restauración están pendientes de conectar.</value></data>
+  <data name="RestaurarPendiente" xml:space="preserve"><value>Restaurar Funko (pendiente de conectar)</value></data>
 </root>
 

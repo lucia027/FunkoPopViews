@@ -1,3 +1,9 @@
+@inject FunkoPop.Shared.Services.Carrito.ICarritoService Carrito
+@inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<FunkoPop.Mvc.SharedResource> Localizador
+@{
+    var esUsuario = User.IsInRole("USER");
+    var unidades = esUsuario ? Carrito.TotalUnits : 0;
+}
 <!DOCTYPE html>
 <html lang="@(ViewData["IdiomaCatalogo"] ?? "es")">
 <head>
@@ -9,7 +15,7 @@
     <link rel="apple-touch-icon" href="~/imagenes/logo-funkopop.png" />
     <link rel="stylesheet" href="~/css/funkopop.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(User.IsInRole("ADMIN") ? "admin-theme" : "")">
     <a class="skip" href="#main">Saltar al contenido</a>
     <header class="header">
         <div class="header-inner">
@@ -20,17 +26,26 @@
             <nav aria-label="Navegación principal">
                 <a asp-controller="Funkos" asp-action="Index" data-validation="nav-catalog">Catálogo</a>
                 <a asp-controller="Categorias" asp-action="Index" data-validation="nav-categories">Categorías</a>
-                @if (User.Identity?.IsAuthenticated == false) {
-                    <a class="account-menu-link"
-                       asp-controller="Login" asp-action="Index" data-validation="nav-cart-guest">Carrito</a>
-                } 
-                @if (User.IsInRole("USER")) {
-                    <a asp-controller="Carrito" asp-action="Index" data-validation="nav-cart">Carrito</a>
+                @if (esUsuario || User.Identity?.IsAuthenticated != true) {
+                    <a class="account-menu-link cart-menu-link"
+                       asp-controller="@(esUsuario ? "Carrito" : "Login")" asp-action="Index"
+                       data-validation="@(esUsuario ? "nav-cart" : "nav-cart-guest")">
+                        <span>@Localizador["MenuCarrito"]</span>
+                        @if (unidades > 0) {
+                            <span class="cart-notification-dot" aria-hidden="true"></span>
+                            <span class="sr-only">@Localizador["CarritoConProductos"]</span>
+                        }
+                    </a>
                 }
                 <a asp-page="/AcercaDe" data-validation="nav-about">Acerca de</a>
                 @if (User.Identity?.IsAuthenticated == true) {
                     <a class="account-menu-link"
-                       asp-controller="Login" asp-action="MiCuenta" data-validation="nav-account">Mi cuenta</a>
+                       asp-controller="Login" asp-action="MiCuenta" data-validation="nav-account">
+                        Mi cuenta
+                        @if (User.IsInRole("ADMIN")) {
+                            <svg class="admin-account-icon" viewBox="0 0 24 24" role="img" aria-label="@Localizador["RolAdmin"]"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6" /></svg>
+                        }
+                    </a>
                 } else {
                     <a class="account-menu-link"
                        asp-controller="Login" asp-action="Index" data-validation="nav-login">Cuenta</a>

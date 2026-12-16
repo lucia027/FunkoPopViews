@@ -31,7 +31,21 @@ try {
     builder.Services.AddAppLocalization();
 
     // Alojar MVC y Razor Pages con localización de vistas.
-    builder.Services.AddControllersWithViews()
+    builder.Services.AddControllersWithViews(options => {
+            // Textos de los errores automáticos de conversión de campos.
+            var mensajes = options.ModelBindingMessageProvider;
+            mensajes.SetAttemptedValueIsInvalidAccessor((_, campo) => $"El valor del campo {campo} no es válido.");
+            mensajes.SetNonPropertyAttemptedValueIsInvalidAccessor(_ => "El valor introducido no es válido.");
+            mensajes.SetUnknownValueIsInvalidAccessor(campo => $"El valor del campo {campo} no es válido.");
+            mensajes.SetNonPropertyUnknownValueIsInvalidAccessor(() => "El valor introducido no es válido.");
+            mensajes.SetValueIsInvalidAccessor(_ => "El valor introducido no es válido.");
+            mensajes.SetValueMustNotBeNullAccessor(_ => "Este campo es obligatorio.");
+            mensajes.SetValueMustBeANumberAccessor(campo => $"El campo {campo} debe ser un número.");
+            mensajes.SetNonPropertyValueMustBeANumberAccessor(() => "Introduce un número válido.");
+            mensajes.SetMissingBindRequiredValueAccessor(campo => $"El campo {campo} es obligatorio.");
+            mensajes.SetMissingKeyOrValueAccessor(() => "Falta un dato obligatorio.");
+            mensajes.SetMissingRequestBodyRequiredValueAccessor(() => "No se han recibido los datos de la solicitud.");
+        })
         .AddViewLocalization()
         .AddDataAnnotationsLocalization();
     builder.Services.AddRazorPages()
@@ -52,6 +66,10 @@ try {
         .AddStorage(builder.Configuration)
         .AddServices()
         .AddSeeders(builder.Configuration);
+
+    // Solo sustituye los textos de Identity; conserva sus reglas y códigos de error.
+    builder.Services.AddScoped<Microsoft.AspNetCore.Identity.IdentityErrorDescriber,
+        FunkoPop.Mvc.Infrastructure.EspanyolIdentityErrorDescriber>();
 
     // Dependencias que ya utiliza el servicio de Funkos.
     builder.Services.AddSignalR();

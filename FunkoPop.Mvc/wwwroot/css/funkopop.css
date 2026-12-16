@@ -438,6 +438,91 @@ form.toolbar .input-wrap {
     .language-selector > summary { padding: 9px 12px; font-size: .8rem; gap: 6px; }
 }
 
+/* Estados del menú y del catálogo: se mantiene la paleta azul/amarillo pastel. */
+.header .account-menu-link { align-items: center; gap: 7px; }
+.admin-account-icon {
+    width: 22px; height: 22px; flex-shrink: 0;
+    fill: none; stroke: currentColor; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+.cart-notification-dot {
+    width: 8px; height: 8px; flex-shrink: 0; align-self: flex-start;
+    margin-top: 5px; border-radius: 50%; background: #366b8c;
+    box-shadow: 0 0 0 2px #cbe7fa;
+}
+.admin-account-icon { color: #735a29; vertical-align: middle; }
+.my-account h1 .admin-account-icon { width: .75em; height: .75em; }
+/* Admin: fondo azul bebé y superficies claras para separar cada zona. */
+body.admin-theme { background: linear-gradient(120deg, #91bddc 0%, #a9cce5 52%, #c3ddef 100%); background-attachment: fixed; }
+.admin-theme .header {
+    background: #c6dfee;
+    border-bottom: 2px solid #709bb6;
+    box-shadow: 0 4px 16px #304d601a;
+}
+.admin-theme .header-inner > nav > a { color: #304d60; }
+.admin-theme .header-inner > nav > a:hover { color: #245674; border-bottom-color: #608aa5; }
+.admin-theme .hero { background: linear-gradient(110deg, #a9cfe9 0%, #cbdfe5 50%, #f1d594 100%); border-color: #789fb8; box-shadow: 0 6px 20px #304d601a; }
+.admin-theme .panel { background: #fffdf6; border-color: #89abc0; box-shadow: 0 6px 20px #304d6014; }
+.admin-theme .list-head { background: #d3e6f3; color: #304d60; border-bottom-color: #9ab9cc; }
+.admin-theme .product-row:not(.product-row-deleted) { background: #f5faff; border-bottom-color: #c4d6e1; }
+.admin-theme .product-row:not(.product-row-deleted):nth-child(odd) { background: #fff8df; }
+.admin-theme .product-row:not(.product-row-deleted):hover { background: #e2eff8; }
+.admin-theme input, .admin-theme select, .admin-theme textarea { background: #fffefa; border-color: #789eb6; }
+.admin-theme .button.primary { background: #ffe69f; border: 1px solid #bba05d; color: #624c26; }
+.admin-theme .button.primary:hover { background: #ffdc7f; }
+.admin-theme .button.secondary { background: #f4faff; border-color: #8bafc5; }
+.admin-theme .deleted-filter { background: #fffefa; border-color: #789eb6; }
+.admin-theme .deleted-filter:has(input:checked) { background: #ffeab0; border-color: #bba05d; }
+.admin-theme .catalog-hint, .admin-theme .results-count, .admin-theme .deleted-filter-help { color: #354f60; }
+.admin-theme .simple-category-list { background: #f5faff; border-color: #89abc0; box-shadow: 0 6px 20px #304d6014; }
+.admin-theme .simple-category-list li:nth-child(even) { background: #fff8df; }
+.admin-theme .footer { color: #354f60; border-color: #799fb8; }
+.catalog-section .filters-row { flex-wrap: wrap; gap: 12px 20px; }
+.deleted-filter {
+    display: inline-flex; align-items: center; gap: 9px; padding: 11px 13px;
+    border: 1px solid #aacbdc; border-radius: 11px; background: #f0f8ff;
+    color: var(--ink); font-size: .92rem; font-weight: 400; cursor: pointer;
+}
+form.toolbar:has(.deleted-filter) { grid-template-columns: minmax(180px, 1fr) minmax(180px, 240px) auto auto; }
+form.toolbar .deleted-filter { min-height: 46px; white-space: nowrap; }
+.deleted-filter input { width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; accent-color: #47758f; }
+.deleted-filter:has(input:checked) { background: #fff1c6; border-color: #d7bd77; color: #6d5526; }
+.deleted-filter-help { margin: -4px 0 16px; font-size: .76rem; color: var(--muted); }
+.catalog-section:not(:has(#show-deleted:checked)) .product-row-deleted { display: none; }
+.catalog-section .product-row-deleted { background: #dfe7ec; border-bottom-color: #bac8d0; }
+.catalog-section .product-row-deleted:nth-child(odd) { background: #ece9dc; }
+.catalog-section .product-row-deleted:hover { background: #d4dfe5; }
+.product-row-deleted .figure.default { background: #edf0f1; }
+.product-row-deleted .default-asset { filter: grayscale(.7); }
+.product-row-deleted .product-title, .product-row-deleted .price { color: #53636e; }
+.deleted-badge {
+    display: inline-block; margin-top: 4px; padding: 1px 8px; border: 1px solid #b6c3ca;
+    border-radius: 999px; background: #f0f2f2; color: #53636e; font-size: .65rem; font-weight: 700;
+}
+.restore-action { display: inline-flex; border-radius: 50%; cursor: not-allowed; }
+.restore-action:focus-visible { outline: 3px solid #5b93b5; outline-offset: 3px; }
+.restore-action .restore { border-radius: 50%; border: 1px solid #a5b9c5; background: #eaf1f5; color: #45677c; opacity: .8; }
+@media (max-width: 1200px) {
+    .header-inner:has(.cart-menu-link) { flex-wrap: wrap; }
+    .header-inner:has(.language-toolbar) { grid-template-columns: minmax(0, 1fr) auto; gap: 18px; }
+    .header-inner:has(.language-toolbar) > .brand { grid-column: 1; grid-row: 1; }
+    .header-inner:has(.language-toolbar) > nav { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; justify-content: flex-start; margin-top: 0; }
+    .header-inner:has(.language-toolbar) > .language-toolbar { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 900px) {
+    form.toolbar:has(.deleted-filter) { grid-template-columns: minmax(0, 1fr) auto; }
+    form.toolbar:has(.deleted-filter) .input-wrap { grid-column: 1 / -1; }
+    form.toolbar:has(.deleted-filter) .search-button { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+    form.toolbar .deleted-filter { font-size: .8rem; padding-left: 10px; }
+    form.toolbar:has(.deleted-filter) select { grid-column: 1 / -1; }
+    form.toolbar:has(.deleted-filter) .search-button { grid-column: 2; }
+    .product-row-deleted > .product-info { grid-column: 1 / -1; grid-row: 1; }
+    .product-row-deleted > .price { grid-column: 1; grid-row: 2; align-self: center; margin: 0; }
+    .product-row-deleted > .row-actions { grid-column: 2; grid-row: 2; align-self: center; margin: 0; }
+}
+
 /* Carrito: mismas piezas del catálogo (list-head + product-row + icon-button).
    Se cambia el resumen a tarjeta crema para que no quede todo azul y el total mande. */
 .cart-line-data { display: contents; }

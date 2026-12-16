@@ -9,11 +9,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="coverlet.collector" Version="10.1.0">
+        <PackageReference Include="coverlet.collector" Version="10.1.1">
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
           <PrivateAssets>all</PrivateAssets>
         </PackageReference>
-        <PackageReference Include="coverlet.msbuild" Version="10.1.0">
+        <PackageReference Include="coverlet.msbuild" Version="10.1.1">
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
           <PrivateAssets>all</PrivateAssets>
         </PackageReference>
@@ -52,18 +52,12 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Include="..\FunkoPop.Mvc\appsettings.json"
-              Link="appsettings.json"
-              CopyToOutputDirectory="PreserveNewest" />
-        <None Include="..\FunkoPop.Mvc\appsettings.Development.json"
-              Link="appsettings.Development.json"
-              CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\FunkoPop.Mvc\appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\FunkoPop.Mvc\appsettings.Development.json" Link="appsettings.Development.json" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>
-        <None Include="..\FunkoPop.Shares\SeedImages\**\*.*"
-              CopyToOutputDirectory="PreserveNewest"
-              LinkBase="SeedImages" />
+        <None Include="..\FunkoPop.Shares\SeedImages\**\*.*" CopyToOutputDirectory="PreserveNewest" LinkBase="SeedImages" />
     </ItemGroup>
 
 

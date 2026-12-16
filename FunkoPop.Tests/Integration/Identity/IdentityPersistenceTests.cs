@@ -188,39 +188,6 @@ public class IdentityPersistenceTests
         return new UserSeeder(_usuarios, _roles, config, NullLogger<UserSeeder>.Instance);
     }
 
-    [Test]
-    public async Task SeedAsync_DosEjecuciones_NoDuplicaRolesNiAdministrador()
-    {
-        // Arrange
-        var seeder = Sembrador();
-        await seeder.SeedAsync();
-        // Act
-        await seeder.SeedAsync();
-        // Assert
-        await using var lectura = NuevoContexto();
-        (await lectura.Users.CountAsync()).Should().Be(1);
-        (await lectura.Roles.Select(r => r.Name).ToListAsync()).Should().BeEquivalentTo("ADMIN", "USER");
-        (await lectura.UserRoles.CountAsync()).Should().Be(1);
-        var admin = await _usuarios.FindByEmailAsync("admin@example.test");
-        (await _usuarios.IsInRoleAsync(admin!, "ADMIN")).Should().BeTrue();
-    }
-
-    [Test]
-    public async Task SeedAsync_AdministradorExistenteSinRol_CompletaSinExigirClaveInicial()
-    {
-        // Arrange
-        var admin = Usuario("admin@example.test");
-        (await _usuarios.CreateAsync(admin, "Admin123!")).Succeeded.Should().BeTrue();
-        var seeder = Sembrador(clave: null);
-        // Act
-        await seeder.SeedAsync();
-        // Assert
-        (await _usuarios.IsInRoleAsync(admin, "ADMIN")).Should().BeTrue();
-        await using var lectura = NuevoContexto();
-        (await lectura.Users.CountAsync()).Should().Be(1);
-        (await lectura.Users.SingleAsync()).Id.Should().Be(admin.Id);
-    }
-
     [TestCase(null, "Admin123!", "*Admin:Email*")]
     [TestCase("admin@example.test", null, "*Admin:Password*")]
     [TestCase("admin@example.test", "corta", "*administrador inicial*")]

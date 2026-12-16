@@ -30,10 +30,6 @@ try {
     // Registrar la localización y la carpeta de recursos.
     builder.Services.AddAppLocalization();
 
-    // Alojar controladores con vistas MVC y páginas Razor en la misma aplicación.
-    builder.Services.AddControllersWithViews();
-    builder.Services.AddRazorPages();
-
     // Alojar MVC y Razor Pages con localización de vistas.
     builder.Services.AddControllersWithViews()
         .AddViewLocalization()

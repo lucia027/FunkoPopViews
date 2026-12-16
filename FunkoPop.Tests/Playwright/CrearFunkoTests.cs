@@ -93,6 +93,6 @@ public class CrearFunkoTests : E2ETestBase
         await Expect(imagen).ToHaveAttributeAsync("alt", nombre);
 
         var src = await imagen.GetAttributeAsync("src");
-        Assert.That(src, Does.Not.Contain("funko-sin-foto"));
+        Assert.That(src, Does.Not.Contain("DefaultImage"));
     }
 }

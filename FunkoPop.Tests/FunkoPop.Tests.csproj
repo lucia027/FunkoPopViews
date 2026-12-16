@@ -48,8 +48,23 @@
 
     <ItemGroup>
       <Folder Include="Integration\" />
-      <Folder Include="Playwright\" />
       <Folder Include="Unit\" />
     </ItemGroup>
+
+    <ItemGroup>
+        <None Include="..\FunkoPop.Mvc\appsettings.json"
+              Link="appsettings.json"
+              CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\FunkoPop.Mvc\appsettings.Development.json"
+              Link="appsettings.Development.json"
+              CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="..\FunkoPop.Shares\SeedImages\**\*.*"
+              CopyToOutputDirectory="PreserveNewest"
+              LinkBase="SeedImages" />
+    </ItemGroup>
+
 
 </Project>

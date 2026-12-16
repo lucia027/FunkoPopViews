@@ -2,11 +2,11 @@
 
 @if (TempData["Exito"] is string ok)
 {
-    <div class="notice" role="status">@ok</div>
+    <div class="notice" role="status" data-validation="cart-success">@ok</div>
 }
 @if (TempData["Error"] is string err)
 {
-    <div class="notice danger" role="alert">@err</div>
+    <div class="notice danger" role="alert" data-validation="cart-error">@err</div>
 }
 
 <div class="breadcrumb">
@@ -22,14 +22,14 @@
     @if (Model.Items.Any())
     {
         <div class="hero-tags">
-            <span class="tag yellow">✦ @Model.TotalItems @(Model.TotalItems == 1 ? "artículo" : "artículos")</span>
+            <span class="tag yellow" data-validation="cart-unit-badge">✦ @Model.TotalItems @(Model.TotalItems == 1 ? "artículo" : "artículos")</span>
         </div>
     }
 </div>
 
 @if (!Model.Items.Any())
 {
-    <section class="empty" aria-labelledby="empty-cart-title">
+    <section class="empty" aria-labelledby="empty-cart-title" data-validation="cart-empty">
         <img class="account-character"
              src="/imagenes/cinnamoroll-icon.png"
              alt=""
@@ -50,7 +50,7 @@
 else
 {
     <!-- Líneas con las mismas piezas del catálogo: cabecera + fila + iconos de acción. -->
-    <section class="panel" aria-label="Líneas del carrito">
+    <section class="panel" aria-label="Líneas del carrito" data-validation="cart-lines">
         <div class="list-head" aria-hidden="true">
             <span>FUNKO</span>
             <span>PRECIO</span>
@@ -63,13 +63,14 @@ else
         {
             var subtotal = linea.Precio * linea.Cantidad;
 
-            <article class="product-row cart-line">
+            <article class="product-row cart-line" data-validation="cart-item" data-funko-id="@linea.FunkoId">
                 <div class="product-info">
                     <div>
                         <a class="product-title"
                            asp-controller="Funkos"
                            asp-action="Details"
-                           asp-route-id="@linea.FunkoId">
+                           asp-route-id="@linea.FunkoId"
+                           data-validation="cart-item-name">
                             @linea.Nombre
                         </a>
                         <p class="product-meta">Funko Pop! · #@linea.FunkoId</p>
@@ -77,15 +78,15 @@ else
                 </div>
 
                 <div class="cart-line-data">
-                    <span class="price">
+                    <span class="price" data-validation="cart-item-price">
                         <span class="cart-cell-label">Precio</span>@linea.Precio.ToString("N2") €
                     </span>
 
-                    <span class="cart-qty">
+                    <span class="cart-qty" data-validation="cart-item-quantity">
                         <span class="sr-only">Cantidad: </span>@linea.Cantidad uds
                     </span>
 
-                    <span class="cart-subtotal">
+                    <span class="cart-subtotal" data-validation="cart-item-subtotal">
                         <span class="cart-cell-label">Subtotal</span>@subtotal.ToString("N2") €
                     </span>
                 </div>
@@ -93,7 +94,8 @@ else
                 <div class="row-actions">
                     <form asp-controller="Carrito"
                           asp-action="Anadir"
-                          method="post">
+                          method="post"
+                          data-validation="cart-add-form">
                         <input type="hidden"
                                name="id"
                                value="@linea.FunkoId" />
@@ -101,7 +103,8 @@ else
                         <button type="submit"
                                 class="icon-button"
                                 aria-label="Añadir una unidad más de @linea.Nombre"
-                                title="Añadir una unidad más">
+                                title="Añadir una unidad más"
+                                data-validation="cart-add">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                         </button>
                     </form>
@@ -111,13 +114,15 @@ else
                        asp-action="Details"
                        asp-route-id="@linea.FunkoId"
                        aria-label="Ver detalles de @linea.Nombre"
-                       title="Ver detalles">
+                       title="Ver detalles"
+                       data-validation="cart-item-details">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
                     </a>
 
                     <form asp-controller="Carrito"
                           asp-action="Quitar"
-                          method="post">
+                          method="post"
+                          data-validation="cart-remove-form">
                         <input type="hidden"
                                name="id"
                                value="@linea.FunkoId" />
@@ -125,7 +130,8 @@ else
                         <button type="submit"
                                 class="icon-button delete"
                                 aria-label="Eliminar la línea de @linea.Nombre"
-                                title="Eliminar línea">
+                                title="Eliminar línea"
+                                data-validation="cart-remove">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
                         </button>
                     </form>
@@ -135,30 +141,32 @@ else
     </section>
 
     <!-- Resumen: totales a la izquierda, acciones a la derecha, en tarjeta crema. -->
-    <section class="cart-summary" aria-label="Resumen del carrito">
+    <section class="cart-summary" aria-label="Resumen del carrito" data-validation="cart-summary">
         <dl class="facts cart-total">
             <div>
                 <dt>Artículos</dt>
-                <dd>@Model.TotalItems</dd>
+                <dd data-validation="cart-total-units">@Model.TotalItems</dd>
             </div>
             <div>
                 <dt>Total a pagar</dt>
-                <dd>@Model.PrecioTotal.ToString() €</dd>
+                <dd data-validation="cart-total-price">@Model.PrecioTotal.ToString() €</dd>
             </div>
         </dl>
 
         <div class="form-actions">
             <a class="button primary"
                asp-controller="Funkos"
-               asp-action="Index">
+               asp-action="Index"
+               data-validation="cart-back">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
                 Volver al catálogo
             </a>
 
             <form asp-controller="Carrito"
                   asp-action="Vaciar"
-                  method="post">
-                <button type="submit" class="button danger">
+                  method="post"
+                  data-validation="cart-clear-form">
+                <button type="submit" class="button danger" data-validation="cart-clear">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
                     Vaciar carrito
                 </button>

@@ -8,55 +8,55 @@
 <section class="panel form-panel account-panel" aria-labelledby="registro-title">
     <h2 id="registro-title">Crear cuenta</h2>
     <p class="panel-description">Tus datos para empezar.</p>
-    <form asp-controller="Login" asp-action="Registro" method="post" aria-labelledby="registro-title">        
+    <form asp-controller="Login" asp-action="Registro" method="post" aria-labelledby="registro-title" data-validation="registro-form">        
         @if (!ViewData.ModelState.IsValid) {
-            <div asp-validation-summary="All" class="notice danger" id="registro-general-error" role="alert"></div>
+            <div asp-validation-summary="All" class="notice danger" id="registro-general-error" role="alert" data-validation="registro-general-error"></div>
         }
         <div class="form-grid">
             <div class="field">
                 <label for="registro-nombre">Nombre</label>
-                <input id="registro-nombre" type="text" asp-for="Nombre" autocomplete="given-name" aria-describedby="registro-nombre-error"/>
+                <input id="registro-nombre" type="text" asp-for="Nombre" autocomplete="given-name" aria-describedby="registro-nombre-error" data-validation="registro-nombre"/>
                 <!-- PENDIENTE MVC: mostrar el error de nombre cuando corresponda. -->
-                <span class="error" id="registro-nombre-error" asp-validation-for="Nombre"></span>
+                <span class="error" id="registro-nombre-error" asp-validation-for="Nombre" data-validation="registro-nombre-error"></span>
             </div>
             <div class="field">
                 <label for="registro-apellidos">Apellidos</label>
-                <input id="registro-apellidos" type="text" asp-for="Apellidos" autocomplete="family-name" aria-describedby="registro-apellidos-error"/>
+                <input id="registro-apellidos" type="text" asp-for="Apellidos" autocomplete="family-name" aria-describedby="registro-apellidos-error" data-validation="registro-apellidos"/>
                 <!-- PENDIENTE MVC: mostrar el error de apellidos cuando corresponda. -->
-                <span class="error" id="registro-apellidos-error" asp-validation-for="Apellidos"></span>
+                <span class="error" id="registro-apellidos-error" asp-validation-for="Apellidos" data-validation="registro-apellidos-error"></span>
             </div>
             <div class="field full">
                 <label for="registro-correo">Correo electrónico</label>
-                <input id="registro-correo" type="email" asp-for="Email" autocomplete="email" aria-describedby="registro-correo-error"/>
+                <input id="registro-correo" type="email" asp-for="Email" autocomplete="email" aria-describedby="registro-correo-error" data-validation="registro-email"/>
                 <!-- PENDIENTE MVC: mostrar el error de correo electrónico cuando corresponda. -->
-                <span class="error" id="registro-correo-error" asp-validation-for="Email"></span>
+                <span class="error" id="registro-correo-error" asp-validation-for="Email" data-validation="registro-email-error"></span>
             </div>
             <div class="field full">
                 <label for="registro-password">Contraseña</label>
                 <div class="password-control">
-                    <input id="registro-password" type="password" asp-for="Password" autocomplete="new-password" aria-describedby="registro-password-error"/>
-                    <button class="text-button password-toggle" type="button" data-password-target="registro-password" aria-controls="registro-password" aria-pressed="false" aria-label="Mostrar contraseña">Mostrar</button>
+                    <input id="registro-password" type="password" asp-for="Password" autocomplete="new-password" aria-describedby="registro-password-error" data-validation="registro-password"/>
+                    <button class="text-button password-toggle" type="button" data-password-target="registro-password" aria-controls="registro-password" aria-pressed="false" aria-label="Mostrar contraseña" data-validation="registro-password-toggle">Mostrar</button>
                 </div>
                 <!-- PENDIENTE MVC: mostrar el error de contraseña cuando corresponda. -->
-                <span class="error" id="registro-password-error" asp-validation-for="Password"></span>
+                <span class="error" id="registro-password-error" asp-validation-for="Password" data-validation="registro-password-error"></span>
             </div>
             <div class="field full">
                 <label for="registro-confirmacion">Confirmación de contraseña</label>
                 <div class="password-control">
-                    <input id="registro-confirmacion" type="password" asp-for="ConfirmPassword" autocomplete="new-password" aria-describedby="registro-confirmacion-error"/>
-                    <button class="text-button password-toggle" type="button" data-password-target="registro-confirmacion" aria-controls="registro-confirmacion" aria-pressed="false" aria-label="Mostrar confirmación de contraseña">Mostrar</button>
+                    <input id="registro-confirmacion" type="password" asp-for="ConfirmPassword" autocomplete="new-password" aria-describedby="registro-confirmacion-error" data-validation="registro-confirmacion"/>
+                    <button class="text-button password-toggle" type="button" data-password-target="registro-confirmacion" aria-controls="registro-confirmacion" aria-pressed="false" aria-label="Mostrar confirmación de contraseña" data-validation="registro-confirmacion-toggle">Mostrar</button>
                 </div>
                 <!-- PENDIENTE MVC: mostrar el error de confirmación de contraseña cuando corresponda. -->
-                <span class="error" id="registro-confirmacion-error" asp-validation-for="ConfirmPassword"></span>
+                <span class="error" id="registro-confirmacion-error" asp-validation-for="ConfirmPassword" data-validation="registro-confirmacion-error"></span>
             </div>
         </div>
         <div class="form-actions">
-            <button class="button primary" type="submit">Crear cuenta</button>
+            <button class="button primary" type="submit" data-validation="registro-submit">Crear cuenta</button>
         </div>
     </form>
     <hr class="form-divider" />
     <p class="account-switch">¿Ya tienes tu rincón?
-        <a class="text-button" asp-controller="Login" asp-action="Login">Ya tengo cuenta</a>
+        <a class="text-button" asp-controller="Login" asp-action="Login" data-validation="registro-login-link">Ya tengo cuenta</a>
     </p>
 </section>
     <aside class="account-art" aria-hidden="true">

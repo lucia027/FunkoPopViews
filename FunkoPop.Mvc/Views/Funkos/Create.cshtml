@@ -18,17 +18,17 @@
         
         @if (TempData["Error"] is string error)
         {
-            <div class="notice danger" role="alert">@error</div>
+            <div class="notice danger" role="alert" data-validation="create-error">@error</div>
         }
 
-        <form asp-action="Create" method="post" enctype="multipart/form-data" data-testid="create-funko-form">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" data-testid="create-funko-form" data-validation="create-funko-form">
             <!-- Resumen de validaciones globales opcional -->
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="text-danger" data-validation="create-general-error"></div>
 
             <div class="field full">
                 <label asp-for="Funko.Nombre">Nombre <span class="required">*</span></label>
-                <input asp-for="Funko.Nombre" placeholder="Por ejemplo: Cinnamoroll · Nube" />
-                <span asp-validation-for="Funko.Nombre" class="text-danger"></span>
+                <input asp-for="Funko.Nombre" placeholder="Por ejemplo: Cinnamoroll · Nube" data-validation="create-nombre" />
+                <span asp-validation-for="Funko.Nombre" class="text-danger" data-validation="create-nombre-error"></span>
             </div>
             
             <div class="field">
@@ -39,7 +39,8 @@
                 <select asp-for="Funko.Categoria"
                         asp-items="@(new SelectList(Model.Categorias,
                                        nameof(CategoriaDto.Id),
-                                       nameof(CategoriaDto.Nombre)))">
+                                       nameof(CategoriaDto.Nombre)))"
+                        data-validation="create-categoria">
 
                     <option value="" disabled>
                         Selecciona una categoría
@@ -48,7 +49,7 @@
                 </select>
 
                 <span asp-validation-for="Funko.Categoria"
-                      class="text-danger"></span>
+                      class="text-danger" data-validation="create-categoria-error"></span>
             </div>
             
             <div class="field">
@@ -59,7 +60,8 @@
                 <select asp-for="Funko.Proveedor"
                         asp-items="@(new SelectList(Model.Proveedores,
                                        nameof(ProveedorDto.Id),
-                                       nameof(ProveedorDto.Nombre)))">
+                                       nameof(ProveedorDto.Nombre)))"
+                        data-validation="create-proveedor">
 
                     <option value="" disabled>
                         Selecciona un proveedor
@@ -67,14 +69,14 @@
                 </select>
 
                 <span asp-validation-for="Funko.Proveedor"
-                      class="text-danger"></span>
+                      class="text-danger" data-validation="create-proveedor-error"></span>
             </div>
             
             <div class="field">
                 <label asp-for="Funko.Precio">Precio (€) <span class="required">*</span></label>
-                <input asp-for="Funko.Precio" type="text" inputmode="decimal" placeholder="16,95" data-spanish-decimal="true" />
+                <input asp-for="Funko.Precio" type="text" inputmode="decimal" placeholder="16,95" data-spanish-decimal="true" data-validation="create-precio" />
                 <small>Entre 0,01 € y 999.999,99 €.</small>
-                <span asp-validation-for="Funko.Precio" class="text-danger"></span>
+                <span asp-validation-for="Funko.Precio" class="text-danger" data-validation="create-precio-error"></span>
             </div>
             
             <div class="field">
@@ -83,9 +85,10 @@
                        type="text"
                        inputmode="numeric"
                        placeholder="1"
-                       data-client-integer="true" />
+                       data-client-integer="true"
+                       data-validation="create-stock" />
                 <small>Al crear, debe haber al menos 1 unidad.</small>
-                <span asp-validation-for="Funko.Stock" class="text-danger"></span>
+                <span asp-validation-for="Funko.Stock" class="text-danger" data-validation="create-stock-error"></span>
             </div>
             
             <hr class="form-divider" />
@@ -95,19 +98,19 @@
             <div class="file-field">
                 <label asp-for="Funko.Imagen">Archivo de imagen (opcional)</label>
                 <input asp-for="Funko.Imagen" type="file" id="image"
-                       accept="image/jpeg,image/png,image/webp" />
+                       accept="image/jpeg,image/png,image/webp" data-validation="create-imagen" />
                 <small>JPG, PNG o WebP · Hasta 4 MB en este boceto.</small>
-                <span id="image-name">Sin foto seleccionada</span>
-                <span asp-validation-for="Funko.Imagen" class="text-danger"></span>
+                <span id="image-name" data-validation="create-image-name">Sin foto seleccionada</span>
+                <span asp-validation-for="Funko.Imagen" class="text-danger" data-validation="create-imagen-error"></span>
             </div>
             
             <div style="display:flex;gap:18px;margin-top:10px">
-                <button type="button" class="text-button" id="remove-image">Quitar selección</button>
+                <button type="button" class="text-button" id="remove-image" data-validation="create-image-remove">Quitar selección</button>
             </div>
             
             <div class="form-actions">
-                <a class="button secondary" asp-action="Index">Cancelar</a>
-                <button class="button primary" type="submit">
+                <a class="button secondary" asp-action="Index" data-validation="create-cancel">Cancelar</a>
+                <button class="button primary" type="submit" data-validation="create-submit">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>Crear Funko
                 </button>
             </div>
@@ -121,14 +124,14 @@
                 <div class="figure default" role="img" aria-label="Imagen por defecto de FunkoPop">
 
                     <img id="preview-image" class="default-asset" src="@Url.Content("~/imagenes/funko-sin-foto.png")"
-                         alt="@(Model.Funko.Nombre ?? "Tu nuevo Funko")"/>
+                         alt="@(Model.Funko.Nombre ?? "Tu nuevo Funko")" data-validation="create-preview-image"/>
                 </div>
             </div>
-            <h3 id="preview-name">@(string.IsNullOrWhiteSpace(Model.Funko.Nombre) ? "Sin nombre" : Model.Funko.Nombre)</h3>
-            <p>Categoría: <span id="preview-category">@(Model.Categorias.FirstOrDefault(c => c.Id == Model.Funko.Categoria)?.Nombre ?? "Sin categoría")</span></p>
-            <p>Proveedor: <span id="preview-supplier">@(Model.Proveedores.FirstOrDefault(p => p.Id == Model.Funko.Proveedor)?.Nombre ?? "Sin proveedor")</span></p>
-            <div class="preview-price" id="preview-price">@(Model.Funko.Precio > 0 ? Model.Funko.Precio.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("es-ES")) + " €" : "Sin precio")</div>
-            <p>Stock: <span id="preview-stock">@(Model.Funko.Stock > 0 ? Model.Funko.Stock + " unidades" : "Sin stock asignado")</span></p>
+            <h3 id="preview-name" data-validation="create-preview-name">@(string.IsNullOrWhiteSpace(Model.Funko.Nombre) ? "Sin nombre" : Model.Funko.Nombre)</h3>
+            <p>Categoría: <span id="preview-category" data-validation="create-preview-category">@(Model.Categorias.FirstOrDefault(c => c.Id == Model.Funko.Categoria)?.Nombre ?? "Sin categoría")</span></p>
+            <p>Proveedor: <span id="preview-supplier" data-validation="create-preview-supplier">@(Model.Proveedores.FirstOrDefault(p => p.Id == Model.Funko.Proveedor)?.Nombre ?? "Sin proveedor")</span></p>
+            <div class="preview-price" id="preview-price" data-validation="create-preview-price">@(Model.Funko.Precio > 0 ? Model.Funko.Precio.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("es-ES")) + " €" : "Sin precio")</div>
+            <p>Stock: <span id="preview-stock" data-validation="create-preview-stock">@(Model.Funko.Stock > 0 ? Model.Funko.Stock + " unidades" : "Sin stock asignado")</span></p>
             <div style="margin-top:16px"><span class="badge blue">Funko Pop!</span></div>
         </div>
         <p class="tip">La imagen es opcional. Al seleccionar una foto, la previsualización muestra cómo quedará el Funko antes de guardarlo.</p>

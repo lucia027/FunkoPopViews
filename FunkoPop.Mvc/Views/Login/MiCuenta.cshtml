@@ -2,13 +2,13 @@
     ViewData["Title"] = "Mi cuenta";
 }
 
-<section class="my-account" aria-labelledby="my-account-title">
+<section class="my-account" aria-labelledby="my-account-title" data-validation="account-page">
     <div class="my-account-content">
         <p class="my-account-eyebrow">Un rincón muy tuyo</p>
         <h1 id="my-account-title">Mi cuenta</h1>
         <p class="my-account-intro">Qué alegría tenerte por aquí.<br />Tu pequeño rincón, ahora contigo dentro.</p>
         @if (TempData["Success"] is string mensaje) {
-            <div class="notice" role="status">
+            <div class="notice" role="status" data-validation="account-success">
                 @mensaje
             </div>
         }
@@ -21,12 +21,12 @@
             </div>
             <dl class="my-account-details">
                 <dt>Tu correo electrónico</dt>
-                <dd>@User.Identity?.Name</dd>
+                <dd data-validation="account-email">@User.Identity?.Name</dd>
             </dl>
             <div class="my-account-actions">
-                <a class="button primary" asp-controller="Login" asp-action="ChangePassword">Cambiar contraseña</a>
-                <form asp-controller="Login" asp-action="Salir" method="post" class="my-account-signout">
-                    <button class="button secondary" type="submit">
+                <a class="button primary" asp-controller="Login" asp-action="ChangePassword" data-validation="account-change-password-link">Cambiar contraseña</a>
+                <form asp-controller="Login" asp-action="Salir" method="post" class="my-account-signout" data-validation="account-signout-form">
+                    <button class="button secondary" type="submit" data-validation="account-signout">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                             <path d="M10 5H5v14h5M13 8l4 4-4 4M9 12h11" />
                         </svg>

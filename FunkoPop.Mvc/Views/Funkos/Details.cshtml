@@ -2,18 +2,18 @@
 <div class="breadcrumb"><a asp-action="Index">Catálogo</a><span aria-hidden="true">/</span><span>@Model.Nombre</span></div>
 @if (TempData["Success"] is string exito)
 {
-    <div class="notice" role="status">@exito</div>
+    <div class="notice" role="status" data-validation="details-success">@exito</div>
 }
 
 @if (TempData["Error"] is string error)
 {
-    <div class="notice danger" role="alert">@error</div>
+    <div class="notice danger" role="alert" data-validation="details-error">@error</div>
 }
 
-<section class="detail-layout">
+<section class="detail-layout" data-validation="details-page" data-funko-id="@Model.Id">
     <div class="detail-art">
         <div class="figure default">
-            <img class="default-asset"
+            <img class="default-asset" data-validation="details-image"
                  src="@(string.IsNullOrEmpty(Model.Imagen)
                             ? Url.Content("~/imagenes/funko-sin-foto.png")
                             : Url.Content("~/" + Model.Imagen.TrimStart('/')))"
@@ -23,12 +23,12 @@
     </div>
     <div class="detail-info">
         <span class="badge blue">Funko Pop!</span>
-        <h1>@Model.Nombre</h1>
-        <p class="detail-price">@Model.Precio<small>Precio de referencia</small></p>
-        <span class="stock">@Model.Stock unidades</span>
+        <h1 data-validation="details-name">@Model.Nombre</h1>
+        <p class="detail-price" data-validation="details-price">@Model.Precio<small>Precio de referencia</small></p>
+        <span class="stock" data-validation="details-stock">@Model.Stock unidades</span>
         <dl class="facts">
-            <div><dt>Categoría</dt><dd>@Model.Categoria.Nombre</dd></div>
-            <div><dt>Proveedor</dt><dd>@(string.IsNullOrEmpty(Model.ProveedorNombre) ? "Proveedor no disponible" : Model.ProveedorNombre)</dd></div>
+            <div><dt>Categoría</dt><dd data-validation="details-category">@Model.Categoria.Nombre</dd></div>
+            <div><dt>Proveedor</dt><dd data-validation="details-supplier">@(string.IsNullOrEmpty(Model.ProveedorNombre) ? "Proveedor no disponible" : Model.ProveedorNombre)</dd></div>
         </dl>
         <aside class="funko-visit-card" aria-label="Visitas y carrito de este Funko">
             <div class="visit-card-heading">
@@ -40,14 +40,14 @@
             </div>
             <div class="detail-cart-actions">
                 @if (User.IsInRole("USER")) {
-                    <form asp-controller="Carrito" asp-action="Anadir" method="post">
+                    <form asp-controller="Carrito" asp-action="Anadir" method="post" data-validation="details-add-form">
                         <input type="hidden" name="id" value="@Model.Id" />
-                        <button type="submit" class="button primary" asp-controller="Carrito" asp-action="Anadir" asp-route-id="@Model.Id"  aria-label="Añadir este Funko al carrito" title="Añadir al carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg></button>
+                        <button type="submit" class="button primary" asp-controller="Carrito" asp-action="Anadir" asp-route-id="@Model.Id"  aria-label="Añadir este Funko al carrito" title="Añadir al carrito" data-validation="details-add-to-cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg></button>
                     </form>
                 }
                 @if (User.Identity?.IsAuthenticated == false)
                 {
-                    <a class="button primary" asp-controller="Login" asp-action="Index" aria-describedby="add-cart-pending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>Añadir al carrito</a>
+                    <a class="button primary" asp-controller="Login" asp-action="Index" aria-describedby="add-cart-pending" data-validation="details-add-to-cart-login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 12h12l2-8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>Añadir al carrito</a>
                 }
             </div>
         </aside>

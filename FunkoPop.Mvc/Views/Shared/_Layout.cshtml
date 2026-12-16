@@ -13,27 +13,27 @@
     <a class="skip" href="#main">Saltar al contenido</a>
     <header class="header">
         <div class="header-inner">
-            <a class="brand" asp-controller="Funkos" asp-action="Index" aria-label="FunkoPop, inicio">
+            <a class="brand" asp-controller="Funkos" asp-action="Index" aria-label="FunkoPop, inicio" data-validation="nav-brand">
                 <img class="brand-logo" src="~/imagenes/logo-funkopop.png" alt="" width="58" height="58" />
                 <span>Funko<span class="brand-nook">Pop</span><small>tu colección de figuras</small></span>
             </a>
             <nav aria-label="Navegación principal">
-                <a asp-controller="Funkos" asp-action="Index">Catálogo</a>
-                <a asp-controller="Categorias" asp-action="Index">Categorías</a>
+                <a asp-controller="Funkos" asp-action="Index" data-validation="nav-catalog">Catálogo</a>
+                <a asp-controller="Categorias" asp-action="Index" data-validation="nav-categories">Categorías</a>
                 @if (User.Identity?.IsAuthenticated == false) {
                     <a class="account-menu-link"
-                       asp-controller="Login" asp-action="Index">Carrito</a>
+                       asp-controller="Login" asp-action="Index" data-validation="nav-cart-guest">Carrito</a>
                 } 
                 @if (User.IsInRole("USER")) {
-                    <a asp-controller="Carrito" asp-action="Index">Carrito</a>
+                    <a asp-controller="Carrito" asp-action="Index" data-validation="nav-cart">Carrito</a>
                 }
-                <a asp-page="/AcercaDe">Acerca de</a>
+                <a asp-page="/AcercaDe" data-validation="nav-about">Acerca de</a>
                 @if (User.Identity?.IsAuthenticated == true) {
                     <a class="account-menu-link"
-                       asp-controller="Login" asp-action="MiCuenta">Mi cuenta</a>
+                       asp-controller="Login" asp-action="MiCuenta" data-validation="nav-account">Mi cuenta</a>
                 } else {
                     <a class="account-menu-link"
-                       asp-controller="Login" asp-action="Index">Cuenta</a>
+                       asp-controller="Login" asp-action="Index" data-validation="nav-login">Cuenta</a>
                 }
             </nav>
             @await RenderSectionAsync("HeaderActions", required: false)

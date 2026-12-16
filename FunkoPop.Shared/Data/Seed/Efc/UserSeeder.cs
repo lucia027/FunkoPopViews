@@ -9,7 +9,10 @@ public class UserSeeder(
     RoleManager<IdentityRole<Guid>> roleManager,
     IConfiguration configuration,
     ILogger<UserSeeder> logger) {
-    /// <summary>Crea los roles y el administrador a partir de configuración local.</summary>
+    /// <summary>
+    /// Crea los roles, el administrador y, si está activado, el usuario de pruebas
+    /// a partir de la configuración local.
+    /// </summary>
     public async Task SeedAsync() {
         var correo = configuration["Admin:Email"];
         if (string.IsNullOrWhiteSpace(correo)) {
@@ -59,6 +62,52 @@ public class UserSeeder(
                 logger.LogWarning("No se pudo asignar el rol ADMIN: {Errores}",
                     string.Join(", ", resultado.Errors.Select(e => e.Description)));
                 throw new InvalidOperationException("No se pudo asignar el rol al administrador inicial.");
+            }
+        }
+
+        await SembrarUsuarioDePruebasAsync();
+    }
+
+    /// <summary>
+    /// Crea el usuario USER de pruebas
+    /// </summary>
+    private async Task SembrarUsuarioDePruebasAsync() {
+
+        var correo = configuration["User:Email"];
+        if (string.IsNullOrWhiteSpace(correo)) {
+            throw new InvalidOperationException("Configura User:Email antes de sembrar el usuario de pruebas.");
+        }
+
+        var clave = configuration["User:Password"];
+        if (string.IsNullOrWhiteSpace(clave)) {
+            throw new InvalidOperationException("Configura User:Password antes de crear el usuario de pruebas.");
+        }
+
+        var usuario = await userManager.FindByEmailAsync(correo);
+        if (usuario is null) {
+            usuario = new AppUser {
+                UserName = correo,
+                Email = correo,
+                Nombre = "User",
+                Apellidos = "Pruebas"
+            };
+
+            var resultado = await userManager.CreateAsync(usuario, clave);
+            if (!resultado.Succeeded) {
+                logger.LogWarning("No se pudo crear el usuario de pruebas: {Errores}",
+                    string.Join(", ", resultado.Errors.Select(e => e.Description)));
+                throw new InvalidOperationException("No se pudo crear el usuario de pruebas.");
+            }
+
+            logger.LogInformation("Usuario de pruebas creado.");
+        }
+
+        if (!await userManager.IsInRoleAsync(usuario, "USER")) {
+            var resultado = await userManager.AddToRoleAsync(usuario, "USER");
+            if (!resultado.Succeeded) {
+                logger.LogWarning("No se pudo asignar el rol USER: {Errores}",
+                    string.Join(", ", resultado.Errors.Select(e => e.Description)));
+                throw new InvalidOperationException("No se pudo asignar el rol al usuario de pruebas.");
             }
         }
     }

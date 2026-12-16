@@ -12,32 +12,32 @@
     <h2 id="login-title">Iniciar sesión</h2>
     <p class="panel-description">Tu correo y tu contraseña, y seguimos coleccionando sonrisas.</p>
     
-    <form asp-controller="Login" asp-action="Login" method="post" aria-labelledby="login-title">
+    <form asp-controller="Login" asp-action="Login" method="post" aria-labelledby="login-title" data-validation="login-form">
         @if (!ViewData.ModelState.IsValid) {
-            <div asp-validation-summary="All" class="notice danger" id="login-general-error" role="alert"></div>
+            <div asp-validation-summary="All" class="notice danger" id="login-general-error" role="alert" data-validation="login-general-error"></div>
         }
         <div class="form-grid">
             <div class="field full">
                 <label for="login-correo">Correo electrónico</label>
-                <input asp-for="Email" id="login-correo" type="email" autocomplete="email" aria-describedby="login-correo-error"/>
-                <span asp-validation-for="Email" class="error" id="login-correo-error"></span>
+                <input asp-for="Email" id="login-correo" type="email" autocomplete="email" aria-describedby="login-correo-error" data-validation="login-email"/>
+                <span asp-validation-for="Email" class="error" id="login-correo-error" data-validation="login-email-error"></span>
             </div>
             <div class="field full">
                 <label for="login-password">Contraseña</label>
                 <div class="password-control">
-                    <input asp-for="Password" id="login-password" type="password" autocomplete="current-password" aria-describedby="login-password-error"/>
-                    <button class="text-button password-toggle" type="button" data-password-target="login-password" aria-controls="login-password" aria-pressed="false" aria-label="Mostrar contraseña">Mostrar</button>
+                    <input asp-for="Password" id="login-password" type="password" autocomplete="current-password" aria-describedby="login-password-error" data-validation="login-password"/>
+                    <button class="text-button password-toggle" type="button" data-password-target="login-password" aria-controls="login-password" aria-pressed="false" aria-label="Mostrar contraseña" data-validation="login-password-toggle">Mostrar</button>
                 </div>
-                <span asp-validation-for="Password" class="error" id="login-password-error"></span>
+                <span asp-validation-for="Password" class="error" id="login-password-error" data-validation="login-password-error"></span>
             </div>
         </div>
         <div class="form-actions">
-            <button class="button primary" type="submit">Iniciar sesión</button>
+            <button class="button primary" type="submit" data-validation="login-submit">Iniciar sesión</button>
         </div>
     </form>
     <hr class="form-divider" />
     <p class="account-switch">¿Aún no tienes cuenta?
-        <a class="text-button" asp-controller="Login" asp-action="Registro">Crear cuenta</a>
+        <a class="text-button" asp-controller="Login" asp-action="Registro" data-validation="login-register-link">Crear cuenta</a>
     </p>
 </section>
 </div>

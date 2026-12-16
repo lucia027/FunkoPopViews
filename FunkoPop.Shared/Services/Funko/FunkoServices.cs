@@ -318,8 +318,15 @@ public class FunkoServices(
             UpdatedAt = DateTime.UtcNow
         };
         
-        var updated = await funkoRepository.Update(updating);
+        // Solo se toca el almacenamiento si se pide eliminar la imagen y la actual no es ya la predeterminada.
+        if (item.EliminarImagen && updating.Imagen != oldFunko.Imagen)
+        {
+            var result = await transactionsService.Update(updating, updating.Imagen, oldFunko.Imagen);
+            if (result.IsFailure) return result.Error;
+            return await ToDtoConProveedor(result.Value);
+        }
 
+        var updated = await funkoRepository.Update(updating);
         if (updated is null) {
             return FunkoError.FunkoNotFound(updating.Id);
         }

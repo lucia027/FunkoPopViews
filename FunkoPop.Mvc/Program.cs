@@ -26,18 +26,13 @@ try {
     builder.Host.UseSerilog(Log.Logger);
 
     Log.Information("Iniciando FunkoApp MVC");
-
-    // Evitar que Development limpie los volúmenes del grupo de producción.
-    var deploymentProject = builder.Configuration["Deployment:ProjectName"];
-    if (!string.IsNullOrEmpty(deploymentProject)
-        && !(deploymentProject == "funkoapp-des" && builder.Environment.IsDevelopment())
-        && !(deploymentProject == "funkoapp-prod" && builder.Environment.IsProduction())) {
-        throw new InvalidOperationException(
-            "Configuración incompatible: usa funkoapp-des con Development o funkoapp-prod con Production.");
-    }
-
+    
     // Registrar la localización y la carpeta de recursos.
     builder.Services.AddAppLocalization();
+
+    // Alojar controladores con vistas MVC y páginas Razor en la misma aplicación.
+    builder.Services.AddControllersWithViews();
+    builder.Services.AddRazorPages();
 
     // Alojar MVC y Razor Pages con localización de vistas.
     builder.Services.AddControllersWithViews()
@@ -72,21 +67,9 @@ try {
     // Construir la aplicación una vez registrados los servicios.
     var app = builder.Build();
 
-    // La carga inicial de producción es una ejecución puntual, no el servidor web.
-    var initializeOnly = builder.Configuration.GetValue<bool>("Database:InitializeOnly");
-    if (initializeOnly && !app.Environment.IsProduction()) {
-        throw new InvalidOperationException("La carga inicial puntual requiere el entorno Production.");
-    }
-
     app.InitializeStorage(builder.Configuration);
     await app.InitializeDatabaseAsync();
-
-    if (initializeOnly) {
-        Log.Information("Carga inicial terminada. No se inicia el servidor web");
-        await app.DisposeAsync();
-        return;
-    }
-
+    
     // Activar la compresión antes del manejo de errores, los estáticos y las vistas.
     // El navegador indica los formatos admitidos mediante Accept-Encoding.
     app.UseResponseCompressionConfig();

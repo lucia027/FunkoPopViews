@@ -24,7 +24,7 @@ public static class DatabaseInitializationExtensions {
         
         if (env.IsDevelopment())
         {
-            Log.Information("Entorno Development detectado - Ejecutando seeders...");
+            Log.Information("Entorno: Development - Ejecutando seeders...");
 
             // ---------- MongoDB (driver nativo) ----------
             Log.Information("Configurando MongoDB con driver nativo...");
@@ -50,41 +50,52 @@ public static class DatabaseInitializationExtensions {
 
             var userSeeder = scope.ServiceProvider.GetRequiredService<UserSeeder>();
             await userSeeder.SeedAsync();
+            Log.Information("[EF Core] Sembrado de usuarios realizado");
 
             var efSeeder = scope.ServiceProvider.GetRequiredService<EfcSeeder>();
             await efSeeder.SeedAsync();
 
-            Log.Information("[EF Core] Base de datos recreada con sembrado de datos");
+            Log.Information("[EF Core] Sembrado de funkos y categorias realizado");
         }
-        else if (env.IsProduction() && app.Configuration.GetValue<bool>("Database:InitializeOnly"))
+        
+        else if (env.IsProduction())
         {
-            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            await context.Database.MigrateAsync();
-
-            // No completar semillas por nombre en un catálogo ya utilizado:
-            // eso podría recuperar registros borrados o renombrados por las usuarias.
-            if (await context.Funkos.IgnoreQueryFilters().AnyAsync()
-                || await context.Categorias.IgnoreQueryFilters().AnyAsync()) {
-                throw new InvalidOperationException(
-                    "El catálogo ya contiene datos. Se cancela la carga inicial para conservarlos.");
+            Log.Information("Entorno: Production");
+            
+            Log.Information("Aplicando migraciones de PostgreSQL...");
+            var potgresDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await potgresDb.Database.MigrateAsync();
+            
+            if (await potgresDb.Funkos.IgnoreQueryFilters().AnyAsync() || await potgresDb.Categorias.IgnoreQueryFilters().AnyAsync()) {
+                var mongoContext = scope.ServiceProvider.GetRequiredService<DbContextMongo>();
+            
+                if (await mongoContext.Proveedores.Find(_ => true).AnyAsync()) {
+                    Log.Information("Tanto la base de datos de mongo como postgres contienen datos. No se aplica el sembrado.");
+                    return;
+                }
+                Log.Information("La base de datos de postgres tiene datos pero la de mongo no. Sembrando la base de datos de monggo.");
+                var seed = scope.ServiceProvider.GetRequiredService<MongoSeeder>();
+                await seed.SeedAsync();
+                Log.Information("Production: Se han cargado los datos de prooveedores");
+                return;
             }
 
             var userSeeder = scope.ServiceProvider.GetRequiredService<UserSeeder>();
             await userSeeder.SeedAsync();
-
-            app.Logger.LogInformation("Production: cargando proveedores y después categorías y Funkos.");
+            Log.Information("Production: Se han cargado los datos de usuarios");
+            
             var mongoSeeder = scope.ServiceProvider.GetRequiredService<MongoSeeder>();
             await mongoSeeder.SeedAsync();
+            Log.Information("Production: Se han cargado los datos de prooveedores");
 
             var efSeeder = scope.ServiceProvider.GetRequiredService<EfcSeeder>();
             await efSeeder.SeedAsync();
-            app.Logger.LogInformation("Production: carga inicial de datos completada.");
+            Log.Information("Production: Se han cargado los datos de categorias y funkos");
         }
         else
         {
-            app.Logger.LogInformation("Arranque sin sembrado. Se conservan las bases de datos existentes.");
+            Log.Information("Arranque sin sembrado");
         }
-        
         
     }
 }

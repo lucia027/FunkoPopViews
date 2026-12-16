@@ -318,12 +318,9 @@ public class FunkoServices(
             UpdatedAt = DateTime.UtcNow
         };
         
-        var updated = await funkoRepository.Update(updating);
-
-        if (updated is null) {
-            return FunkoError.FunkoNotFound(updating.Id);
-        }
-        return await ToDtoConProveedor(updated);
+        var result =  await transactionsService.Update(updating, _storageOptions.DefaultImage, oldFunko.Imagen);
+        if (result.IsFailure) return result.Error;
+        return await ToDtoConProveedor(result.Value);
     }
 
     /// <summary>

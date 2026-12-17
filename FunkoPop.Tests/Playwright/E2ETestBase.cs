@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Playwright;
@@ -16,6 +17,7 @@ public abstract class E2ETestBase : PageTest
         .SetBasePath(AppContext.BaseDirectory)
         .AddJsonFile("appsettings.json", optional: false)
         .AddJsonFile("appsettings.Development.json", optional: true)
+        .AddUserSecrets(Assembly.GetExecutingAssembly())
         .AddEnvironmentVariables()
         .Build();
 

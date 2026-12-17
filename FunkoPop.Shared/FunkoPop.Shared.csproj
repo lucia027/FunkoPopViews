@@ -4,7 +4,8 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-    </PropertyGroup>
+      <UserSecretsId>d1d128d2-9cfb-49f8-8561-7af54a157d8b</UserSecretsId>
+  </PropertyGroup>
 
     <ItemGroup>
         <None Update="SeedImages\**\*">
